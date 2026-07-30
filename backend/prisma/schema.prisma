@@ -1,0 +1,362 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+// ============================================================
+// DEV USER
+// Le développeur qui s'inscrit sur la plateforme et crée des tenants
+// ============================================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password String?
+  full_name     String?
+  is_verified   Boolean   @default(false)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  tenants       Tenant[]
+  subscriptions Sub[]
+
+  @@map("users")
+}
+
+// ============================================================
+// TENANT
+// Une application enregistrée sur la plateforme isolé des autres
+// ============================================================
+
+model Tenant {
+  id              String   @id @default(cuid())
+  user_id     String
+  name            String
+  slug            String   @unique        // ex: "nike-app" → utilisé dans les URLs
+  client_id       String   @unique @default(cuid())
+  client_secret   String                  // hashé en base
+  logo_url        String?
+  allowed_origins String[]                // CORS — redirect URLs autorisées
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  users           UserTenant[]
+  roles           RoleTenant[]
+  sso_configs     SsoConfig[]
+  tokens          Token[]
+  webhooks        Webhook[]
+  logs            Log[]
+
+  @@map("tenants")
+}
+
+// ============================================================
+// USER TENANT
+// Les utilisateurs finaux d'un tenant (isolés par tenant)
+// ============================================================
+
+model UserTenant {
+  id            String   @id @default(cuid())
+  tenant_id     String
+  email         String
+  password String?
+  full_name     String?
+  avatar_url    String?
+  is_verified   Boolean  @default(false)
+  is_active     Boolean  @default(true)
+  metadata      Json?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  tenant        Tenant       @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  roles         UserRole[]
+  sso_accounts  SsoAccount[]
+  tokens        Token[]
+  logs          Log[]
+
+  @@unique([tenant_id, email])            // même email possible dans 2 tenants différents
+  @@map("user_tenants")
+}
+
+// ============================================================
+// ROLE TENANT
+// Les rôles définis par le dev pour son tenant
+// ============================================================
+
+model RoleTenant {
+  id          String   @id @default(cuid())
+  tenant_id   String
+  name        String                      // ex: "admin", "editor", "viewer"
+  description String?
+  is_default  Boolean  @default(false)   // rôle attribué automatiquement à l'inscription
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  tenant      Tenant     @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  users       UserRole[]
+
+  @@unique([tenant_id, name])
+  @@map("roles_tenant")
+}
+
+// ============================================================
+// USER ROLE
+// Table de jointure many-to-many entre UserTenant et RoleTenant
+// ============================================================
+
+model UserRole {
+  user_id     String
+  role_id     String
+  assigned_at DateTime @default(now())
+
+  user        UserTenant @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  role        RoleTenant @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, role_id])
+  @@map("user_roles")
+}
+
+// ============================================================
+// SSO PROVIDER
+// Les providers OAuth2 supportés par la plateforme (Google, GitHub...)
+// ============================================================
+
+model SsoProvider {
+  id           String   @id @default(cuid())
+  name         String   @unique           // "google", "github", "facebook"
+  display_name String                     // "Google", "GitHub"
+  icon_url     String?
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+
+  sso_configs  SsoConfig[]
+
+  @@map("sso_providers")
+}
+
+// ============================================================
+// SSO CONFIG
+// Configuration OAuth2 d'un provider pour un tenant spécifique
+// (chaque tenant a ses propres clés OAuth)
+// ============================================================
+
+model SsoConfig {
+  id            String   @id @default(cuid())
+  tenant_id     String
+  provider_id   String
+  client_id     String                    // clé OAuth du dev chez Google/GitHub etc.
+  client_secret String                    // hashé en base
+  scopes        String[] @default(["openid", "email", "profile"])
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  tenant        Tenant      @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  provider      SsoProvider @relation(fields: [provider_id], references: [id])
+
+  @@unique([tenant_id, provider_id])
+  @@map("sso_configs")
+}
+
+// ============================================================
+// SSO ACCOUNT
+// Compte SSO lié à un UserTenant (un user peut avoir Google + GitHub)
+// ============================================================
+
+model SsoAccount {
+  id               String    @id @default(cuid())
+  user_tenant_id   String
+  provider_id      String
+  provider_user_id String                 // l'ID de l'user chez Google/GitHub
+  access_token     String?                // token OAuth (optionnel, si besoin d'appels API)
+  refresh_token    String?
+  expires_at       DateTime?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  user             UserTenant @relation(fields: [user_tenant_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider_id, provider_user_id])
+  @@map("sso_accounts")
+}
+
+// ============================================================
+// TOKEN
+// Refresh tokens uniquement (les access tokens JWT sont stateless)
+// ============================================================
+
+model Token {
+  id             String   @id @default(cuid())
+  tenant_id      String
+  user_tenant_id String
+  token_hash     String   @unique         // le refresh token est hashé en base
+  expires_at     DateTime
+  is_revoked     Boolean  @default(false)
+  device         String?                  // "Chrome / macOS"
+  ip_address     String?
+  created_at     DateTime @default(now())
+
+  tenant         Tenant     @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  user           UserTenant @relation(fields: [user_tenant_id], references: [id], onDelete: Cascade)
+
+  @@map("tokens")
+}
+
+// ============================================================
+// WEBHOOK
+// URLs notifiées par la plateforme lors d'événements
+// ============================================================
+
+model Webhook {
+  id         String         @id @default(cuid())
+  tenant_id  String
+  url        String
+  secret     String                       // pour signer les payloads (HMAC)
+  events     WebhookEvent[]
+  is_active  Boolean        @default(true)
+  created_at DateTime       @default(now())
+  updated_at DateTime       @updatedAt
+
+  tenant     Tenant       @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  logs       WebhookLog[]
+
+  @@map("webhooks")
+}
+
+// ============================================================
+// WEBHOOK LOG
+// Historique de chaque appel webhook (succès, échec, retry)
+// ============================================================
+
+model WebhookLog {
+  id          String       @id @default(cuid())
+  webhook_id  String
+  event       WebhookEvent
+  payload     Json
+  status_code Int?
+  response    String?
+  attempt     Int          @default(1)
+  delivered   Boolean      @default(false)
+  created_at  DateTime     @default(now())
+
+  webhook     Webhook @relation(fields: [webhook_id], references: [id], onDelete: Cascade)
+
+  @@map("webhook_logs")
+}
+
+// ============================================================
+// LOG
+// Audit trail de toutes les actions sur la plateforme
+// ============================================================
+
+model Log {
+  id             String    @id @default(cuid())
+  tenant_id      String
+  user_tenant_id String?
+  action         LogAction
+  ip_address     String?
+  user_agent     String?
+  metadata       Json?                    // données supplémentaires selon l'action
+  created_at     DateTime  @default(now())
+
+  tenant         Tenant      @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  user           UserTenant? @relation(fields: [user_tenant_id], references: [id], onDelete: SetNull)
+
+  @@map("logs")
+}
+
+// ============================================================
+// SUB TYPE
+// Types d'abonnements disponibles (Free, Pro, Enterprise)
+// ============================================================
+
+model SubType {
+  id           String   @id @default(cuid())
+  name         String   @unique // "free", "pro", "enterprise"
+  display_name String
+  price        Decimal? @db.Decimal(10, 2)
+  frequency String
+  max_tenants  Int?
+  max_users    Int?
+  description     Json?
+  // is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+
+  subscriptions Sub[]
+
+  @@map("sub_types")
+}
+
+// ============================================================
+// SUB
+// Abonnement d'un User à un plan
+// ============================================================
+
+model Sub {
+  id          String    @id @default(cuid())
+  user_id String
+  sub_type_id String
+  status      SubStatus @default(ACTIVE)
+  starts_at   DateTime  @default(now())
+  ends_at     DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  user    User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  sub_type    SubType @relation(fields: [sub_type_id], references: [id])
+
+  @@map("subs")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum WebhookEvent {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_LOGIN
+  USER_LOGOUT
+  USER_PASSWORD_RESET
+  USER_EMAIL_VERIFIED
+  ROLE_ASSIGNED
+  ROLE_REMOVED
+}
+
+enum LogAction {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+  REGISTER
+  PASSWORD_RESET_REQUEST
+  PASSWORD_RESET_SUCCESS
+  EMAIL_VERIFICATION_SENT
+  EMAIL_VERIFIED
+  TOKEN_REFRESHED
+  TOKEN_REVOKED
+  SSO_LOGIN
+  ROLE_ASSIGNED
+  ROLE_REMOVED
+  USER_UPDATED
+  USER_DELETED
+}
+
+enum SubStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PAST_DUE
+}
