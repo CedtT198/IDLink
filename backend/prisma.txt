@@ -1,5 +1,0 @@
-Migration base:
-npx prisma migrate dev --name init
-
-Visualizer:
-npx prisma studio
