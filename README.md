@@ -7,7 +7,7 @@ We made it with a friendly interface so the dev can set configuration quickly. F
 
 - Main language: Javascript
 - Database: SQL
-- Func & variables: CamelCase
+- Func & variables: snake_case
 - Lang: English
 - API Link: 
 
