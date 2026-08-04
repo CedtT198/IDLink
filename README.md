@@ -5,7 +5,8 @@ We made it with a friendly interface so the dev can set configuration quickly. F
 
 # App specification
 
-- Main language: Javascript
+- Language: javascript/typescript
+- Framework: Nest.Js
 - Database: SQL
 - Func & variables: CamelCase
 - Lang: English
