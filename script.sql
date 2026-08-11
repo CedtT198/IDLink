@@ -60,6 +60,7 @@ CREATE TABLE credentials(
    update_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    id_user UUID NOT NULL,
    FOREIGN KEY(id_user) REFERENCES users(id_user)
+   FOREIGN KEY(id_social_provider) REFERENCES social_provider(id_social_provider),
 );
 
 -- optional, to add in v2
@@ -94,6 +95,7 @@ CREATE TABLE sessions(
    ip_address INET,
    user_agent VARCHAR(255),
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
+   lastActivityAt TIMESTAMPTZ NOT NULL DEFAULT now(),
    expires_at TIMESTAMPTZ NOT NULL,
    FOREIGN KEY(id_user) REFERENCES users(id_user)
 );
@@ -148,6 +150,7 @@ CREATE TABLE refresh_tokens(
    expires_at TIMESTAMPTZ NOT NULL,
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    FOREIGN KEY(id_user) REFERENCES users(id_user),
+   FOREIGN KEY(id_session) REFERENCES sessions(id_session),
    FOREIGN KEY(id_application) REFERENCES applications(id_application)
 );
 
