@@ -1,2 +1,2 @@
-export * from '../user/users.schema';
-export * from '../credential/credentials.schema';
+export * from '../users/users.schema';
+export * from '../credentials/credentials.schema';

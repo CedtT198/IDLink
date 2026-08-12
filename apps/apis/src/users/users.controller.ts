@@ -3,17 +3,25 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './create-user.dto';
 import { UpdateUserDto } from './update-user.dto';
+import { CredentialsService } from '../credentials/credentials.service';
 
 @ApiTags('users')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly credentialsService: CredentialsService, private readonly usersService: UsersService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create user' })
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
-  }
+    @Post()
+    @ApiOperation({ summary: 'Create a new user either with phone number or email' })
+    async signup(@Body() dto: CreateUserDto) {
+      // return ({
+      //     dto: dto,
+      //     pass: password
+      // })
+      const user = await this.usersService.create(dto);
+      this.credentialsService.setPassword(user.idUser, dto.password);
+
+      return user;
+    }
 
   @Get()
   @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
@@ -43,5 +51,4 @@ export class UsersController {
   delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.delete(id);
   }
-
 }

@@ -1,8 +1,8 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { DRIZZLE, type DrizzleDB } from "../database/database.module";
 import { eq } from 'drizzle-orm';
-import { users } from "../user/users.schema";
-import { hashPassword, verifyPassword } from "../util/password.util";
+import { users } from "../users/users.schema";
+import { hashPassword, verifyPassword } from "../utils/password.util";
 import { credentials } from "./credentials.schema";
 
 @Injectable()

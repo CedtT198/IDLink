@@ -4,11 +4,7 @@ import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './create-user.dto';
 import { UpdateUserDto } from './update-user.dto';
 import { User, users, NewUser } from './users.schema';
-
-export interface PaginatedResult<T> {
-  items: T[];
-  meta: { page: number; limit: number; total: number; totalPages: number };
-}
+import { PaginatedResult } from '../utils/paginated-results';
 
 @Injectable()
 export class UsersService {
