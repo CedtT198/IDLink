@@ -9,12 +9,8 @@ import { credentials } from "./credentials.schema";
 export class CredentialsService {
     constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
 
-    /**
-     * À appeler à l'inscription ou lors d'un changement de mot de passe.
-     * `onConflictDoUpdate` gère à la fois la création initiale et le remplacement.
-     */
-    async setPassword(idUser: string, plainPassword: string): Promise<void> {
-        const passwordHash = await hashPassword(plainPassword);
+    async setPassword(idUser: string, password: string): Promise<void> {
+        const passwordHash = await hashPassword(password);
 
         await this.db
         .insert(credentials)
@@ -25,11 +21,7 @@ export class CredentialsService {
         });
     }
 
-  /**
-   * À appeler au login : vérifie email + mot de passe.
-   * Retourne l'utilisateur (sans le hash) si valide, sinon lève une 401.
-   */
-    async validateCredentials(email: string, plainPassword: string) {
+    async validateCredentials(email: string, password: string) {
         const [row] = await this.db
         .select({
             idUser: users.idUser,
@@ -42,16 +34,13 @@ export class CredentialsService {
         .where(eq(users.email, email));
 
         if (!row) {
-            // On hash quand même un mot de passe factice pour que le temps de
-            // réponse reste similaire à un vrai échec de vérification
-            // (mitigation contre les attaques par mesure de timing).
-            await hashPassword(plainPassword);
-            throw new UnauthorizedException('Identifiants invalides');
+            await hashPassword(password);
+            throw new UnauthorizedException('Invalid credentials');
         }
 
-        const isValid = await verifyPassword(row.passwordHash, plainPassword);
+        const isValid = await verifyPassword(row.passwordHash, password);
         if (!isValid) {
-            throw new UnauthorizedException('Identifiants invalides');
+            throw new UnauthorizedException('Invalid credentials');
         }
 
         const { passwordHash, ...user } = row;

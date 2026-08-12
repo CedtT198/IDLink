@@ -2,7 +2,7 @@ import { pgTable, uuid, varchar, timestamp } from 'drizzle-orm/pg-core';
 
 export const credentials = pgTable('credentials', {
   idCredential: uuid('id_credential').defaultRandom().primaryKey(),
-  idUser: uuid('id_user').notNull(),
+  idUser: uuid('id_user').notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }).notNull().unique(),
   algorithm: varchar('algorithm', { length: 20 }).notNull().default("argon2id"),
   creationDate: timestamp('creation_date', { withTimezone: true }).defaultNow().notNull(),

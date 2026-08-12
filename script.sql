@@ -6,11 +6,12 @@ CREATE TABLE users(
    id_user UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    update_date TIMESTAMPTZ NOT NULL DEFAULT now(),
-   email VARCHAR(50) ,
+   email VARCHAR(255) ,
    latest_log TIMESTAMPTZ,
    name VARCHAR(50)  NOT NULL,
+   first_name VARCHAR(50)  NOT NULL,
    connection VARCHAR(50) ,
-   phone_number VARCHAR(50)
+   phone_number VARCHAR(20)
 );
 
 CREATE TABLE environment(
@@ -60,7 +61,6 @@ CREATE TABLE credentials(
    update_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    id_user UUID NOT NULL,
    FOREIGN KEY(id_user) REFERENCES users(id_user)
-   FOREIGN KEY(id_social_provider) REFERENCES social_provider(id_social_provider),
 );
 
 -- optional, to add in v2

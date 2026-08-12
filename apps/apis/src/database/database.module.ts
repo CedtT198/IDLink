@@ -15,7 +15,7 @@ export type DrizzleDB = NodePgDatabase<typeof schema>;
       inject: [ConfigService],
       useFactory: (config: ConfigService): DrizzleDB => {
         const pool = new Pool({
-          connectionString: config.get<string>('DATABASE_URL'),
+          connectionString: config.getOrThrow<string>('DATABASE_URL'),
           max: 20,
           idleTimeoutMillis: 30_000,
           connectionTimeoutMillis: 5_000,

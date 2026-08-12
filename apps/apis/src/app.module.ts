@@ -3,6 +3,9 @@ import { ConfigModule } from '@nestjs/config';
 import { CredentialsModule } from './credential/credentials.module';
 import { UsersModule } from './user/users.module';
 import { DatabaseModule } from './database/database.module';
+import { AppController } from './app.controller';
+import { UsersController } from './user/users.controller';
+import { AuthController } from './auth/auth.controller';
 
 @Module({
   imports: [
@@ -12,6 +15,11 @@ import { DatabaseModule } from './database/database.module';
     DatabaseModule,
     UsersModule,
     CredentialsModule
+  ],
+  controllers: [
+    AppController,
+    UsersController,
+    AuthController
   ]
 })
 export class AppModule {}

@@ -15,20 +15,20 @@ export class UsersController {
     return this.usersService.create(dto);
   }
 
-  // @Get()
-  // @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
-  // findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
-  //   return this.usersService.findAll(
-  //     page ? parseInt(page, 10) : 1,
-  //     limit ? parseInt(limit, 10) : 20,
-  //     search,
-  //   );
-  // }
+  @Get()
+  @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
+  findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
+    return this.usersService.findAll(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 20,
+      search,
+    );
+  }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get one user by his ID' })
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.findOne(id);
+  findById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.findById(id);
   }
 
   @Patch(':id')
@@ -40,7 +40,8 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete one user' })
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.remove(id);
+  delete(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.delete(id);
   }
+
 }

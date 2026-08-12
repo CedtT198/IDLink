@@ -1,11 +1,11 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { count, eq, ilike } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './create-user.dto';
 import { UpdateUserDto } from './update-user.dto';
 import { User, users, NewUser } from './users.schema';
 
-interface PaginatedResult<T> {
+export interface PaginatedResult<T> {
   items: T[];
   meta: { page: number; limit: number; total: number; totalPages: number };
 }
@@ -22,10 +22,14 @@ export class UsersService {
         .returning();
       return user;
     } catch (err: any) {
-      if (err.code === '23505') {
+      const pgCode = err.code ?? err.cause?.code;
+
+      if (pgCode === '23505') {
         throw new ConflictException('This email has already an existing account.');
       }
-      throw err;
+
+      console.error('Failed to create user', err);
+      throw new InternalServerErrorException('Unable to create user.');
     }
   }
 
@@ -52,7 +56,7 @@ export class UsersService {
     };
   }
 
-  async findOne(idUser: string): Promise<User> {
+  async findById(idUser: string): Promise<User> {
     const [user] = await this.db
       .select()
       .from(users)
@@ -65,7 +69,7 @@ export class UsersService {
   }
 
   async update(idUser: string, dto: UpdateUserDto): Promise<User> {
-    await this.findOne(idUser);
+    await this.findById(idUser);
 
     const [updated] = await this.db
       .update(users)
@@ -76,8 +80,8 @@ export class UsersService {
     return updated;
   }
 
-  async remove(idUser: string): Promise<void> {
-    await this.findOne(idUser);
+  async delete(idUser: string): Promise<void> {
+    // await this.findById(idUser);
     await this.db.delete(users).where(eq(users.idUser, idUser));
   }
 }
