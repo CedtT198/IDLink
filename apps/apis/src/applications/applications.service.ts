@@ -7,10 +7,11 @@ import { CreateApplicationDto } from './create-application.dto';
 import { UpdateApplicationDto } from './update-application.dto';
 import { generateClientId, generateClientSecret } from '../utils/client-credentials.utils';
 import { hashPassword, verifyPassword } from '../utils/password.util';
+import { HydraAdminService } from '../hydra/hydra-admin.service';
 
 @Injectable()
 export class ApplicationsService {
-  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
+  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB, private readonly hydraService: HydraAdminService) {}
 
   // tsy azoko
   // isRedirectUriAllowed(app: { domain: string | null }, redirectUri: string): boolean {
@@ -24,41 +25,46 @@ export class ApplicationsService {
   //   }
   // }
 
-  async verifyClientSecret(clientId: string, clientSecret: string,): Promise<Application> {
-    const [app] = await this.db
-      .select()
-      .from(applications)
-      .where(eq(applications.clientId, clientId));
+  // dont need anymore because of hydra
+  // async verifyClientSecret(clientId: string, clientSecret: string,): Promise<Application> {
+  //   const [app] = await this.db
+  //     .select()
+  //     .from(applications)
+  //     .where(eq(applications.clientId, clientId));
 
-    if (!app) {
-      await hashPassword(clientSecret);
-      throw new UnauthorizedException('Invalid client');
-    }
+  //   if (!app) {
+  //     await hashPassword(clientSecret);
+  //     throw new UnauthorizedException('Invalid client');
+  //   }
 
-    const isValid = await verifyPassword(app.clientSecret, clientSecret);
-    if (!isValid) {
-      throw new UnauthorizedException('Invalid client');
-    }
-    return app;
-  }
+  //   const isValid = await verifyPassword(app.clientSecret, clientSecret);
+  //   if (!isValid) {
+  //     throw new UnauthorizedException('Invalid client');
+  //   }
+  //   return app;
+  // }
 
-  async create(dto: CreateApplicationDto): Promise<Application> {
-    const clientId = generateClientId();
-    const rawClientSecret = generateClientSecret();
-    const hashedClientSecret = await hashPassword(rawClientSecret);
+  async create(dto: CreateApplicationDto): Promise<Object> {
+    const hydraClient = await this.hydraService.createOAuthClient({
+      clientName: dto.name,
+      redirectUris: dto.redirectUris,
+    });
+
+    const clientId = hydraClient.client_id!;
+    const rawClientSecret = hydraClient.client_secret!;
+    // const hashedClientSecret = await hashPassword(rawClientSecret);
 
     try {
       const [application] = await this.db
         .insert(applications)
-        .values({...dto as NewApplication, clientId, clientSecret: hashedClientSecret})
+        .values({...dto as NewApplication, clientId})
         .returning();
         
-      return application;
-      // in case we need to hide the client secret
-      // return {
-      //   application: { ...application, clientSecret: undefined },
-      //   clientSecret: rawClientSecret
-      // };
+      // return application;
+      return {
+        application: { application },
+        clientSecret: rawClientSecret
+      };
     } catch (err: any) {
       throw err;
     }

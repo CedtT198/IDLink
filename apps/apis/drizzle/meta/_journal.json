@@ -5,15 +5,29 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1786539605687,
-      "tag": "0000_aromatic_iron_patriot",
+      "when": 1786623031860,
+      "tag": "0000_icy_thing",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1786543053328,
-      "tag": "0001_complete_captain_flint",
+      "when": 1786623343069,
+      "tag": "0001_seed_reference_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786958196375,
+      "tag": "0002_conscious_blob",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786984190498,
+      "tag": "0003_low_spot",
       "breakpoints": true
     }
   ]

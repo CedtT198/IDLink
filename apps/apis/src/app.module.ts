@@ -4,7 +4,9 @@ import { CredentialsModule } from './credentials/credentials.module';
 import { UsersModule } from './users/users.module';
 import { DatabaseModule } from './database/database.module';
 import { ApplicationModule } from './applications/applications.module';
+import { TenantsModule } from './tenants/tenants.module';
 import { AuthModule } from './auth/auth.module';
+import { HydraModule } from './hydra/hydra.module';
 
 @Module({
   imports: [
@@ -14,7 +16,9 @@ import { AuthModule } from './auth/auth.module';
     DatabaseModule,
     UsersModule,
     CredentialsModule,
+    TenantsModule,
     ApplicationModule,
+    HydraModule,
     AuthModule
   ]
 })

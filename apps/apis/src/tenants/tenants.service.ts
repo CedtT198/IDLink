@@ -10,11 +10,11 @@ import { UpdateTenantDto } from './update-tenant.dto';
 export class TenantsService {
   constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
 
-  async create(dto: CreateTenantDto): Promise<Tenant> {
+  async create(dto: CreateTenantDto, idUser: string): Promise<Tenant> {
     try {
       const [tenant] = await this.db
         .insert(tenants)
-        .values(dto as NewTenant)
+        .values({...dto as NewTenant, idUser})
         .returning();
       return tenant;
     } catch (err: any) {

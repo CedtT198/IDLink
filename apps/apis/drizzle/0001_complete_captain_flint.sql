@@ -1,1 +1,0 @@
-ALTER TABLE "credentials" ADD CONSTRAINT "credentials_id_user_unique" UNIQUE("id_user");

@@ -1,0 +1,25 @@
+1. Bob clique "se connecter"
+   → Frontend redirige vers Hydra: 
+     GET /oauth2/auth?client_id=xxx&redirect_uri=url_2&response_type=code&...
+
+2. Hydra voit que Bob n'a pas de session active
+   → Hydra redirige vers l'URL de LOGIN configurée globalement (pas dans redirectUris !) :
+     https://monfront.com/login?login_challenge=abc123
+
+3. Bob saisit email/mdp sur cette page → votre backend appelle Hydra Admin API :
+     PUT /admin/oauth2/auth/requests/login/accept?login_challenge=abc123
+   → Hydra répond avec une redirect_to URL (retour vers /oauth2/auth)
+
+4. Hydra peut ensuite demander le consentement (même principe, urls.consent)
+   → accept consent → redirect_to
+
+5. SEULEMENT MAINTENANT, Hydra redirige vers le redirect_uri du CLIENT 
+   (celui envoyé à l'étape 1, donc url_2 dans votre exemple) 
+   AVEC le code dans les query params :
+     https://url_2?code=xyz789&state=...
+
+6. Le frontend sur url_2 récupère ce code, l'échange contre les tokens
+   → POST /oauth2/token (avec client_secret côté backend)
+
+7. L'app affiche la page d'accueil (peut être la même URL ou une redirection interne, 
+   pas forcément un nouveau redirect_uri OAuth)
