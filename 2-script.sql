@@ -1,3 +1,9 @@
+\c postgres;
+DROP DATABASE idlink;
+CREATE DATABASE idlink OWNER postgres;
+\c idlink;
+
+
 CREATE TABLE "users" (
 	"id_user" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" varchar(255) NOT NULL,
@@ -18,6 +24,17 @@ CREATE TABLE "environment" (
 --> statement-breakpoint
 CREATE TABLE "application_type" (
 	"id_application_type" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" varchar(50) NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "system_roles" (
+	"id_system_roles" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" varchar(50) NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "application_roles" (
+	"id_application_roles" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id_application" uuid NOT NULL,
 	"name" varchar(50) NOT NULL
 );
 --> statement-breakpoint
@@ -56,9 +73,9 @@ CREATE TABLE "applications" (
 	"id_application" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(50) NOT NULL,
 	"client_id" varchar(50) NOT NULL,
-	"client_secret" varchar(100) NOT NULL,
 	"description" varchar(500),
-	"domain" varchar(100),
+	"domain" varchar(100) NOT NULL,
+	"redirect_uris" text[] NOT NULL,
 	"is_using_mfa" boolean DEFAULT false NOT NULL,
 	"is_using_password_less" boolean DEFAULT false NOT NULL,
 	"is_using_social_connection" boolean DEFAULT false NOT NULL,
@@ -78,6 +95,7 @@ CREATE TABLE "refresh_tokens" (
 	"expires_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "application_roles" ADD CONSTRAINT "application_roles_id_application_applications_id_application_fk" FOREIGN KEY ("id_application") REFERENCES "public"."applications"("id_application") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "credentials" ADD CONSTRAINT "credentials_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tenants" ADD CONSTRAINT "tenants_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -85,3 +103,22 @@ ALTER TABLE "tenants" ADD CONSTRAINT "tenants_id_environment_environment_id_envi
 ALTER TABLE "applications" ADD CONSTRAINT "applications_id_tenant_tenants_id_tenant_fk" FOREIGN KEY ("id_tenant") REFERENCES "public"."tenants"("id_tenant") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "applications" ADD CONSTRAINT "applications_id_application_type_application_type_id_application_type_fk" FOREIGN KEY ("id_application_type") REFERENCES "public"."application_type"("id_application_type") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;
+
+
+-- Custom SQL migration file, put your code below! --
+
+INSERT INTO environment (name) VALUES
+  ('development'),
+  ('production') 
+ON CONFLICT DO NOTHING;
+
+INSERT INTO application_type (name) VALUES
+  ('Regular web application'),
+  ('Single page application'), 
+  ('Machine to machine')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO system_roles (name) VALUES
+  ('owner'),
+  ('developer') 
+ON CONFLICT DO NOTHING;

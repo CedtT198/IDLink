@@ -1,6 +1,6 @@
 {
-  "id": "3d3f73b3-04de-48cb-8d42-ca761bb691f4",
-  "prevId": "c8287cbe-0ce2-44b6-9c25-3cb35244e4af",
+  "id": "bc7befa7-eb8e-4040-8af6-ae005d45f8a4",
+  "prevId": "d9db8790-ed64-4e3e-ad31-94ddb33d1af5",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -129,6 +129,78 @@
       },
       "indexes": {},
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.system_roles": {
+      "name": "system_roles",
+      "schema": "",
+      "columns": {
+        "id_system_roles": {
+          "name": "id_system_roles",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.application_roles": {
+      "name": "application_roles",
+      "schema": "",
+      "columns": {
+        "id_application_roles": {
+          "name": "id_application_roles",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "id_application": {
+          "name": "id_application",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "application_roles_id_application_applications_id_application_fk": {
+          "name": "application_roles_id_application_applications_id_application_fk",
+          "tableFrom": "application_roles",
+          "columnsFrom": [
+            "id_application"
+          ],
+          "tableTo": "applications",
+          "columnsTo": [
+            "id_application"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -398,12 +470,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "client_secret": {
-          "name": "client_secret",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": true
-        },
         "description": {
           "name": "description",
           "type": "varchar(500)",
@@ -414,7 +480,13 @@
           "name": "domain",
           "type": "varchar(100)",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "redirect_uris": {
+          "name": "redirect_uris",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
         },
         "is_using_mfa": {
           "name": "is_using_mfa",

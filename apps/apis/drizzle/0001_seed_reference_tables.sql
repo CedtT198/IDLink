@@ -1,11 +1,17 @@
 -- Custom SQL migration file, put your code below! --
+
 INSERT INTO environment (name) VALUES
-  ('Development'),
-  ('Production')
+  ('development'),
+  ('production') 
 ON CONFLICT DO NOTHING;
 
 INSERT INTO application_type (name) VALUES
-  ('Single Page Application'),
-  ('Regular Web Application'),
-  ('Machine to Machine')
+  ('Regular web application'),
+  ('Single page application'), 
+  ('Machine to machine')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO system_roles (name) VALUES
+  ('owner'),
+  ('developer') 
 ON CONFLICT DO NOTHING;

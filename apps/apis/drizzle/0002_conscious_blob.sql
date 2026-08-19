@@ -1,1 +1,0 @@
-ALTER TABLE "applications" ALTER COLUMN "domain" SET NOT NULL;

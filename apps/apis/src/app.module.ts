@@ -7,6 +7,7 @@ import { ApplicationModule } from './applications/applications.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { AuthModule } from './auth/auth.module';
 import { HydraModule } from './hydra/hydra.module';
+import { RolesModule } from './roles/roles.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { HydraModule } from './hydra/hydra.module';
     CredentialsModule,
     TenantsModule,
     ApplicationModule,
+    RolesModule,
     HydraModule,
     AuthModule
   ]

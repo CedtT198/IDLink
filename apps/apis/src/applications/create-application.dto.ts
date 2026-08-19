@@ -17,7 +17,7 @@ export class CreateApplicationDto {
   @MaxLength(50)
   domain!: string;
   
-  @ApiProperty({ example: 'Application\'s description' })
+  @ApiProperty({ example: 'Ecommerce frontend application' })
   @IsString()
   @MaxLength(500)
   description!: string;

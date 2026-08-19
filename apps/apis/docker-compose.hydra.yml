@@ -32,6 +32,7 @@ services:
       URLS_CONSENT: http://localhost:3000/consent
       URLS_LOGOUT: http://localhost:3000/logout
       SECRETS_SYSTEM: change-moi-en-secret-32-caracteres-minimum
+      STRATEGIES_ACCESS_TOKEN: jwt
     command: serve all --dev # --dev désactive TLS, à ne JAMAIS garder en prod
     depends_on:
       - hydra-migrate
