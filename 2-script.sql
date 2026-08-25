@@ -118,7 +118,7 @@ INSERT INTO application_type (name) VALUES
   ('Machine to machine')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO system_roles (name) VALUES
+INSERT INTO roles (name) VALUES
   ('owner'),
   ('developer') 
 ON CONFLICT DO NOTHING;

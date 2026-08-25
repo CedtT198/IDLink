@@ -20,7 +20,7 @@ export class CreateApplicationDto {
   @ApiProperty({ example: 'Ecommerce frontend application' })
   @IsString()
   @MaxLength(500)
-  description!: string;
+  description?: string;
   
   @ApiProperty({ example: 'Urls callback' })
   @IsNotEmpty({message: "Application must have at least one redirect uri."})

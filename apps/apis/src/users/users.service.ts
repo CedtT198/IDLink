@@ -8,7 +8,7 @@ import { PaginatedResult } from '../utils/paginated-results';
 
 @Injectable()
 export class UsersService {
-  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
+  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
 
   async create(dto: CreateUserDto): Promise<User> {
     try {
@@ -60,6 +60,18 @@ export class UsersService {
 
     if (!user) {
       throw new NotFoundException(`User ${idUser} not found.`);
+    }
+    return user;
+  }
+  
+  async findByEmail(email: string): Promise<User> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!user) {
+      throw new NotFoundException(`User with email ${email} doesn\'t exist.`);
     }
     return user;
   }

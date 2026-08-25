@@ -1,13 +1,13 @@
 import { Module } from "@nestjs/common";
-import { ApplicationRolesService } from "./application-roles.service";
-import { ApplicationRolesController } from "./application-roles.controller";
+import { RolesService } from "./roles.service";
 import { DatabaseModule } from "../database/database.module";
-import { SystemRolesService } from "./system-roles.service";
+import { HydraModule } from "../hydra/hydra.module";
+import { RolesController } from "./roles.controller";
 
 @Module({
-    imports: [DatabaseModule],
-    controllers: [ApplicationRolesController],
-    providers: [ApplicationRolesService, SystemRolesService],
-    exports: [ApplicationRolesService, SystemRolesService]
+    imports: [DatabaseModule, HydraModule],
+    controllers: [RolesController],
+    providers: [RolesService],
+    exports: [RolesService]
 })
 export class RolesModule{}

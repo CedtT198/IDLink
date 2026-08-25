@@ -1,21 +1,21 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { CreateApplicationRoleDto } from './create-application-role.dto';
-import { applicationRoles } from './application-roles.schema';
+import { roles } from './roles.schema';
 import { applications } from '../applications/applications.schema';
-import { applicationRolesUser } from './application-roles-user.schema';
+import { CreateRoleDto } from './create-role.dto';
+import { rolesUser } from './roles-user.schema';
 
 @Injectable()
-export class ApplicationRolesService {
+export class RolesService {
   constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
 
-  async createRole(idApplication: string,idTenant: string,dto: CreateApplicationRoleDto,) {
+  async createRole(idApplication: string,idTenant: string,dto: CreateRoleDto,) {
     await this.assertOwnership(idApplication, idTenant);
 
     try {
       const [role] = await this.db
-        .insert(applicationRoles)
+        .insert(roles)
         .values({ idApplication, ...dto })
         .returning();
       return role;
@@ -52,29 +52,29 @@ export class ApplicationRolesService {
 
     return this.db
       .select()
-      .from(applicationRoles)
-      .where(eq(applicationRoles.idApplication, idApplication));
+      .from(roles)
+      .where(eq(roles.idApplication, idApplication));
   }
 
-  async assignRole(idApplication: string,idTenant: string,idUser: string,idApplicationRole: string) {
+  // create roles-user in db
+  async assignRole(idApplication: string, idTenant: string, idUser: string, idRole: string) {
     await this.assertOwnership(idApplication, idTenant);
 
     const [role] = await this.db
       .select()
-      .from(applicationRoles)
-      .where(
-        and(eq(applicationRoles.idApplicationRole, idApplicationRole), eq(applicationRoles.idApplication, idApplication)));
+      .from(roles)
+      .where(and(eq(roles.idRole, idRole), eq(roles.idApplication, idApplication)));
 
     if (!role) {
-      throw new NotFoundException("Role doesn\' exist in this a.pplication");
+      throw new NotFoundException("Role doesn\' exist in this application");
     }
 
     await this.db
-      .insert(applicationRolesUser)
-      .values({ idUser, idApplicationRole })
+      .insert(rolesUser)
+      .values({ idUser, idRole })
       .onConflictDoNothing();
 
-    return { message: 'Role set successfuly' };
+    return { message: 'Role set successfuly.' };
   }
 
   /**
@@ -84,15 +84,15 @@ export class ApplicationRolesService {
    */
   async getRolesForUser(idUser: string, clientId: string): Promise<string[]> {
     const rows = await this.db
-      .select({ name: applicationRoles.name })
-      .from(applicationRolesUser)
+      .select({ name: roles.name })
+      .from(rolesUser)
       .innerJoin(
-        applicationRoles,
-        eq(applicationRoles.idApplicationRole, applicationRolesUser.idApplicationRole),
+        roles,
+        eq(roles.idRole, rolesUser.idRole),
       )
-      .innerJoin(applications, eq(applications.idApplication, applicationRoles.idApplication))
+      .innerJoin(applications, eq(applications.idApplication, roles.idApplication))
       .where(
-        and(eq(applicationRolesUser.idUser, idUser), eq(applications.clientId, clientId)),
+        and(eq(rolesUser.idUser, idUser), eq(applications.clientId, clientId)),
       );
 
     return rows.map((r) => r.name);

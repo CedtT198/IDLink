@@ -22,6 +22,8 @@ interface HydraRedirect {
 }
 
 interface HydraIntrospection {
+  ext: any;
+  roles: any;
   active: boolean;
   sub?: string; // id_user
   scope?: string;
@@ -74,11 +76,7 @@ export class HydraAdminService {
     return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
   }
 
-  async acceptLoginRequest(
-    challenge: string,
-    subject: string,
-    rememberFor = 3600,
-  ): Promise<HydraRedirect> {
+  async acceptLoginRequest(challenge: string, subject: string, rememberFor = 3600): Promise<HydraRedirect> {
     return this.request(
       'PUT',
       `/admin/oauth2/auth/requests/login/accept?challenge=${challenge}`,
@@ -101,7 +99,8 @@ export class HydraAdminService {
   async acceptConsentRequest(
     challenge: string,
     grantedScopes: string[],
-    sessionClaims: Record<string, unknown> = {},
+    idTokenClaims: Record<string, unknown> = {},
+    accessTokenClaims: Record<string, unknown> = {}
   ): Promise<HydraRedirect> {
     return this.request(
       'PUT',
@@ -111,10 +110,9 @@ export class HydraAdminService {
         grant_access_token_audience: [],
         remember: true,
         remember_for: 3600,
-        // Ces claims se retrouveront dans l'id_token / access token JWT
         session: {
-          id_token: sessionClaims,
-          access_token: sessionClaims,
+          id_token: idTokenClaims,
+          access_token: accessTokenClaims
         },
       },
     );

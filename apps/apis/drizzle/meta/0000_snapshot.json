@@ -1,5 +1,5 @@
 {
-  "id": "d9db8790-ed64-4e3e-ad31-94ddb33d1af5",
+  "id": "bf791129-98eb-4b94-8939-9d05ef61ba27",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -135,38 +135,12 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.system_roles": {
-      "name": "system_roles",
+    "public.roles": {
+      "name": "roles",
       "schema": "",
       "columns": {
-        "id_system_roles": {
-          "name": "id_system_roles",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.application_roles": {
-      "name": "application_roles",
-      "schema": "",
-      "columns": {
-        "id_application_roles": {
-          "name": "id_application_roles",
+        "id_role": {
+          "name": "id_role",
           "type": "uuid",
           "primaryKey": true,
           "notNull": true,
@@ -183,13 +157,19 @@
           "type": "varchar(50)",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "application_roles_id_application_applications_id_application_fk": {
-          "name": "application_roles_id_application_applications_id_application_fk",
-          "tableFrom": "application_roles",
+        "roles_id_application_applications_id_application_fk": {
+          "name": "roles_id_application_applications_id_application_fk",
+          "tableFrom": "roles",
           "tableTo": "applications",
           "columnsFrom": [
             "id_application"
@@ -202,6 +182,66 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.roles_user": {
+      "name": "roles_user",
+      "schema": "",
+      "columns": {
+        "id_user": {
+          "name": "id_user",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_role": {
+          "name": "id_role",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "roles_user_id_user_users_id_user_fk": {
+          "name": "roles_user_id_user_users_id_user_fk",
+          "tableFrom": "roles_user",
+          "tableTo": "users",
+          "columnsFrom": [
+            "id_user"
+          ],
+          "columnsTo": [
+            "id_user"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "roles_user_id_role_roles_id_role_fk": {
+          "name": "roles_user_id_role_roles_id_role_fk",
+          "tableFrom": "roles_user",
+          "tableTo": "roles",
+          "columnsFrom": [
+            "id_role"
+          ],
+          "columnsTo": [
+            "id_role"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "roles_user_id_user_id_role_pk": {
+          "name": "roles_user_id_user_id_role_pk",
+          "columns": [
+            "id_user",
+            "id_role"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -562,78 +602,6 @@
             "id_application_type"
           ],
           "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.refresh_tokens": {
-      "name": "refresh_tokens",
-      "schema": "",
-      "columns": {
-        "id_refresh_token": {
-          "name": "id_refresh_token",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "id_application": {
-          "name": "id_application",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id_user": {
-          "name": "id_user",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "is_revoked": {
-          "name": "is_revoked",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "creation_date": {
-          "name": "creation_date",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "refresh_tokens_id_user_users_id_user_fk": {
-          "name": "refresh_tokens_id_user_users_id_user_fk",
-          "tableFrom": "refresh_tokens",
-          "tableTo": "users",
-          "columnsFrom": [
-            "id_user"
-          ],
-          "columnsTo": [
-            "id_user"
-          ],
-          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

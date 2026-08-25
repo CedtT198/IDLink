@@ -1,6 +1,6 @@
 import { pgTable, uuid, varchar, timestamp, boolean, text } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema';
-import { applicationType } from './application-type.schema';
+import { applicationType } from '../application-type/application-type.schema';
 
 export const applications = pgTable('applications', {
   idApplication: uuid('id_application').defaultRandom().primaryKey(),

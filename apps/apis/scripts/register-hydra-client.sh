@@ -5,7 +5,7 @@
 curl -s -X POST http://localhost:4445/admin/clients \
   -H "Content-Type: application/json" \
   -d '{
-    "client_id": "mon-app-web",
+    "client_id": "",
     "client_name": "Mon App React",
     "grant_types": ["authorization_code", "refresh_token"],
     "response_types": ["code"],

@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID } from 'class-validator';
 
-export class AssignApplicationRoleDto {
+export class AssignRoleDto {
   @ApiProperty()
   @IsUUID()
-  idApplicationRole!: string;
+  idRole!: string;
 }

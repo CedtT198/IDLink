@@ -21,15 +21,17 @@ CREATE TABLE "application_type" (
 	"name" varchar(50) NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "system_roles" (
-	"id_system_roles" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" varchar(50) NOT NULL
+CREATE TABLE "roles" (
+	"id_role" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id_application" uuid NOT NULL,
+	"name" varchar(50) NOT NULL,
+	"description" varchar(500)
 );
 --> statement-breakpoint
-CREATE TABLE "application_roles" (
-	"id_application_roles" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"id_application" uuid NOT NULL,
-	"name" varchar(50) NOT NULL
+CREATE TABLE "roles_user" (
+	"id_user" uuid NOT NULL,
+	"id_role" uuid NOT NULL,
+	CONSTRAINT "roles_user_id_user_id_role_pk" PRIMARY KEY("id_user","id_role")
 );
 --> statement-breakpoint
 CREATE TABLE "credentials" (
@@ -79,21 +81,12 @@ CREATE TABLE "applications" (
 	"update_date" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "refresh_tokens" (
-	"id_refresh_token" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"id_application" uuid NOT NULL,
-	"id_user" uuid NOT NULL,
-	"token_hash" varchar(255) NOT NULL,
-	"is_revoked" boolean DEFAULT false NOT NULL,
-	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,
-	"expires_at" timestamp with time zone NOT NULL
-);
---> statement-breakpoint
-ALTER TABLE "application_roles" ADD CONSTRAINT "application_roles_id_application_applications_id_application_fk" FOREIGN KEY ("id_application") REFERENCES "public"."applications"("id_application") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "roles" ADD CONSTRAINT "roles_id_application_applications_id_application_fk" FOREIGN KEY ("id_application") REFERENCES "public"."applications"("id_application") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "roles_user" ADD CONSTRAINT "roles_user_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "roles_user" ADD CONSTRAINT "roles_user_id_role_roles_id_role_fk" FOREIGN KEY ("id_role") REFERENCES "public"."roles"("id_role") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "credentials" ADD CONSTRAINT "credentials_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tenants" ADD CONSTRAINT "tenants_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tenants" ADD CONSTRAINT "tenants_id_environment_environment_id_environment_fk" FOREIGN KEY ("id_environment") REFERENCES "public"."environment"("id_environment") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "applications" ADD CONSTRAINT "applications_id_tenant_tenants_id_tenant_fk" FOREIGN KEY ("id_tenant") REFERENCES "public"."tenants"("id_tenant") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "applications" ADD CONSTRAINT "applications_id_application_type_application_type_id_application_type_fk" FOREIGN KEY ("id_application_type") REFERENCES "public"."application_type"("id_application_type") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "applications" ADD CONSTRAINT "applications_id_application_type_application_type_id_application_type_fk" FOREIGN KEY ("id_application_type") REFERENCES "public"."application_type"("id_application_type") ON DELETE restrict ON UPDATE no action;

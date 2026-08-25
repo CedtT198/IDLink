@@ -37,7 +37,9 @@ $ npm install
 # development
 $ npm run start
 
-# watch mode
+# create the main application before starting watch mode
+docker compose up -d hydra hydra-db hydra-migrate
+$ npm run init:system-data
 $ npm run start:dev
 
 # production mode

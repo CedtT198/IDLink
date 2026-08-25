@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
-export class CreateApplicationRoleDto {
+export class CreateRoleDto {
   @ApiProperty({ example: 'admin' })
   @IsString()
   @IsNotEmpty({message: "Name field must be filled."})

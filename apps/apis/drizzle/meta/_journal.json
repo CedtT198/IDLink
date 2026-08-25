@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1787065458609,
-      "tag": "0000_boring_blur",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1787065462769,
-      "tag": "0001_seed_reference_tables",
+      "when": 1787517443611,
+      "tag": "0000_lethal_spyke",
       "breakpoints": true
     }
   ]

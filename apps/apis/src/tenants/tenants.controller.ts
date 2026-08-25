@@ -1,19 +1,24 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateTenantDto } from './create-tenant.dto';
 import { UpdateTenantDto } from './update-tenant.dto';
 import { TenantsService } from './tenants.service';
+import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../roles/roles.decorator';
 
 @ApiTags('tenants')
+@UseGuards(HydraIntrospectionGuard, RolesGuard)
+@Roles('owner', 'developer')
 @Controller('tenants')
 export class TenantsController {
   constructor(private readonly tenantsService: TenantsService) {}
 
-    @Post()
-    @ApiOperation({ summary: 'Create a new tenant' })
-    async signup(@Body() dto: CreateTenantDto) {
-      return this.tenantsService.create(dto, dto.idUser);
-    }
+  @Post()
+  @ApiOperation({ summary: 'Create a new tenant' })
+  async signup(@Body() dto: CreateTenantDto) {
+    return this.tenantsService.create(dto, dto.idUser);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })

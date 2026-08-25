@@ -1,13 +1,16 @@
-import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { count, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewApplication, Application, applications } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { CreateApplicationDto } from './create-application.dto';
 import { UpdateApplicationDto } from './update-application.dto';
-import { generateClientId, generateClientSecret } from '../utils/client-credentials.utils';
-import { hashPassword, verifyPassword } from '../utils/password.util';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
+
+export interface CreateApplicationResult {
+  application: Application;
+  clientSecret: string;
+}
 
 @Injectable()
 export class ApplicationsService {
@@ -44,7 +47,7 @@ export class ApplicationsService {
   //   return app;
   // }
 
-  async create(dto: CreateApplicationDto): Promise<Object> {
+  async create(dto: CreateApplicationDto): Promise<CreateApplicationResult> {
     const hydraClient = await this.hydraService.createOAuthClient({
       clientName: dto.name,
       redirectUris: dto.redirectUris,
@@ -55,14 +58,14 @@ export class ApplicationsService {
     // const hashedClientSecret = await hashPassword(rawClientSecret);
 
     try {
-      const [application] = await this.db
+      const[application] = await this.db
         .insert(applications)
         .values({...dto as NewApplication, clientId})
         .returning();
         
       // return application;
       return {
-        application: { application },
+        application,
         clientSecret: rawClientSecret
       };
     } catch (err: any) {

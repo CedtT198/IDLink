@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { HydraAdminService } from '../../hydra/hydra-admin.service';
 
+// local verification of the jwt
 @Injectable()
 export class HydraIntrospectionGuard implements CanActivate {
   constructor(private readonly hydraAdmin: HydraAdminService) {}
@@ -20,8 +21,11 @@ export class HydraIntrospectionGuard implements CanActivate {
       throw new UnauthorizedException('Invalid token, has expired or revoked.');
     }
 
-    // sub = id_user, injecté par Hydra à partir de ce qu'on lui a donné au login
-    request.user = { idUser: introspection.sub, scope: introspection.scope };
+    request.user = {
+      idUser: introspection.sub,
+      scope: introspection.scope,
+      roles: introspection.ext?.roles ?? introspection.roles ?? []
+    };
     return true;
   }
 }
