@@ -8,7 +8,7 @@ We made it with a friendly interface so the dev can set configuration quickly. F
 - Language: javascript/typescript
 - Framework: Nest.Js
 - Database: SQL
-- Func & variables: snake_case
+- Func & variables: camelCase
 - Lang: English
 - API Link: 
 
