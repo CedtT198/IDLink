@@ -1,0 +1,37 @@
+(async () => {
+  // 1. Générer le code_verifier
+  const randomBytes = crypto.getRandomValues(new Uint8Array(32));
+
+  const codeVerifier = btoa(
+    String.fromCharCode(...randomBytes)
+  )
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  // 2. Calculer le code_challenge
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(codeVerifier)
+  );
+
+  const codeChallenge = btoa(
+    String.fromCharCode(...new Uint8Array(hash))
+  )
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  // 3. Stocker le verifier dans le navigateur
+  sessionStorage.setItem("code_verifier", codeVerifier);
+
+  // 4. Afficher les valeurs
+  console.log("code_verifier =", codeVerifier);
+  console.log("code_challenge =", codeChallenge);
+
+  // 5. Vérification
+  console.log(
+    "code_verifier sauvegardé :",
+    sessionStorage.getItem("code_verifier")
+  );
+})();

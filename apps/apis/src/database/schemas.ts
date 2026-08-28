@@ -1,5 +1,5 @@
 export * from '../users/users.schema';
-export * from '../users/users-identities.schema';
+export * from '../users/users-connection.schema';
 export * from '../tenants/environment.schema';
 export * from '../application-type/application-type.schema';
 export * from '../roles/roles.schema';

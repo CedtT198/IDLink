@@ -7,13 +7,23 @@ import { CredentialsService } from '../credentials/credentials.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
+import { RolesService } from '../roles/roles.service';
+import { ApplicationsService } from '../applications/applications.service';
+import { TenantsService } from '../tenants/tenants.service';
+import { Tenant } from '../tenants/tenants.schema';
+import { Application } from '../applications/applications.schema';
+import { Role } from '../roles/roles.schema';
 
 @ApiTags('users')
   @UseGuards(HydraIntrospectionGuard, RolesGuard)
   @Roles('owner', 'developer')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly credentialsService: CredentialsService, private readonly usersService: UsersService) {}
+  constructor(
+    private readonly credentialsService: CredentialsService,
+    private readonly usersService: UsersService,
+    private readonly rolesService: RolesService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new user either with phone number or email' })
@@ -24,6 +34,9 @@ export class UsersController {
     // })
     const user = await this.usersService.create(dto);
     this.credentialsService.setPassword(user.idUser, dto.password);
+    
+    // assign the role 'developer' for all new users
+    this.rolesService.assignDevRole(user.idUser);
 
     return user;
   }

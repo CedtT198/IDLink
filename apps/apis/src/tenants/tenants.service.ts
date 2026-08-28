@@ -44,6 +44,15 @@ export class TenantsService {
     };
   }
 
+  async findAdminTenant(): Promise<Tenant> {
+    const result = await this.db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.name, 'admin-tenant'));
+
+    return result[0];
+  }
+
   async findAllById(idUser: string): Promise<Tenant[]> {
     const result = await this.db
       .select()

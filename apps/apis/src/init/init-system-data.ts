@@ -12,7 +12,7 @@ import { roles } from '../roles/roles.schema';
 import { rolesUser } from '../roles/roles-user.schema';
 import { Application } from '../applications/applications.schema';
 import { UsersService } from '../users/users.service';
-import { CreateUserDto } from '../users/signup.dto';
+import { SignupDto } from '../users/signup.dto';
 import { CredentialsService } from '../credentials/credentials.service';
 
 async function bootstrap() {
@@ -20,7 +20,7 @@ async function bootstrap() {
 
   const db = app.get<DrizzleDB>(DRIZZLE);
 
-  console.log('Insert evnironment data in db...');
+  console.log('Insert environment data in db...');
   await db.insert(environment).values({name: 'development'}).onConflictDoNothing();
   await db.insert(environment).values({name: 'production'}).onConflictDoNothing();
   console.log('Done.\n');
@@ -41,7 +41,7 @@ async function bootstrap() {
   console.log('Creation of admin user...');
   const credService = app.get(CredentialsService);
   const usersService = app.get(UsersService);
-  const userDto: CreateUserDto = ({
+  const userDto: SignupDto = ({
     email: email,
     password: password,
     name: 'admin',

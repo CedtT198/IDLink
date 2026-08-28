@@ -33,7 +33,7 @@ export class ApplicationController{
     @Get(':id')
     @ApiOperation({ summary: 'Get list of all applications with paginated results.' })
     findAllById(@Param('id', ParseUUIDPipe) idTenant: string) {
-        return this.applicationsService.findAllById(idTenant);
+        return this.applicationsService.findAllByIdTenant(idTenant);
     }
 
     @Get(':id')

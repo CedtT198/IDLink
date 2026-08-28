@@ -1,14 +1,21 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { roles } from './roles.schema';
-import { applications } from '../applications/applications.schema';
+import { Role, roles } from './roles.schema';
+import { Application, applications } from '../applications/applications.schema';
 import { CreateRoleDto } from './create-role.dto';
 import { rolesUser } from './roles-user.schema';
+import { ApplicationsService } from '../applications/applications.service';
+import { Tenant } from '../tenants/tenants.schema';
+import { TenantsService } from '../tenants/tenants.service';
 
 @Injectable()
 export class RolesService {
-  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: DrizzleDB,
+      private readonly tenantsService: TenantsService,
+      private readonly appService: ApplicationsService
+  ) {}
 
   async createRole(idApplication: string,idTenant: string,dto: CreateRoleDto,) {
     await this.assertOwnership(idApplication, idTenant);
@@ -47,13 +54,25 @@ export class RolesService {
     }
   }
 
-  async findRolesByApplication(idApplication: string, idTenant: string) {
+  async findRolesByApplication(idApplication: string, idTenant: string): Promise<Role[]> {
     await this.assertOwnership(idApplication, idTenant);
 
     return this.db
       .select()
       .from(roles)
       .where(eq(roles.idApplication, idApplication));
+  }
+
+  async assignDevRole(idUser: string) {
+    const adminTenant: Tenant = await this.tenantsService.findAdminTenant();
+
+    const apps: Application[] = await this.appService.findAllByIdTenant(adminTenant.idTenant);
+    const adminApp: Application = apps[0]; 
+    
+    const roles: Role[] = await this.findRolesByApplication(adminApp.idApplication, adminTenant.idTenant);
+    const devRole: Role = roles[1]; 
+
+    await this.assignRole(adminApp.idApplication, adminTenant.idTenant, idUser, devRole.idRole)
   }
 
   // create roles-user in db

@@ -1,14 +1,27 @@
 CREATE TABLE "users" (
 	"id_user" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" varchar(255) NOT NULL,
-	"name" varchar(50) NOT NULL,
-	"first_name" varchar(50) NOT NULL,
+	"email_verified" boolean DEFAULT false NOT NULL,
+	"name" varchar(50),
+	"first_name" varchar(50),
 	"phone_number" varchar(20),
-	"connection" varchar(50),
+	"avatar_url" varchar(500),
 	"latest_log" timestamp with time zone DEFAULT now(),
 	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,
 	"update_date" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "users_email_unique" UNIQUE("email")
+);
+--> statement-breakpoint
+CREATE TABLE "users_connection" (
+	"id_connection" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id_user" uuid NOT NULL,
+	"provider" varchar(50) NOT NULL,
+	"provider_id" varchar(255) NOT NULL,
+	"email_at_provider" varchar(255),
+	"raw_profile" jsonb,
+	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_used_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "unique_provider_identity" UNIQUE("provider","provider_id")
 );
 --> statement-breakpoint
 CREATE TABLE "environment" (
@@ -81,6 +94,7 @@ CREATE TABLE "applications" (
 	"update_date" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "users_connection" ADD CONSTRAINT "users_connection_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "roles" ADD CONSTRAINT "roles_id_application_applications_id_application_fk" FOREIGN KEY ("id_application") REFERENCES "public"."applications"("id_application") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "roles_user" ADD CONSTRAINT "roles_user_id_user_users_id_user_fk" FOREIGN KEY ("id_user") REFERENCES "public"."users"("id_user") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "roles_user" ADD CONSTRAINT "roles_user_id_role_roles_id_role_fk" FOREIGN KEY ("id_role") REFERENCES "public"."roles"("id_role") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

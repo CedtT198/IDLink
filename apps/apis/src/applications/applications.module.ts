@@ -7,7 +7,8 @@ import { HydraModule } from "../hydra/hydra.module";
 @Module({
     imports: [DatabaseModule, HydraModule],
     controllers: [ApplicationController],
-    providers: [ApplicationsService]
+    providers: [ApplicationsService],
+    exports: [ApplicationsService]
 })
 
 export class ApplicationModule {}

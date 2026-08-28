@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { Catch, NotFoundException, ExceptionFilter, ArgumentsHost, ValidationPipe } from '@nestjs/common';
 import { Request, Response } from 'express';
+import passport from 'passport';
 
 @Catch(NotFoundException)
 class NotFoundExceptionFilter implements ExceptionFilter {
@@ -21,7 +22,8 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  
+
+  app.use(passport.initialize());
   app.useGlobalFilters(new NotFoundExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({

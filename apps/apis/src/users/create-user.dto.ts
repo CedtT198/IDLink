@@ -8,13 +8,8 @@ export class CreateUserDto {
   @MaxLength(255)
   email!: string;
   
-  @ApiProperty({ example: 'Password2$' })
-  @Matches(/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!_\-$%?])[^\s]+$/, {
-    message: 'Password must contain at least: one digit, one lowercase letter, one uppercase letter, one special character (! ? $ % - _) and no spaces.',
-  })
-  @IsNotEmpty({message: "Password must be filled."})
-  @MaxLength(255)
-  password!: string;
+  @ApiProperty({ example: 'false' })
+  emailVerified?: boolean;
 
   @ApiProperty({ example: 'Spencer' })
   @IsString()
@@ -28,16 +23,12 @@ export class CreateUserDto {
   @MaxLength(25)
   firstName!: string;
 
-  @ApiPropertyOptional({ example: 'local' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(50)
-  connection?: string;
-
   @ApiPropertyOptional({ example: '+33612345678' })
   @IsOptional()
   @Matches(/^\+?[0-9]{7,15}$/, {
     message: 'Must be a valid phone number format.',
   })
   phoneNumber?: string;
+  
+  avatarUrl?: string;
 }

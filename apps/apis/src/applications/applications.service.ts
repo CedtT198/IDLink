@@ -95,7 +95,7 @@ export class ApplicationsService {
     };
   }
 
-  async findAllById(idTenant: string): Promise<Application[]> {
+  async findAllByIdTenant(idTenant: string): Promise<Application[]> {
     const result = await this.db
       .select()
       .from(applications)
