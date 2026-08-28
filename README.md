@@ -5,12 +5,9 @@ We made it with a friendly interface so the dev can set configuration quickly. F
 
 # App specification
 
-- Language: javascript/typescript
+- Main language: javascript/typescript
+- Database: SQL, snake_case
 - Framework: Nest.Js
 - Database: SQL
 - Func & variables: camelCase
-- Lang: English
-- API Link: 
-
-# Test results
-
+- Code written in: English

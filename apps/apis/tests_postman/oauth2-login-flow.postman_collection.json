@@ -1,0 +1,264 @@
+{
+  "info": {
+    "_postman_id": "b3f1a2c4-1234-4a1b-9c3d-hydra-login-flow",
+    "name": "IAM SSO — Flow de connexion complet (Hydra)",
+    "description": "Exécute les requêtes DANS L'ORDRE (1 à 9). Chaque requête extrait automatiquement les valeurs nécessaires (challenges, code, tokens) et les stocke dans les variables de collection pour la requête suivante — pas besoin de copier-coller manuellement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "hydra_public_url", "value": "http://localhost:4444" },
+    { "key": "nest_url", "value": "http://localhost:3000" },
+    { "key": "client_id", "value": "mon-app-web" },
+    { "key": "client_secret", "value": "COLLE_ICI_LE_SECRET_DU_SCRIPT_REGISTER" },
+    { "key": "redirect_uri", "value": "http://localhost:5173/callback" },
+    { "key": "test_email", "value": "jules@example.com" },
+    { "key": "test_password", "value": "motdepasse-solide" },
+    { "key": "state", "value": "" },
+    { "key": "code_verifier", "value": "" },
+    { "key": "code_challenge", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "login_challenge", "value": "" },
+    { "key": "hydra_continue_url_1", "value": "" },
+    { "key": "consent_challenge", "value": "" },
+    { "key": "hydra_continue_url_2", "value": "" },
+    { "key": "auth_code", "value": "" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0a - Créer un utilisateur",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"name\": \"Utilisateur Test\"\n}"
+        },
+        "url": "{{nest_url}}/api/v1/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('user_id', json.idUser);",
+              "console.log('user_id =', json.idUser);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0b - Définir son mot de passe",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{test_password}}\"\n}"
+        },
+        "url": "{{nest_url}}/api/v1/users/{{user_id}}/password"
+      }
+    },
+    {
+      "name": "1 - Démarrer l'autorisation OAuth2",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const verifier = CryptoJS.lib.WordArray.random(32).toString(CryptoJS.enc.Base64)",
+              "  .replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+              "const challenge = CryptoJS.SHA256(verifier).toString(CryptoJS.enc.Base64)",
+              "  .replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+              "pm.collectionVariables.set('code_verifier', verifier);",
+              "pm.collectionVariables.set('code_challenge', challenge);",
+              "pm.collectionVariables.set('state', 'state-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const location = pm.response.headers.get('Location');",
+              "if (!location) { throw new Error('Pas de redirection reçue — vérifie que Hydra tourne et que le client est bien enregistré'); }",
+              "const url = new URL(location);",
+              "pm.collectionVariables.set('login_challenge', url.searchParams.get('login_challenge'));",
+              "console.log('login_challenge =', url.searchParams.get('login_challenge'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{hydra_public_url}}/oauth2/auth?client_id={{client_id}}&redirect_uri={{redirect_uri}}&response_type=code&scope=openid%20offline&state={{state}}&code_challenge={{code_challenge}}&code_challenge_method=S256"
+      }
+    },
+    {
+      "name": "2 - Soumettre le login (CredentialsService)",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const location = pm.response.headers.get('Location');",
+              "if (!location) { throw new Error('Login refusé — vérifie email/mot de passe, ou relance depuis la requête 0'); }",
+              "pm.collectionVariables.set('hydra_continue_url_1', location);",
+              "console.log('redirection vers Hydra:', location);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"
+        },
+        "url": "{{nest_url}}/login?login_challenge={{login_challenge}}"
+      }
+    },
+    {
+      "name": "3 - Continuer vers le consent",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const location = pm.response.headers.get('Location');",
+              "const url = new URL(location);",
+              "pm.collectionVariables.set('consent_challenge', url.searchParams.get('consent_challenge'));",
+              "console.log('consent_challenge =', url.searchParams.get('consent_challenge'));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{hydra_continue_url_1}}" }
+    },
+    {
+      "name": "4 - Accepter le consent",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const location = pm.response.headers.get('Location');",
+              "pm.collectionVariables.set('hydra_continue_url_2', location);",
+              "console.log('redirection vers Hydra:', location);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{nest_url}}/consent?consent_challenge={{consent_challenge}}"
+      }
+    },
+    {
+      "name": "5 - Continuer vers la redirection finale",
+      "protocolProfileBehavior": { "followRedirects": false },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const location = pm.response.headers.get('Location');",
+              "const url = new URL(location);",
+              "pm.collectionVariables.set('auth_code', url.searchParams.get('code'));",
+              "console.log('code d\\'autorisation =', url.searchParams.get('code'));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{hydra_continue_url_2}}" }
+    },
+    {
+      "name": "6 - Échanger le code contre les tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('access_token', json.access_token);",
+              "pm.collectionVariables.set('refresh_token', json.refresh_token);",
+              "console.log('access_token obtenu:', json.access_token ? json.access_token.substring(0, 25) + '...' : 'AUCUN — vérifie client_secret');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{client_id}}" },
+            { "key": "password", "value": "{{client_secret}}" }
+          ]
+        },
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "authorization_code" },
+            { "key": "code", "value": "{{auth_code}}" },
+            { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+            { "key": "code_verifier", "value": "{{code_verifier}}" }
+          ]
+        },
+        "url": "{{hydra_public_url}}/oauth2/token"
+      }
+    },
+    {
+      "name": "7 - Appeler une route protégée",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{nest_url}}/api/v1/users"
+      }
+    },
+    {
+      "name": "8 (bonus) - Rafraîchir les tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('access_token', json.access_token);",
+              "pm.collectionVariables.set('refresh_token', json.refresh_token);",
+              "console.log('nouveau access_token:', json.access_token ? json.access_token.substring(0, 25) + '...' : 'ERREUR');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            { "key": "username", "value": "{{client_id}}" },
+            { "key": "password", "value": "{{client_secret}}" }
+          ]
+        },
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "refresh_token" },
+            { "key": "refresh_token", "value": "{{refresh_token}}" }
+          ]
+        },
+        "url": "{{hydra_public_url}}/oauth2/token"
+      }
+    }
+  ]
+}

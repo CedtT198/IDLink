@@ -6,54 +6,55 @@ CREATE TABLE users(
    id_user UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    update_date TIMESTAMPTZ NOT NULL DEFAULT now(),
-   email VARCHAR(50) ,
+   email VARCHAR(255) ,
    latest_log TIMESTAMPTZ,
    name VARCHAR(50)  NOT NULL,
+   first_name VARCHAR(50)  NOT NULL,
    connection VARCHAR(50) ,
-   phone_number VARCHAR(50)
+   phone_number VARCHAR(20)
 );
 
 CREATE TABLE environment(
-   id_environment INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_environment UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE application_type(
-   id_application_type INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_application_type UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE subscription_type(
-   id_subscription_type INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_subscription_type UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    description VARCHAR(1000)  NOT NULL,
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE social_provider(
-   id_social_provider INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_social_provider UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    display_name VARCHAR(50) ,
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE log_type(
-   id_log_type INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_log_type UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE mfa_type(
-   id_mfa_type INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_mfa_type UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    description VARCHAR(1000)  NOT NULL,
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE roles(
-   id_role INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_role UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    description VARCHAR(50) ,
    name VARCHAR(50)  NOT NULL
 );
 
 CREATE TABLE credentials(
-   id_credential INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_credential UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    password_hash VARCHAR(255)  NOT NULL,
    algorithm VARCHAR(20)  NOT NULL DEFAULT 'argon2id',
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -65,7 +66,7 @@ CREATE TABLE credentials(
 -- optional, to add in v2
 
 -- CREATE TABLE permissions(
---    id_permission INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+--    id_permission UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 --    name VARCHAR(50) NOT NULL,  -- ex: 'users:read', 'billing:write'
 --    description VARCHAR(255)
 -- );
@@ -94,6 +95,7 @@ CREATE TABLE sessions(
    ip_address INET,
    user_agent VARCHAR(255),
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
+   last_activity_at TIMESTAMPTZ NOT NULL DEFAULT now(),
    expires_at TIMESTAMPTZ NOT NULL,
    FOREIGN KEY(id_user) REFERENCES users(id_user)
 );
@@ -103,7 +105,6 @@ CREATE TABLE tenants(
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    update_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    name VARCHAR(50)  NOT NULL,
-   company VARCHAR(50) ,
    is_using_sso BOOLEAN NOT NULL,
    id_user UUID NOT NULL,
    id_environment INTEGER NOT NULL,
@@ -148,11 +149,12 @@ CREATE TABLE refresh_tokens(
    expires_at TIMESTAMPTZ NOT NULL,
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    FOREIGN KEY(id_user) REFERENCES users(id_user),
+   FOREIGN KEY(id_session) REFERENCES sessions(id_session),
    FOREIGN KEY(id_application) REFERENCES applications(id_application)
 );
 
 CREATE TABLE logs(
-   id_log INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id_log UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    creation_date TIMESTAMPTZ NOT NULL DEFAULT now(),
    id_user UUID, 
    id_tenant UUID,
@@ -168,7 +170,7 @@ CREATE TABLE logs(
 );
 
 CREATE TABLE otp_settings(
-   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
    code_expiration INTEGER NOT NULL,
    code_length INTEGER NOT NULL,
    email VARCHAR(50) ,

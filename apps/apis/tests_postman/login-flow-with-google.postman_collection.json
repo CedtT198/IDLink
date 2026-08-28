@@ -1,0 +1,511 @@
+{
+  "info": {
+    "name": "Hydra OAuth2 + SSO Multi-Provider",
+    "description": "Collection pour tester le flow complet : création du client Hydra, authorize, login (local + Google SSO via broker), consent, échange de token, introspection et gestion des identités liées.\n\nOrdre d'exécution recommandé :\n1. Hydra Admin - Client Management > Create OAuth2 Client\n2. OAuth2 Flow > Start Authorize (à ouvrir dans un navigateur, pas Postman, car Hydra redirige vers ton Login UI)\n3. Login App > Get Login Request / Accept Login (Local) OU Google SSO Start\n4. Consent App > Get Consent Request / Accept Consent\n5. Token > Exchange Authorization Code\n6. Protected Resources > Get Me (avec l'access_token obtenu)\n\nVariables à configurer dans l'environnement Postman associé (voir fichier .postman_environment.json séparé).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": null,
+  "variable": [
+    { "key": "app_base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "hydra_public_url", "value": "http://localhost:4444", "type": "string" },
+    { "key": "hydra_admin_url", "value": "http://localhost:4445", "type": "string" },
+    { "key": "client_id", "value": "", "type": "string" },
+    { "key": "client_secret", "value": "", "type": "string" },
+    { "key": "redirect_uri", "value": "http://localhost:3000/callback", "type": "string" },
+    { "key": "login_challenge", "value": "", "type": "string" },
+    { "key": "consent_challenge", "value": "", "type": "string" },
+    { "key": "authorization_code", "value": "", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "id_token", "value": "", "type": "string" },
+    { "key": "refresh_token", "value": "", "type": "string" },
+    { "key": "test_user_id", "value": "", "type": "string" },
+    { "key": "provider", "value": "google", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Hydra Admin - Client Management",
+      "item": [
+        {
+          "name": "Create OAuth2 Client",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/clients",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "clients"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_name\": \"test-client\",\n  \"grant_types\": [\"authorization_code\", \"refresh_token\"],\n  \"response_types\": [\"code\"],\n  \"redirect_uris\": [\"{{redirect_uri}}\"],\n  \"scope\": \"openid offline email profile\",\n  \"token_endpoint_auth_method\": \"client_secret_post\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('client_id', body.client_id);",
+                  "pm.collectionVariables.set('client_secret', body.client_secret);",
+                  "pm.test('Client created', () => pm.response.code === 201);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get OAuth2 Client",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/clients/{{client_id}}",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete OAuth2 Client",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/clients/{{client_id}}",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "clients", "{{client_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. OAuth2 Flow (Authorize)",
+      "item": [
+        {
+          "name": "Start Authorize (ouvrir dans navigateur)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{hydra_public_url}}/oauth2/auth?client_id={{client_id}}&response_type=code&scope=openid offline email profile&redirect_uri={{redirect_uri}}&state=xyz123",
+              "host": ["{{hydra_public_url}}"],
+              "path": ["oauth2", "auth"],
+              "query": [
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "response_type", "value": "code" },
+                { "key": "scope", "value": "openid offline email profile" },
+                { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+                { "key": "state", "value": "xyz123" }
+              ]
+            },
+            "description": "⚠️ À exécuter dans un navigateur, pas dans Postman : Hydra va rediriger vers ton Login UI (GET /login?login_challenge=...) avec des cookies de session. Postman ne gère pas bien les redirections cross-origin avec cookies pour ce cas.\n\nCopie le `login_challenge` reçu dans l'URL de redirection et colle-le dans la variable {{login_challenge}}."
+          }
+        },
+        {
+          "name": "Get Login Request (Hydra Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/oauth2/auth/requests/login?login_challenge={{login_challenge}}",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "oauth2", "auth", "requests", "login"],
+              "query": [{ "key": "login_challenge", "value": "{{login_challenge}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get Consent Request (Hydra Admin)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/oauth2/auth/requests/consent?consent_challenge={{consent_challenge}}",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "oauth2", "auth", "requests", "consent"],
+              "query": [{ "key": "consent_challenge", "value": "{{consent_challenge}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Login App (Local)",
+      "item": [
+        {
+          "name": "GET /login (avec login_challenge)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{app_base_url}}/login?login_challenge={{login_challenge}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["login"],
+              "query": [{ "key": "login_challenge", "value": "{{login_challenge}}" }]
+            },
+            "description": "Si l'utilisateur a déjà une session Hydra active (skip=true), redirige direct vers /oauth2/auth/requests/login/accept en interne et suit la redirection vers le consent ou le client final."
+          }
+        },
+        {
+          "name": "POST /login (submit credentials)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{app_base_url}}/login?login_challenge={{login_challenge}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["login"],
+              "query": [{ "key": "login_challenge", "value": "{{login_challenge}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test.user@example.com\",\n  \"password\": \"SuperSecurePassword123!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Si ton controller renvoie du JSON au lieu d'une redirection HTTP directe",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.redirect_to) {",
+                  "    const url = new URL(body.redirect_to);",
+                  "    const consentChallenge = url.searchParams.get('consent_challenge');",
+                  "    if (consentChallenge) pm.collectionVariables.set('consent_challenge', consentChallenge);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Login App (Google SSO)",
+      "item": [
+        {
+          "name": "GET /login/google (ouvrir dans navigateur)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{app_base_url}}/login/google?login_challenge={{login_challenge}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["login", "google"],
+              "query": [{ "key": "login_challenge", "value": "{{login_challenge}}" }]
+            },
+            "description": "⚠️ Ce endpoint redirige vers l'écran de consentement Google. À tester dans un navigateur, pas Postman : Google refuse les authentifications automatisées sans interaction utilisateur réelle.\n\nAprès authentification Google, tu es redirigé vers /login/google/callback puis vers Hydra avec un consent_challenge. Récupère-le dans l'URL finale."
+          }
+        },
+        {
+          "name": "GET /login/google/callback (info)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{app_base_url}}/login/google/callback?code=GOOGLE_AUTH_CODE&state={{login_challenge}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["login", "google", "callback"],
+              "query": [
+                { "key": "code", "value": "GOOGLE_AUTH_CODE" },
+                { "key": "state", "value": "{{login_challenge}}" }
+              ]
+            },
+            "description": "Ce endpoint n'est jamais appelé manuellement : Google y redirige automatiquement après consentement, avec un `code` généré par Google et le `state` (= login_challenge original)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Consent App",
+      "item": [
+        {
+          "name": "GET /consent (avec consent_challenge)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{app_base_url}}/consent?consent_challenge={{consent_challenge}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["consent"],
+              "query": [{ "key": "consent_challenge", "value": "{{consent_challenge}}" }]
+            },
+            "description": "Si skip=true (consentement déjà mémorisé via remember/remember_for), accepte automatiquement et redirige vers Hydra. Sinon affiche l'écran de consentement (à gérer côté front)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Si la réponse redirige (302) vers le client avec un code",
+                  "if (pm.response.code === 302 || pm.response.code === 301) {",
+                  "  const location = pm.response.headers.get('Location');",
+                  "  if (location) {",
+                  "    const url = new URL(location);",
+                  "    const code = url.searchParams.get('code');",
+                  "    if (code) pm.collectionVariables.set('authorization_code', code);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Token",
+      "item": [
+        {
+          "name": "Exchange Authorization Code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": {
+              "raw": "{{hydra_public_url}}/oauth2/token",
+              "host": ["{{hydra_public_url}}"],
+              "path": ["oauth2", "token"]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "authorization_code" },
+                { "key": "code", "value": "{{authorization_code}}" },
+                { "key": "redirect_uri", "value": "{{redirect_uri}}" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Token exchange succeeded', () => pm.response.code === 200);",
+                  "if (body.access_token) pm.collectionVariables.set('access_token', body.access_token);",
+                  "if (body.id_token) pm.collectionVariables.set('id_token', body.id_token);",
+                  "if (body.refresh_token) pm.collectionVariables.set('refresh_token', body.refresh_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": {
+              "raw": "{{hydra_public_url}}/oauth2/token",
+              "host": ["{{hydra_public_url}}"],
+              "path": ["oauth2", "token"]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "refresh_token" },
+                { "key": "refresh_token", "value": "{{refresh_token}}" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.access_token) pm.collectionVariables.set('access_token', body.access_token);",
+                  "if (body.refresh_token) pm.collectionVariables.set('refresh_token', body.refresh_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Introspect Token (Hydra Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": {
+              "raw": "{{hydra_admin_url}}/admin/oauth2/introspect",
+              "host": ["{{hydra_admin_url}}"],
+              "path": ["admin", "oauth2", "introspect"]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [{ "key": "token", "value": "{{access_token}}" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Token is active', () => body.active === true);",
+                  "console.log('Introspection result:', body);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Decode ID Token (JWKS)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{hydra_public_url}}/.well-known/jwks.json",
+              "host": ["{{hydra_public_url}}"],
+              "path": [".well-known", "jwks.json"]
+            },
+            "description": "Clés publiques pour vérifier la signature de {{id_token}} côté client. Décode-le manuellement (ex: jwt.io) pour inspecter les claims email/name/preferred_username injectées."
+          }
+        },
+        {
+          "name": "Revoke Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "url": {
+              "raw": "{{hydra_public_url}}/oauth2/revoke",
+              "host": ["{{hydra_public_url}}"],
+              "path": ["oauth2", "revoke"]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "token", "value": "{{access_token}}" },
+                { "key": "client_id", "value": "{{client_id}}" },
+                { "key": "client_secret", "value": "{{client_secret}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Protected Resources",
+      "item": [
+        {
+          "name": "GET /me (HydraIntrospectionGuard)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{app_base_url}}/me",
+              "host": ["{{app_base_url}}"],
+              "path": ["me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Authenticated request succeeded', () => pm.response.code === 200);",
+                  "const body = pm.response.json();",
+                  "if (body.idUser) pm.collectionVariables.set('test_user_id', body.idUser);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /me (no token - expect 401)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{app_base_url}}/me",
+              "host": ["{{app_base_url}}"],
+              "path": ["me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Request without token is rejected', () => pm.response.code === 401);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Identity Management",
+      "item": [
+        {
+          "name": "GET /me/identities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{app_base_url}}/me/identities",
+              "host": ["{{app_base_url}}"],
+              "path": ["me", "identities"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Returns linked identities list', () => pm.response.code === 200);",
+                  "const body = pm.response.json();",
+                  "pm.test('Response is an array', () => Array.isArray(body));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /me/identities/:provider",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{app_base_url}}/me/identities/{{provider}}",
+              "host": ["{{app_base_url}}"],
+              "path": ["me", "identities", "{{provider}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Unlink succeeded or rejected as last identity', () => [200, 400].includes(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /me/identities/:provider (dernier moyen - expect 400)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{app_base_url}}/me/identities/local",
+              "host": ["{{app_base_url}}"],
+              "path": ["me", "identities", "local"]
+            },
+            "description": "Doit renvoyer 400 si c'est la dernière identité liée au compte, pour éviter de bloquer l'utilisateur hors de son compte."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Cannot unlink last identity', () => pm.response.code === 400);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
