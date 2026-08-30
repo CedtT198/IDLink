@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { Catch, NotFoundException, ExceptionFilter, ArgumentsHost, ValidationPipe } from '@nestjs/common';
 import { Request, Response } from 'express';
 import passport from 'passport';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 @Catch(NotFoundException)
 class NotFoundExceptionFilter implements ExceptionFilter {
@@ -22,6 +23,22 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  app.enableCors({
+    origin: process.env.FRONT_URL ,
+    credentials: true,
+  });
+  
+  const config = new DocumentBuilder()
+    .setTitle('IAM API')
+    .setDescription('Identity an Access Management API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .addCookieAuth('access_token')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api-docs', app, document);
 
   app.use(passport.initialize());
   app.useGlobalFilters(new NotFoundExceptionFilter());
