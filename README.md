@@ -1,13 +1,21 @@
 # IDLink
 
 IDLink is an IAM/SSO Platform that helps startup to build their app's authentication part very fast in like 2 hours at a very decent price for even multi-tenants.
-We made it with a friendly interface so the dev can set configuration quickly. For more: App LINK
+We made it with a friendly interface to make the configuration quick. For more: App LINK
 
 # App specification
+- Lang: English
 
-- Main language: javascript/typescript
-- Database: SQL, snake_case
+## Front
+- Language: typescript
+- Framework: React
+- Func : camelCase
+
+## Back
+- Language: typescript
 - Framework: Nest.Js
-- Database: SQL
+
 - Func & variables: camelCase
-- Code written in: English
+- Database: 
+    - SQL
+    - snake_case
