@@ -15,14 +15,14 @@ export class ApplicationController{
     constructor(private readonly applicationsService: ApplicationsService) {}
 
     @Post()
-    @ApiOperation({ summary: 'Create application' })
+    @ApiOperation({ summary: 'Create an application' })
     create(@Body() dto: CreateApplicationDto) {
         return this.applicationsService.create(dto);
     }
 
     @Get()
     @Roles('owner')
-    @ApiOperation({ summary: 'Get list of all applications with paginated results.' })
+    @ApiOperation({ summary: 'Get list of all applications with paginated results' })
     findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
         return this.applicationsService.findAll(
             page ? parseInt(page, 10) : 1,
@@ -31,7 +31,7 @@ export class ApplicationController{
     }
 
     @Get(':id')
-    @ApiOperation({ summary: 'Get list of all applications with paginated results.' })
+    @ApiOperation({ summary: 'Get list of all applications in one Tenant by his ID' })
     findAllById(@Param('id', ParseUUIDPipe) idTenant: string) {
         return this.applicationsService.findAllByIdTenant(idTenant);
     }
@@ -43,14 +43,14 @@ export class ApplicationController{
     }
 
     @Patch(':id')
-    @ApiOperation({ summary: 'Edit one application' })
+    @ApiOperation({ summary: 'Edit one application by his ID' })
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateApplicationDto) {
         return this.applicationsService.update(id, dto);
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiOperation({ summary: 'Delete one user' })
+    @ApiOperation({ summary: 'Delete one application using his ID' })
     delete(@Param('id', ParseUUIDPipe) id: string) {
         return this.applicationsService.delete(id);
     }

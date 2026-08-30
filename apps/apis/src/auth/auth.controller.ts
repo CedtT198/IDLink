@@ -35,6 +35,7 @@ export class AuthController {
   }
 
   @Get('google')
+  @ApiOperation({ summary: 'Create application' })
   googleAuth(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response,) {
     passport.authenticate('google', {
       scope: ['email', 'profile'],
@@ -62,6 +63,7 @@ export class AuthController {
   }
 
   @Get('google/callback')
+  @ApiOperation({ summary: 'Create application' })
   googleCallback(@Req() req: Request, @Res() res: Response) {
     const reqId = Math.random().toString(36).slice(2);
     console.log(`[${reqId}] googleCallback appelé, query:`, res.headersSent);

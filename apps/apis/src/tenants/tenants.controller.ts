@@ -21,7 +21,7 @@ export class TenantsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
+  @ApiOperation({ summary: 'Get list of all users with paginated results' })
   findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
     return this.tenantsService.findAll(
       page ? parseInt(page, 10) : 1,
@@ -37,14 +37,14 @@ export class TenantsController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Edit one user' })
+  @ApiOperation({ summary: 'Edit one user using his ID' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTenantDto) {
     return this.tenantsService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete one user' })
+  @ApiOperation({ summary: 'Delete one user using his ID' })
   delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.tenantsService.delete(id);
   }

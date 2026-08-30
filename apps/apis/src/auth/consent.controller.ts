@@ -21,7 +21,7 @@ export class ConsentController {
    * votre profil" avant d'accepter.
    */
   @Get()
-  @ApiOperation({ summary: 'Receive the consent_challenge from Hydra and set the claims into the id and access token' })
+  @ApiOperation({ summary: 'Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token' })
   async getConsent(@Query('consent_challenge') challenge: string, @Res() res: Response) {
     const consentRequest = await this.hydraAdmin.getConsentRequest(challenge);
 
