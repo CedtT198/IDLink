@@ -11,19 +11,19 @@ import { RolesModule } from './roles/roles.module';
 import { ApplicationTypeModule } from './application-type/application-type.module';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-    DatabaseModule,
-    HydraModule,
-    UsersModule,
-    CredentialsModule,
-    TenantsModule,
-    ApplicationModule,
-    ApplicationTypeModule,
-    RolesModule,
-    AuthModule
-  ]
+    imports: [
+        ConfigModule.forRoot({
+            isGlobal: true,
+        }),
+        DatabaseModule,
+        HydraModule,
+        UsersModule,
+        CredentialsModule,
+        TenantsModule,
+        ApplicationModule,
+        ApplicationTypeModule,
+        RolesModule,
+        AuthModule
+    ]
 })
 export class AppModule {}

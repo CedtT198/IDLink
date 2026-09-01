@@ -8,69 +8,68 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
 import { RolesService } from '../roles/roles.service';
-import { ApplicationsService } from '../applications/applications.service';
-import { TenantsService } from '../tenants/tenants.service';
-import { Tenant } from '../tenants/tenants.schema';
-import { Application } from '../applications/applications.schema';
-import { Role } from '../roles/roles.schema';
 
 @ApiTags('users')
-  @UseGuards(HydraIntrospectionGuard, RolesGuard)
-  @Roles('owner', 'developer')
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly credentialsService: CredentialsService,
-    private readonly usersService: UsersService,
-    private readonly rolesService: RolesService,
-  ) {}
+    constructor(
+        private readonly credentialsService: CredentialsService,
+        private readonly usersService: UsersService,
+        private readonly rolesService: RolesService,
+    ) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create a new user either with phone number or email' })
-  async signup(@Body() dto: SignupDto) {
-    // return ({
-    //     dto: dto,
-    //     pass: password
-    // })
-    const user = await this.usersService.create(dto);
-    this.credentialsService.setPassword(user.idUser, dto.password);
-    
-    // assign the role 'developer' for all new users
-    this.rolesService.assignDevRole(user.idUser);
+    @Post()
+    @ApiOperation({ summary: 'Create a new user either with phone number or email' })
+    async signup(@Body() dto: SignupDto) {
+        console.log('Signup new user');
+        // return ({
+        //     dto: dto,
+        //     pass: password
+        // })
+        const user = await this.usersService.create(dto);
+        await this.credentialsService.setPassword(user.idUser, dto.password);
+        
+        // assign the role 'developer' for all new users
+        await this.rolesService.assignDevRole(user.idUser);
+        console.log('User created successfuly.');
 
-    return user;
-  }
+        return user;
+    }
 
-  @Get()
-  @Roles('owner')
-  @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
-  findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
-    return this.usersService.findAll(
-      page ? parseInt(page, 10) : 1,
-      limit ? parseInt(limit, 10) : 20,
-      search,
-    );
-  }
+    @Get()
+    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @Roles('owner')
+    @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
+    findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
+        return this.usersService.findAll(
+            page ? parseInt(page, 10) : 1,
+            limit ? parseInt(limit, 10) : 20,
+            search,
+        );
+    }
 
-  @Get(':id')
-  @Roles('owner', 'developer')
-  @ApiOperation({ summary: 'Get one user by his ID' })
-  findById(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.findById(id);
-  }
+    @Get(':id')
+    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @Roles('owner', 'developer')
+    @ApiOperation({ summary: 'Get one user by his ID' })
+    findById(@Param('id', ParseUUIDPipe) id: string) {
+        return this.usersService.findById(id);
+    }
 
-  @Patch(':id')
-  @Roles('owner', 'developer')
-  @ApiOperation({ summary: 'Edit one user' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
-  }
+    @Patch(':id')
+    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @Roles('owner', 'developer')
+    @ApiOperation({ summary: 'Edit one user' })
+    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
+        return this.usersService.update(id, dto);
+    }
 
-  @Delete(':id')
-  @Roles('owner', 'developer')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete one user' })
-  delete(@Param('id', ParseUUIDPipe) id: string) {
-    return this.usersService.delete(id);
-  }
+    @Delete(':id')
+    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @Roles('owner', 'developer')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiOperation({ summary: 'Delete one user' })
+    delete(@Param('id', ParseUUIDPipe) id: string) {
+        return this.usersService.delete(id);
+    }
 }

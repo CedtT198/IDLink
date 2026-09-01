@@ -21,7 +21,8 @@ CREATE TABLE "users_connection" (
 	"raw_profile" jsonb,
 	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,
 	"last_used_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "unique_provider_identity" UNIQUE("provider","provider_id")
+	CONSTRAINT "users_connection_id_user_provider_unique" UNIQUE("id_user","provider"),
+	CONSTRAINT "users_connection_provider_provider_id_unique" UNIQUE("provider","provider_id")
 );
 --> statement-breakpoint
 CREATE TABLE "environment" (
@@ -82,6 +83,7 @@ CREATE TABLE "applications" (
 	"id_application" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(50) NOT NULL,
 	"client_id" varchar(50) NOT NULL,
+	"client_secret" varchar(500) NOT NULL,
 	"description" varchar(500),
 	"domain" varchar(100) NOT NULL,
 	"redirect_uris" text[] NOT NULL,

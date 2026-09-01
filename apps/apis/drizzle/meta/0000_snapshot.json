@@ -1,5 +1,5 @@
 {
-  "id": "f0c78a85-8815-482e-be68-e2c7fb9ace3e",
+  "id": "2288616c-08fa-40a5-ac32-46e04898bfb3",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -164,8 +164,16 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "unique_provider_identity": {
-          "name": "unique_provider_identity",
+        "users_connection_id_user_provider_unique": {
+          "name": "users_connection_id_user_provider_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id_user",
+            "provider"
+          ]
+        },
+        "users_connection_provider_provider_id_unique": {
+          "name": "users_connection_provider_provider_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "provider",
@@ -601,6 +609,12 @@
         "client_id": {
           "name": "client_id",
           "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client_secret": {
+          "name": "client_secret",
+          "type": "varchar(500)",
           "primaryKey": false,
           "notNull": true
         },

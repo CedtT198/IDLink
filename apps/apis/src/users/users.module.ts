@@ -9,9 +9,9 @@ import { UsersConnectionService } from './users-connection.service';
 import { RolesModule } from '../roles/roles.module';
 
 @Module({
-  imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule],
-  controllers: [UsersController, UsersConnectionController],
-  providers: [UsersService, UsersConnectionService],
-  exports: [UsersService, UsersConnectionService],
+    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule],
+    controllers: [UsersController, UsersConnectionController],
+    providers: [UsersService, UsersConnectionService],
+    exports: [UsersService, UsersConnectionService],
 })
 export class UsersModule {}

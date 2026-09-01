@@ -37,5 +37,20 @@ services:
     depends_on:
       - hydra-migrate
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    # command: redis-server --requirepass change-moi-aussi
+    command: redis-server
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', '-a', 'change-moi-aussi', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   hydra-db-data:
+  redis-data:

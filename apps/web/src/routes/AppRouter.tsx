@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
-import AuthLayout from '@/layouts/auth-layout'
-import DashboardLayout from '@/layouts/dashboard-layout'
+import AuthLayout from '@/layouts/AuthLayout'
+import DashboardLayout from '@/layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
 import { Login } from '@/pages/auth/Login'
 import { Register } from '@/pages/auth/Register'
