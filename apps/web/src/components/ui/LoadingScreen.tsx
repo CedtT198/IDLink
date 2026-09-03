@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
 interface LoadingScreenProps {
-  /** Chemin vers la vidéo (mp4) affichée pendant le chargement */
-  videoSrc: string;
-  /** Callback appelé quand le chargement doit se terminer (ex: après fetch, ou onEnded de la vidéo) */
+  videoSrc?: string;
   onFinish?: () => void;
-  /** Si true, l'écran se ferme automatiquement à la fin de la vidéo */
   closeOnVideoEnd?: boolean;
-  /** Texte optionnel affiché sous la vidéo */
   label?: string;
 }
 
@@ -15,7 +11,7 @@ export default function LoadingScreen({
   videoSrc,
   onFinish,
   closeOnVideoEnd = true,
-  label = "Loading...",
+  label = "",
 }: LoadingScreenProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isFading, setIsFading] = useState(false);
@@ -45,7 +41,7 @@ export default function LoadingScreen({
         alignItems: "center",
         justifyContent: "center",
         gap: "1.5rem",
-        background: "#0b0b0d",
+        background: "#ffffff",
         zIndex: 9999,
         opacity: isFading ? 0 : 1,
         transition: "opacity 0.4s ease",
@@ -53,14 +49,15 @@ export default function LoadingScreen({
     }}>
         <video
             ref={videoRef}
-            src={videoSrc}
+            // src={videoSrc}
+            src={`https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/loading/loading.mp4`}
             autoPlay
             muted
             playsInline
             loop={!closeOnVideoEnd}
             onEnded={handleVideoEnd}
             style={{
-            width: "min(320px, 60vw)",
+            width: "min(200px, 60vw)",
             aspectRatio: "1 / 1",
             objectFit: "cover",
             borderRadius: "50%",
@@ -68,7 +65,7 @@ export default function LoadingScreen({
             }}
         />
       <span style={{
-          color: "rgba(255,255,255,0.7)",
+          color: "rgba(0, 0, 0, 0.7)",
           fontFamily:"-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           fontSize: "0.9rem",
           letterSpacing: "0.02em",

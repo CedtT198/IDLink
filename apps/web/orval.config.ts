@@ -3,9 +3,9 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   iam: {
-    input: process.env.NEST_URL+'/api-docs-json',
+    input: process.env.VITE_API_URL+'/api-docs-json',
     output: {
-      mode: 'tags-split', // un fichier par tag (roles, users, auth...)
+      mode: 'tags-split',
       target: './src/api/generated',
       schemas: './src/api/generated/models',
       client: 'react-query',

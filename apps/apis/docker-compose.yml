@@ -28,7 +28,7 @@ services:
     environment:
       DSN: postgres://hydra:hydra@hydra-db:5432/hydra?sslmode=disable
       URLS_SELF_ISSUER: http://localhost:4444
-      URLS_LOGIN: http://localhost:3000/login
+      URLS_LOGIN: http://localhost:3000/auth
       URLS_CONSENT: http://localhost:3000/consent
       URLS_LOGOUT: http://localhost:3000/logout
       SECRETS_SYSTEM: change-moi-en-secret-32-caracteres-minimum

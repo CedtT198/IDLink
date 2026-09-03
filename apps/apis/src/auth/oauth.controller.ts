@@ -1,23 +1,26 @@
 import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from 'express';
-import { ApiOperation } from "@nestjs/swagger";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
 import { generateCodeChallenge, generateRandomString } from "../utils/PKCE";
 import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
+import { TokenDto } from "./token.dto";
 
+@ApiTags('oauth2')
 @Controller('oauth2')
 export class OauthController {
     constructor(
         private readonly sessionStore: SessionStoreService,
         private readonly hydraAdminService: HydraAdminService,
-        private readonly appService: ApplicationsService,
+        private readonly appService: ApplicationsService
     ) {}
 
     @Get('authorize')
-    @ApiOperation({ summary: "Endpoint for developers asking " })
+    @ApiOperation({ summary: "Generate the verifier and code challenge and build the authorization link to hydra." })
     async authorize(@Query('client_id') clientId: string, @Query('redirect_uri') redirectUri: string, @Query('state') developerState: string, @Res() res: Response) {
+        console.log("\nAUTHORIZE CALLED");
         await this.appService.validateApp(clientId);
 
         const verifier = generateRandomString(32);
@@ -35,14 +38,17 @@ export class OauthController {
 
         await this.sessionStore.set(sessionId, sessionData, options);
         
-        res.cookie('idlink_session', sessionId, { httpOnly: true, secure: true, maxAge: 600_000 });
+        res.cookie('idlink_session', sessionId, { httpOnly: true, secure: process.env.NODE_ENV === 'prod', sameSite: 'lax', maxAge: 600_000 });
 
         const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
         return res.redirect(hydraAuthUrl);
     }
 
+
     @Get('internal-callback')
+    @ApiOperation({ summary: "Generate an idlink code for the client used to get the token." })
     async internalCallback(@Query('code') hydraCode: string, @Req() req: Request, @Res() res: Response) {
+        console.log("INTERNAL CALLBACK");
         const sessionId = req.cookies['idlink_session'];
         if (!sessionId) {
             throw new UnauthorizedException('Login session expired.');
@@ -53,13 +59,13 @@ export class OauthController {
             throw new UnauthorizedException('Session de login introuvable ou expirée');
         }
 
-        // Échange le code Hydra contre de vrais tokens — AVEC le PKCE stocké, en interne
+        // Exchange the hydra code for the real tokens - With the PKCS
         const hydraTokens = await this.hydraAdminService.exchangeCode({
             code: hydraCode,
             codeVerifier: session.verifier,
         });
 
-        // Génère TON propre code, court et à usage unique — celui qu'on donne au développeur
+        // Generate new code for the user
         const idlinkCode = generateRandomString(32);
         const codeSession: CodeSession = {
             hydraTokens,
@@ -77,9 +83,11 @@ export class OauthController {
         return res.redirect(redirectUrl.toString());
     }
     
+
     @Post('token')
-    @ApiOperation({ summary: 'Exchange the code for the tokens' })
-    async token(@Body() dto: {clientId: string; clientSecret: string; code: string}) {
+    @ApiOperation({ summary: 'Exchange the ory hydra code for the tokens' })
+    async token(@Body() dto: TokenDto) {
+        console.log("OAUTH2 TOKEN CALLED");
         await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret);
 
         const stored = await this.sessionStore.get<CodeSession>(`code:${dto.code}`);
@@ -89,8 +97,6 @@ export class OauthController {
 
         await this.sessionStore.delete(`code:${dto.code}`);
 
-        // Tu peux renvoyer les tokens Hydra tels quels, ou générer TES propres JWTs
-        // (recommandé — ça te découple de Hydra et te laisse gérer expiration/rotation toi-même)
         return {
             access_token: stored.hydraTokens.access_token,
             refresh_token: stored.hydraTokens.refresh_token,

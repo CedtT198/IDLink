@@ -1,19 +1,40 @@
+import { useAuthStore } from '@/store/auth-store';
 import axios, { type AxiosRequestConfig } from 'axios';
 
 export const AXIOS_INSTANCE = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
-    withCredentials: true, // essentiel si cookies httpOnly
+    withCredentials: true,
 });
 
-// Intercepteur pour gérer le refresh token sur 401
+AXIOS_INSTANCE.interceptors.request.use((config) => {
+    const token = useAuthStore.getState().accessToken;
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+});
+
 AXIOS_INSTANCE.interceptors.response.use(
     (response) => response,
     async (error) => {
-        if (error.response?.status === 401) {
-            // logique de refresh token ici
+        const isRefreshCall = error.config?.url?.includes('/auth/token/refresh');
+
+        if (error.response?.status === 401 && !error.config._retry && !isRefreshCall) {
+            error.config._retry = true;
+            try {
+                const { data } = await AXIOS_INSTANCE.post(
+                    '/auth/token/refresh',
+                    {},
+                    { withCredentials: true, _retry: true }
+                );
+                useAuthStore.getState().setAuthenticated(data.access_token);
+                error.config.headers.Authorization = `Bearer ${data.access_token}`;
+                return AXIOS_INSTANCE(error.config);
+            }
+            catch {
+                useAuthStore.getState().logout();
+            }
         }
         return Promise.reject(error);
-    },
+    }
 );
 
 export const customInstance = <T>(config: AxiosRequestConfig): Promise<T> => {

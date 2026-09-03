@@ -1,8 +1,7 @@
-import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
-import axios from 'axios';
-import { ApplicationsService } from '../applications/applications.service';
+import axios, { AxiosError } from 'axios';
 
 interface HydraTokens {
     access_token: string;
@@ -58,8 +57,48 @@ export class HydraAdminService {
             }),
         );
     }
+
+
+    async revokeToken({ token, tokenTypeHint }: { token: string; tokenTypeHint?: string }) {
+        const params = new URLSearchParams({ token });
+        if (tokenTypeHint) {
+            params.set('token_type_hint', tokenTypeHint);
+        }
+
+        await axios.post(
+            `${this.hydraPublicUrl}/oauth2/revoke`,
+            params.toString(),
+            {
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!,},
+            }
+        );
+    }
+
+
+    async refreshToken(refreshToken: string): Promise<HydraTokens> {
+        const params = new URLSearchParams({
+            grant_type: 'refresh_token',
+            refresh_token: refreshToken,
+            client_id: this.hydraCliendId!,
+            client_secret: this.hydraClientSecret!
+        });
+    
+        try {
+            const { data } = await axios.post<HydraTokens>(
+                `${this.hydraPublicUrl}/oauth2/token`,
+                params,
+                { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+            );
+            return data;
+        } catch (err) {
+            throw new UnauthorizedException('Refresh token invalid or expired.');
+        }
+    }
+
     
     async exchangeCode({ code, codeVerifier }): Promise<HydraTokens> {
+        console.log("EXCHANGE CODE CALLED");
         try {
             const response = await axios.post<HydraTokens>(
             `${this.hydraPublicUrl}/oauth2/token`,
@@ -81,6 +120,7 @@ export class HydraAdminService {
     }
 
     buildAuthorizeUrl({ state, challenge }): string {
+        console.log("BUILD AUTHORIZE CALLED");
         const params = new URLSearchParams({
             client_id: this.hydraCliendId!,
             redirect_uri: this.hydraRedirectUri!,
@@ -88,7 +128,7 @@ export class HydraAdminService {
             scope: 'openid offline',
             state,
             code_challenge: challenge,
-            code_challenge_method: 'S256',
+            code_challenge_method: 'S256'
         });
 
         return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
@@ -126,6 +166,7 @@ export class HydraAdminService {
     }
 
     async acceptLoginRequest(challenge: string, subject: string, rememberFor = 3600): Promise<HydraRedirect> {
+        console.log("ACCEPT LOGIN REQUEST CALLED");
         return this.request(
             'PUT',
             `/admin/oauth2/auth/requests/login/accept?challenge=${challenge}`,

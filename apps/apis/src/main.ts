@@ -5,6 +5,7 @@ import { Catch, NotFoundException, ExceptionFilter, ArgumentsHost, ValidationPip
 import { Request, Response } from 'express';
 import passport from 'passport';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 
 @Catch(NotFoundException)
 class NotFoundExceptionFilter implements ExceptionFilter {
@@ -24,13 +25,15 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
     
+    app.use(cookieParser());
+    
     app.enableCors({
         origin: process.env.FRONT_URL ,
         credentials: true,
     });
     
     const config = new DocumentBuilder()
-        .setTitle('IAM API')
+        .setTitle('IAM/SSO API')
         .setDescription('Identity an Access Management API')
         .setVersion('1.0')
         .addBearerAuth()

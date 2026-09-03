@@ -1,14 +1,14 @@
 import type { SignupDto } from "@/api/generated/models";
 import { useUsersControllerSignup } from "@/api/generated/users/users";
-import PasswordInput from "@/components/PasswordInput";
+import PasswordInput from "@/components/inputs/PasswordInput";
 import { Link, useNavigate } from "react-router-dom";
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect, useState } from "react";
 import type { AxiosError } from "axios";
-import { useToast } from "@/components/others/ToastProvider";
-import { GoogleSignin } from "@/components/identity-provider-button/GoogleSignin";
-import { TextDivider } from "@/components/others/TextDivider";
-import { IDLinkLogo } from "@/components/others/IDLinkLogo";
+import { useToast } from "@/components/providers/ToastProvider";
+import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
+import { TextDivider } from "@/components/ui/TextDivider";
+import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 
 type SignupFormValues = SignupDto & { confirmPassword: string };
 
@@ -80,27 +80,27 @@ export function Register() {
                     <div className="mb-3 row">
                         <div className="col-6">
                             <label htmlFor="name" className="form-label">Name</label>
-                            <input type="text" className="form-control" id="name" {...register('name')} placeholder="Enter your name"/>
+                            <input type="text" className="form-control" id="name" {...register('name')} placeholder="Enter your name"required/>
                         </div>
 
                         <div className="col-6">
                             <label htmlFor="firstName" className="form-label">First name</label>
-                            <input type="text" className="form-control" id="firstName" {...register('firstName')} placeholder="Your first name"/>
+                            <input type="text" className="form-control" id="firstName" {...register('firstName')} placeholder="Your first name"required/>
                         </div>
                     </div>
 
                     <div className="mb-3">
                         <label htmlFor="email" className="form-label">Email</label>
-                        <input type="email" className="form-control" id="email"{...register('email')} placeholder="Enter your email" />
+                        <input type="email" className="form-control" id="email"{...register('email')} placeholder="Enter your email" required/>
                     </div>
 
-                    <div className="mb-3">
+                    {/* <div className="mb-3">
                         <label htmlFor="phoneNumber" className="form-label">Phone number</label>
-                        <input type="text" className="form-control" id="phoneNumber" {...register('phoneNumber')} placeholder="+261 34 786 22" />
+                        <input type="text" className="form-control" id="phoneNumber" {...register('phoneNumber')} placeholder="+261 34 786 22"/>
                         <div id="floatingInputHelp" className="form-text">
                             This field is optional..
                         </div>
-                    </div>
+                    </div> */}
 
                     <Controller
                         name="password"
@@ -146,7 +146,7 @@ export function Register() {
 
                     <div className="mb-3">
                         <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" />
+                            <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" required/>
                             <label className="form-check-label" htmlFor="terms-conditions">
                                 I agree to <a href="javascript:void(0);">privacy policy & terms</a>
                             </label>

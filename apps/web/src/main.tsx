@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './index.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ToastProvider } from './components/others/ToastProvider';
+import { ToastProvider } from './components/providers/ToastProvider';
 
 const queryClient = new QueryClient();
 
