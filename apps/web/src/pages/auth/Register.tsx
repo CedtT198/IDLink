@@ -10,7 +10,7 @@ import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
 import { TextDivider } from "@/components/ui/TextDivider";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 
-type SignupFormValues = SignupDto & { confirmPassword: string };
+export type SignupFormValues = SignupDto & { confirmPassword: string };
 
 export function Register() {
     const { register, control, handleSubmit, getValues, watch, formState: { errors },} = useForm<SignupFormValues>({

@@ -12,7 +12,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     useEffect(() => {
         AXIOS_INSTANCE.post('/auth/token/refresh', {}, { withCredentials: true })
-            .then(({ data }) => useAuthStore.getState().setAuthenticated(data.access_token))
+            .then(async ({ data }) => { 
+                useAuthStore.getState().setAuthenticated(data.access_token);
+                const { data: user } = await AXIOS_INSTANCE.get('/users/me');
+                useAuthStore.getState().setUser(user);
+            })
             .catch(() => useAuthStore.getState().logout())
             .finally(() => useAuthStore.getState().setLoading(false));
     }, []);

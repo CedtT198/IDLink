@@ -1,19 +1,226 @@
-import { Outlet } from 'react-router-dom'
+import { IDLinkLogo } from '@/components/images/IDLinkLogo';
+import Sidebar from '@/components/ui/Sidebar';
+import UserAvatar from '@/components/ui/UserAvatar';
+import { useAuthStore } from '@/store/auth-store';
+import { Link, Outlet } from 'react-router-dom'
 
 export default function DashboardLayout() {
-  return (
-    <div className="layout-wrapper layout-content-navbar">
-      <div className="layout-container">
-        {/* Sidebar Sneat ici */}
-        <div className="layout-page">
-          {/* Navbar Sneat ici */}
-          <div className="content-wrapper">
-            <div className="container-xxl flex-grow-1 container-p-y">
-              <Outlet />
+    const currentUser = useAuthStore.getState().user!;
+
+    return (
+        <div className="layout-wrapper layout-content-navbar">
+            <div className="layout-container">
+                {/* Menu */}
+                <aside id="layout-menu" className="layout-menu menu-vertical menu bg-menu-theme">
+                    <div className="app-brand demo">
+                        <Link to="/dashboard" className="app-brand-link">
+                            <IDLinkLogo height="50"/>
+                        </Link>
+                        
+                        <a className="nav-link d-block" href="javascript:void(0);" data-bs-toggle="dropdown">
+                            <span className="fw-semibold d-block dropdown-toggle">Tenant name</span>
+                            <small className="badge rounded-pill bg-label-info">env</small>
+                        </a>
+                        <ul className="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <Link to="tenants" className="dropdown-item align-items-center">
+                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/tenants.png' alt="" className="me-3" height={15} />
+                                    <span className="align-middle">Tenants</span>
+                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/plus-full-square.png' alt="" className="me-3" height={15} />
+                                    <span className="align-middle">Create tenant</span>
+                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/switch.png' alt="" className="me-3" height={15} />
+                                    <span className="align-middle">Switch tenant</span>
+                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={15} />
+                                    <span className="align-middle">Settings</span>
+                                </Link>
+                            </li>
+                        </ul>
+
+                        <a href="javascript:void(0);" className="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                            <i className="bx bx-chevron-left bx-sm align-middle"></i>
+                        </a>
+                    </div>
+
+                    <div className="menu-inner-shadow"></div>
+                    <li className="menu-header small text-uppercase"></li>
+                    <Sidebar />
+                </aside>
+                {/* Menu */}
+
+                {/* Layout container */}
+                <div className="layout-page">
+                    {/* Navbar */}
+                    <nav className="layout-navbar navbar navbar-expand-xl align-items-center bg-dark px-3 py-4 mb-1" id="layout-navbar">
+                        <div className="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+                            <a className="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                                <i className="bx bx-menu bx-sm"></i>
+                            </a>
+                        </div>
+                        
+                        <div className="nav-item mx-1">
+                            <Link to="" className='fw-semibold text-white d-flex align-items-center'>
+                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/documentation-white.png' alt="" className="me-1" height={20} />
+                                Documentation
+                            </Link>
+                        </div>
+
+                        <div className="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                            <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
+                                {/* Place this tag where you want the button to render.  */}
+                                <li className='nav-item mx-1'>
+                                    <div className="align-items-center">
+                                        <div className="d-flex align-items-center">
+                                            <i className="bx bx-search fs-4 lh-0"></i>
+                                            {/* <input type="text" className="form-control border-0 shadow-none" placeholder="Search..." aria-label="Search..."/> */}
+                                        </div>
+                                    </div>
+                                </li>
+                                
+                                <li className="nav-item mx-1">
+                                    <Link to="" className='d-block'>
+                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/subscription-gold.png' alt="" className="mx-1" height={25} />
+                                    </Link>
+                                </li>
+                                
+                                {/* <li className="nav-item lh-1 me-3">
+                                    <div>
+                                        <label htmlFor="lang" className="form-label"></label>
+                                        <select className="form-select" id="lang" aria-label="Default select example">
+                                            <option selected></option>
+                                            <option value="eng"></option>
+                                        </select>
+                                    </div>
+                                </li> */}
+
+                                {/* User */}
+                                <li className="nav-item navbar-dropdown dropdown-user dropdown">
+                                    <a className="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                                        {/* <div className='d-flex p-1 justify-content-center align-items-center'> */}
+                                            <div className="avatar avatar-online mx-1">
+                                                <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
+                                            </div>
+                                        {/* </div> */}
+                                    </a>
+                                    <ul className="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a className="dropdown-item" href="#">
+                                                <div className="d-flex">
+                                                    <div className="flex-shrink-0 me-3">
+                                                        <div className="avatar avatar-online">
+                                                            <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex-grow-1">
+                                                        <span className="fw-semibold d-block">{currentUser.name} {currentUser.firstName}</span>
+                                                        <small className="badge rounded-pill bg-secondary">{currentUser.roles}</small>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <div className="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a className="dropdown-item" href="#">
+                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/user.png' alt="" className="me-3" height={25} />
+                                                <span className="align-middle">My Profile</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a className="dropdown-item" href="#">
+                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={20} />
+                                                <span className="align-middle">Settings</span>
+                                            </a>
+                                        </li>
+                                        {/* <li>
+                                            <a className="dropdown-item" href="#">
+                                                <span className="d-flex align-items-center align-middle">
+                                                    <i className="flex-shrink-0 bx bx-credit-card me-2"></i>
+                                                    <span className="flex-grow-1 align-middle">Billing</span>
+                                                    <span className="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20">4</span>
+                                                </span>
+                                            </a>
+                                        </li> */}
+                                        <li>
+                                            <div className="dropdown-divider"></div>
+                                        </li>
+                                        <li>
+                                            <a className="dropdown-item text-danger" href="auth-login-basic.html">
+                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logout.png' alt="" className="me-3" height={20} />
+                                                <span className="align-middle">Log Out</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                {/* User */}
+                            </ul>
+                        </div>
+                    </nav>
+                    {/* Navbar */}
+
+                    {/* Content wrapper */}
+                    <div className="content-wrapper">
+                        {/* Content */}
+                        <div className="container-xxl flex-grow-1 container-p-y">
+                            <div className='px-xl-5'>
+                                <div className='px-xl-5'>
+                                    <div className='px-xl-5'>
+                                        <div className='px-xl-5'>
+                                            <div className='card-body'>
+                                                <div className='card-body'>
+                                                    <Outlet />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/* Content */}
+
+                        {/* Footer  */}
+                        <footer className="content-footer footer bg-footer-theme">
+                            <div className="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
+                                <div className="mb-2 mb-md-0">
+                                    ©
+                                    <script>
+                                        document.write(new Date().getFullYear());
+                                    </script>
+                                    , made with ❤️
+                                </div>
+                                <div>
+                                    <a href="https://themeselection.com/demo/sneat-bootstrap-html-admin-template/documentation/" target="_blank" className="footer-link me-4">
+                                        Documentation
+                                    </a>
+                                </div>
+                            </div>  
+                        </footer>
+                        {/* Footer  */}
+
+                        <div className="content-backdrop fade"></div>
+                    </div>
+                    {/* Content wrapper */}
+                </div>
+                {/* Layout page */}
             </div>
-          </div>
+
+            {/* Overlay */}
+            <div className="layout-overlay layout-menu-toggle"></div>
         </div>
-      </div>
-    </div>
-  )
+    )
 }

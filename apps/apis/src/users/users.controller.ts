@@ -1,4 +1,4 @@
-import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { SignupDto } from './signup.dto';
@@ -18,10 +18,50 @@ export class UsersController {
         private readonly rolesService: RolesService,
     ) {}
 
-    @Post()
+    @Get('me')
+    @UseGuards(HydraIntrospectionGuard)
+    @ApiOperation({ summary: 'Get the current authenticated user. as a developer' })
+    async me(@Req() req: Request & { user: { idUser: string; scope: string[]; roles: string[] } }) {
+        const user = req.user;
+
+        const foundUser = await this.usersService.findById(user.idUser);
+        if (!foundUser) {
+            throw new NotFoundException('User not found.');
+        }
+
+        let roles = await this.rolesService.getRolesForUser(
+            foundUser.idUser,
+            process.env.HYDRA_CLIENT_ID ?? ''
+        );
+        if (!roles) {
+            roles = [];
+        }
+
+        return {
+            id: foundUser.idUser,
+            email: foundUser.email,
+            name: foundUser.name,
+            firstName: foundUser.firstName,
+            avatarUrl: foundUser.avatarUrl,
+            roles: roles
+        };
+    }
+
+    @Post('new')
     @ApiOperation({ summary: 'Create a new user either with phone number or email' })
-    async signup(@Body() dto: SignupDto) {
+    async signupRegularUser(@Body() dto: SignupDto) {
         console.log('Signup new user');
+        const user = await this.usersService.create(dto);
+        await this.credentialsService.setPassword(user.idUser, dto.password);
+        
+        console.log('User created successfuly.');
+        return user;
+    }
+    
+    @Post()
+    @ApiOperation({ summary: 'Create a new developer user only either with phone number or email' })
+    async signup(@Body() dto: SignupDto) {
+        console.log('Signup new developer user');
         // return ({
         //     dto: dto,
         //     pass: password
@@ -31,7 +71,7 @@ export class UsersController {
         
         // assign the role 'developer' for all new users
         await this.rolesService.assignDevRole(user.idUser);
-        console.log('User created successfuly.');
+        console.log('User developer created successfuly.');
 
         return user;
     }

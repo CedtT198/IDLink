@@ -6,11 +6,15 @@ import { Login } from '@/pages/auth/Login'
 import { Register } from '@/pages/auth/Register'
 import { Dashboard } from '@/pages/dashboard/Dashboard'
 import { NotFound } from '@/pages/NotFound'
-import { RolesList } from '@/pages/roles/RolesList'
-import { UsersList } from '@/pages/users/UsersList'
+import { Roles } from '@/pages/roles/Roles'
 import { StartLogin } from '@/components/others/StartLogin'
 import { RequireSearchParams } from '@/components/others/RequireSearchParams'
 import { LoginCallback } from '@/components/others/LoginCallback'
+import { Applications } from '@/pages/applications/Applications'
+import { Application } from '@/pages/applications/Application'
+import { Tenants } from '@/pages/tenants/Tenants'
+import { ExternalProviders } from '@/pages/authentication/ExternalProviders'
+import { Users } from '@/pages/users/Users'
 
 
 export const router = createBrowserRouter([
@@ -27,7 +31,7 @@ export const router = createBrowserRouter([
                 <RequireSearchParams params={['code']} route="/login">
                     <LoginCallback/>
                 </RequireSearchParams>
-            ) },
+            )},
             { path: '/register', element: <Register/> },
         ],
     },
@@ -37,8 +41,14 @@ export const router = createBrowserRouter([
             { path: '/dashboard', element: <DashboardLayout />,
                 children: [
                     { index: true, element: <Dashboard/> },
-                    { path: 'users', element: <UsersList/> },
-                    { path: 'roles', element: <RolesList/> },
+                    { path: 'tenants', element: <Tenants/> },
+                    { path: 'applications', element: <Applications/> },
+                    { path: 'application/:id', element: <Application/>},
+                    { path: 'external-providers', element: <ExternalProviders/> },
+                    { path: 'users', element: <Users/> },
+                    // { path: 'user/:id', element: <User/>},
+                    { path: 'roles', element: <Roles/> },
+                    // { path: 'role/:id', element: <Role/> },
                 ],
             },
         ],
