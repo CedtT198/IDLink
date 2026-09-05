@@ -17,20 +17,20 @@ export class RolesController {
     constructor(private readonly rolesService: RolesService) {}
 
     @Post()
-    @ApiOperation({ summary: 'Create Role for your application.' })
+    @ApiOperation({ summary: 'Create one role for your application.' })
     create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string, @Body() dto: CreateRoleDto) {
         return this.rolesService.createRole(idApplication, idTenant, dto);
     }
 
     @Get()
-    @ApiOperation({ summary: "List of all the roles in application" })
+    @ApiOperation({ summary: "Get the list of all the roles in an application by his ID (tenant ID is also required to check the right application)" })
     findRolesByApplication(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string,) {
         return this.rolesService.findRolesByApplication(idApplication, idTenant);
     }
 
     @Post('assign/:idUser')
-    @ApiOperation({ summary: 'Assign a role to an user' })
+    @ApiOperation({ summary: 'Assign a role to an existing user using IDs (same verification as findRolesByApplication)' })
     assign(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Param('idUser', ParseUUIDPipe) idUser: string, @Headers('x-tenant-id') idTenant: string, @Body() dto: AssignRoleDto) {
-        return this.rolesService.assignRole(idApplication,idTenant,idUser,dto.idRole);
+        return this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole);
     }
 }

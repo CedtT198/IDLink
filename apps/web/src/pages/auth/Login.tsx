@@ -1,0 +1,125 @@
+import { useAuthControllerPostLogin } from "@/api/generated/auth/auth";
+import type { LoginDto } from "@/api/generated/models";
+import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
+import { IDLinkLogo } from "@/components/images/IDLinkLogo";
+import { TextDivider } from "@/components/ui/TextDivider";
+import PasswordInput from "@/components/inputs/PasswordInput";
+import type { AxiosError } from "axios";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Link, useSearchParams } from "react-router-dom";
+
+export function Login() {
+    const [searchParams] = useSearchParams();
+    const loginChallenge = searchParams.get('login_challenge') ?? '';
+    // const clientName = searchParams.get('client_name') ?? '';
+    
+    const { register, control, watch, handleSubmit} = useForm<LoginDto>();
+    
+    
+    const [error, setError] = useState<string>();
+    useEffect(() => {
+        setError(searchParams.get('error') ?? '');
+    }, [searchParams]);
+    
+    // Delete global error after a change
+    useEffect(() => {
+        const subscription = watch(() => {
+            if (error) setError(undefined);
+        });
+        return () => subscription.unsubscribe();
+    }, [watch, error]);
+        
+
+    const { mutate, isPending } = useAuthControllerPostLogin({
+        mutation: {
+            onSuccess: (data) => {
+                console.log(data);
+                if (data) {
+                    window.location.href = data;
+                }
+            },
+            onError: (err) => {
+                const axiosErr = err as AxiosError<{ message: string; error: string; statusCode: number }>;
+                const msg = axiosErr.response?.data?.message ?? 'An error occured, try again.';
+                setError(msg);
+
+                console.log(msg);
+            }
+        },
+    });
+
+    const submit = (formData: LoginDto) => {
+        mutate({
+            params: { login_challenge: loginChallenge },
+            data: formData,
+        });
+    };
+
+    return(
+    <div className="card">
+        <div className="card-body">
+            {/* Logo */}
+            <div className="app-brand m-0 justify-content-center">
+                <IDLinkLogo />
+            </div>
+            {/* Logo  */}
+            <h4 className="mb-2">Welcome to IDLink</h4>
+            <p className="mb-4">Please sign-in to your account to start building your authentication.</p>
+
+            <form id="formAuthentication" className="mb-3" onSubmit={handleSubmit(submit)}>
+                <div className="mb-3">
+                    <label htmlFor="email" className="form-label">Email</label>
+                    <input type="text" className="form-control" id="email" {...register('email')} placeholder="Enter your email"/>
+                </div>
+
+                <Controller
+                    name="password"
+                    control={control}
+                    rules={{
+                        required: 'Password required.',
+                        maxLength: 50,
+                    }}
+                    render={({ field }) => (
+                        <PasswordInput
+                            id="password"
+                            name="password"
+                            value={field.value ?? ''}
+                            onChange={field.onChange}
+                        />
+                    )}
+                />
+                {error && (
+                    <div className="alert alert-danger">{error}</div>
+                )}
+
+                <div className="mb-3">
+                    <div className="d-flex justify-content-between">
+                        <div className="form-check">
+                            <input className="form-check-input" type="checkbox" id="remember-me" />
+                            <label className="form-check-label" htmlFor="remember-me"> Remember Me </label>
+                        </div>
+                        
+                        <a href="auth-forgot-password-basic.html">
+                            <small>Forgot Password?</small>
+                        </a>
+                    </div>
+                </div>
+
+                <button type="submit" className="btn btn-primary d-grid w-100" disabled={isPending}>
+                    {isPending ? "Login..." : "Sign in"}
+                </button>
+                <TextDivider text="or" />
+                <GoogleSignin />
+            </form>
+
+            <p className="text-center">
+                <span>New on our platform? </span>
+                <Link to="/register">
+                    <span>Create an account</span>
+                </Link>
+            </p>
+        </div>
+    </div>
+    )
+}

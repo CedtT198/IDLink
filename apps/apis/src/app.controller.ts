@@ -3,12 +3,12 @@ import { ConfigService } from '@nestjs/config';
 
 @Controller()
 export class AppController {
-  @Get()
-  getRoot() {
-    return {
-      message: 'IDLink API is running',
-    };
-  }
+    @Get()
+    getRoot() {
+        return {
+            message: 'IDLink API is running',
+        };
+    }
   
   // redirect to another endpoint
   // @Get()

@@ -12,7 +12,7 @@ export const usersConnection = pgTable('users_connection', {
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
     uniqueProviderIdentity: unique('users_connection_id_user_provider_unique').on(table.idUser, table.provider),
-  uniqueProviderAccount: unique('users_connection_provider_provider_id_unique').on(table.provider, table.providerId),
+    uniqueProviderAccount: unique('users_connection_provider_provider_id_unique').on(table.provider, table.providerId),
 }));
 
 export type UserConnection = typeof usersConnection.$inferSelect;

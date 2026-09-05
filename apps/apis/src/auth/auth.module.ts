@@ -9,11 +9,14 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
 import { PassportModule } from "@nestjs/passport";
 import { UsersModule } from "../users/users.module";
 import { GoogleStrategy } from "./strategies/google.strategy";
+import { RedisModule } from "./redis/redis.module";
+import { ApplicationModule } from "../applications/applications.module";
+import { OauthController } from "./oauth.controller";
 
 @Module({
-    imports: [CredentialsModule, HydraModule, UsersModule, RolesModule, PassportModule.register({ defaultStrategy: 'jwt' })],
-    controllers: [AuthController, ConsentController],
-    providers: [HydraIntrospectionGuard, JwtStrategy, GoogleStrategy],
+    imports: [CredentialsModule, HydraModule, UsersModule, RolesModule, PassportModule.register({ defaultStrategy: 'jwt' }), RedisModule, ApplicationModule],
+    controllers: [AuthController, ConsentController, OauthController],
+    providers: [HydraIntrospectionGuard, JwtStrategy, GoogleStrategy, OauthController],
     exports: [HydraIntrospectionGuard, PassportModule]
 })
 export class AuthModule {}
