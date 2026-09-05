@@ -78,6 +78,7 @@ export class AuthController {
 
         return {
             access_token: token.access_token,
+            id_token: token.id_token,
             token_type: token.token_type,
             expires_in: token.expires_in,
         };
@@ -105,6 +106,7 @@ export class AuthController {
     @Post('token/refresh')
     @ApiOperation({ summary: 'Give new refresh  token when expired' })
     async refreshToken(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+        console.log("REFRESH TOKEN CALLED");
         const refreshToken = req.cookies['refresh_token'];
         if (!refreshToken) throw new UnauthorizedException('No refresh token.');
 

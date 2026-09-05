@@ -15,7 +15,11 @@ export class HydraIntrospectionGuard implements CanActivate {
         }
 
         const token = authHeader.slice('Bearer '.length);
+        // console.log('Token: '+token);
+        
         const introspection = await this.hydraAdmin.introspectToken(token);
+        // console.log('Introspection: '+introspection);
+
 
         if (!introspection.active) {
             throw new UnauthorizedException('Invalid token, has expired or revoked.');

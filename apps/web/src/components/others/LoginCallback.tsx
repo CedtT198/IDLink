@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import LoadingScreen from '../ui/LoadingScreen';
 import { useAuthControllerToken } from '@/api/generated/auth/auth';
 import { useAuthStore } from '@/store/auth-store';
+import { AXIOS_INSTANCE } from '@/api/axios-instance';
 
 export function LoginCallback() {
     const [searchParams] = useSearchParams();
@@ -12,9 +13,13 @@ export function LoginCallback() {
     const setAuthenticated = useAuthStore((s) => s.setAuthenticated);
     const { mutate, isPending, isError, error } = useAuthControllerToken({
         mutation: {
-            onSuccess: (data) => {
-                console.log('Token received:', data);
+            onSuccess: async (data) => {
+                // console.log('Token received:', data);
                 setAuthenticated(data.access_token);
+                const { data: user } = await AXIOS_INSTANCE.get('/users/me');
+                // console.log('User: ', user);
+                useAuthStore.getState().setUser(user);
+                
                 navigate('/dashboard');
             },
             onError: (err) => {
