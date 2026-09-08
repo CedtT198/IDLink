@@ -18,6 +18,7 @@ export function Applications() {
                     <p className="h1 mb-1">No applications found.</p>
                     <p className="text-muted">Try to<span className="text-primary"> create.</span></p>
                 </div>
+                {/* Search */}
                 <div className="d-flex mb-3">
                     <div className="input-group input-group-merge me-2">
                         <span className="input-group-text" id="basic-addon-search31">
@@ -32,7 +33,7 @@ export function Applications() {
                         </select>
                     </div>
                 </div>
-                <div className="mb-5">Search applications by these filters above.</div>
+                {/* List */}
                 <div className="table-responsive text-nowrap">
                     <table className="table border rounded-3">
                         <thead className="bg-label-secondary">
@@ -65,12 +66,12 @@ export function Applications() {
                     </table>
                 </div>
                 
+                {/* Appears only after creation success */}
                 <div className="mt-3">
                     <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#detailsAppModal">
                         Show app details after creation
                     </button>
     
-                    {/* Modal */}
                     <div className="modal fade" id="detailsAppModal" tabIndex={-1} aria-hidden="true">
                         <div className="modal-dialog modal-dialog-centered" role="document">
                             <div className="modal-content">

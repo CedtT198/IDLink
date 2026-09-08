@@ -44,7 +44,7 @@ export default function DashboardLayout() {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                <Link to="/dashboard/tenant/56e273yui32" className="dropdown-item align-items-center">
                                     <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={15} />
                                     <span className="align-middle">Settings</span>
                                 </Link>
@@ -118,7 +118,7 @@ export default function DashboardLayout() {
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a className="dropdown-item" href="#">
+                                            <Link className="dropdown-item" to="me">
                                                 <div className="d-flex">
                                                     <div className="flex-shrink-0 me-3">
                                                         <div className="avatar avatar-online">
@@ -130,23 +130,20 @@ export default function DashboardLayout() {
                                                         <small className="badge rounded-pill bg-secondary">{currentUser.roles}</small>
                                                     </div>
                                                 </div>
-                                            </a>
+                                            </Link>
                                         </li>
-                                        <li>
-                                            <div className="dropdown-divider"></div>
-                                        </li>
-                                        <li>
-                                            <a className="dropdown-item" href="#">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/user.png' alt="" className="me-3" height={25} />
+                                        {/* <li>
+                                            <Link className="dropdown-item" to="">
+                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/user.png' alt="" className="ms-0 me-2" height={30} />
                                                 <span className="align-middle">My Profile</span>
-                                            </a>
-                                        </li>
-                                        <li>
+                                            </Link>
+                                        </li> */}
+                                        {/* <li>
                                             <a className="dropdown-item" href="#">
                                                 <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={20} />
                                                 <span className="align-middle">Settings</span>
                                             </a>
-                                        </li>
+                                        </li> */}
                                         {/* <li>
                                             <a className="dropdown-item" href="#">
                                                 <span className="d-flex align-items-center align-middle">

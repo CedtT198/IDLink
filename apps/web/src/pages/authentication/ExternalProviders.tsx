@@ -9,6 +9,7 @@ export function ExternalProviders() {
             <p className="text-muted">Configure social connections like all applications in this tenant can use. To enable/disable them, go to Application/connection(s).</p>
             <hr />
             <div>
+                {/* Search */}
                 <div className="d-flex mb-5">
                     <div className="input-group input-group-merge">
                         <span className="input-group-text" id="basic-addon-search31">
@@ -17,6 +18,7 @@ export function ExternalProviders() {
                         <input type="text" className="form-control" placeholder="Search by external provider name..." aria-label="Search..." aria-describedby="basic-addon-search31"/>
                     </div>
                 </div>
+                {/* List */}
                 <div className="">
                     <div className="d-flex border p-3 rounded-3">
                         <div className="flex-shrink-0">

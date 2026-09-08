@@ -20,13 +20,14 @@ export function Application() {
                     <div>
                         <h2 className="text-dark mb-1">Application name</h2>
                         <p className="text-muted">app type * Client ID:
-                            <span className="badge bg-label-secondary mx-2">{id}</span>
+                            <span className="badge bg-label-secondary mx-1">{id}</span>
                             <Link to="">
                                 <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="" height={15} />
                             </Link>
                         </p>
                     </div>
                 </div>
+                {/* Update button */}
                 <button className="btn btn-primary">Update</button>
                 <div>
                     <button className="btn btn-secondary me-1">Cancel</button>
@@ -116,11 +117,14 @@ export function Application() {
                                         <input type="text" className="form-control" id="name" placeholder="" />   
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Application Logo</label>
-                                        <input type="text" className="form-control" id="name" placeholder=""/>   
+                                        <label className="form-label" htmlFor="name">Logo</label>
+                                        <div className="input-group input-group-merge">
+                                            <span className="input-group-text" id="logo">https://</span>
+                                            <input type="text" className="form-control" id="basic-url3" aria-describedby="logo" />
+                                        </div>
                                         <div id="redirectUrls" className="form-text">
-                                            The URL of the logo to display for the application, if none, only the initial letter of the  application name will set. Recommended size is
-                                            <span className="text-primary"> 150x150</span> 
+                                            The URL of the logo to display for the tenant, if none, only the initial letter of the tenant name will set. Recommended size is
+                                            <span className="text-primary"> 150x150</span> .
                                         </div>
                                     </div>
                                 </div>
@@ -139,20 +143,24 @@ export function Application() {
                                 </div>
                             </div>
                             <hr className="my-5" />
-                            <div className="alert-danger d-xl-flex justify-content-between align-items-center mb-2 rounded">
-                                <Warning type="danger" text="Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
-                                <button className="btn btn-danger me-xl-5 m-3">Delete</button>
+                            <div className="bg-label-danger row p-3 mb-2 rounded">
+                                <Warning text="Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
+                                <div className="col-12 col-xl-2">
+                                    <button className="btn btn-danger">Delete</button>
+                                </div>
                             </div>
-                            <div className="alert-danger d-xl-flex justify-content-between align-items-center rounded">
-                                <Warning type="danger" text="The previous Client Secret won't be valid anymore. You will need to update your code. "/>
-                                <button className="btn btn-danger me-xl-5 m-3">Rotate</button>
+                            <div className="bg-label-danger row p-3 rounded">
+                                <Warning text="The previous Client Secret won't be valid anymore. You will need to update your code. "/>
+                                <div className="col-12 col-xl-2">
+                                    <button className="btn btn-danger">Rotate</button>
+                                </div>
                             </div>
                         </div>
                     </div>
                     {/* Connections */}
                     <div className="tab-pane fade" id="navs-justified-connections" role="tabpanel">
                         <div>
-                            <div className="d-flex p-1 rounded-3">
+                            <div className="d-xl-flex p-1 rounded-3">
                                 <div className="flex-shrink-0">
                                     <img src="https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/google.png" alt="google" className="me-3" height="30" />
                                 </div>
@@ -168,7 +176,7 @@ export function Application() {
                                     </div>
                                 </div>
                             </div><hr />
-                            <div className="d-flex p-1 rounded-3">
+                            <div className="d-xl-flex p-1 rounded-3">
                                 <div className="flex-shrink-0">
                                     <img src="https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/facebook.png" alt="google" className="me-3" height="30" />
                                 </div>

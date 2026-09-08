@@ -18,6 +18,7 @@ export function Users() {
                     <p className="h1 mb-1">No users found.</p>
                     <p className="text-muted">Try to<span className="text-primary"> create.</span></p>
                 </div>
+                {/* Search */}
                 <div className="d-flex mb-5">
                     <div className="input-group input-group-merge">
                         <span className="input-group-text" id="basic-addon-search31">
@@ -26,6 +27,7 @@ export function Users() {
                         <input type="text" className="form-control" placeholder="Search by user name or his email..." aria-label="Search..." aria-describedby="basic-addon-search31"/>
                     </div>
                 </div>
+                {/* List */}
                 <div className="table-responsive text-nowrap rounded-3">
                     <table className="table border rounded-3">
                         <thead className="bg-label-secondary">
