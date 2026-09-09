@@ -4,10 +4,14 @@ import LoadingScreen from '@/components/ui/LoadingScreen';
 
 export default function ProtectedRoute() {
     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+    const user = useAuthStore((s) => s.user);
     const isLoading = useAuthStore((s) => s.isLoading);
 
     if (isLoading) return <LoadingScreen />
-    if (!isAuthenticated)return <Navigate to="/login" replace />
+    if (!isAuthenticated || !user) {
+        // alert("NON AUTHENTICATED");
+        return <Navigate to="/login" replace />
+    }
 
     return <Outlet />
 }

@@ -1,4 +1,7 @@
 import { IDLinkLogo } from '@/components/images/IDLinkLogo';
+import { IsAuthenticated } from '@/components/tests/IsAuthenticated';
+import { LogoutButton } from '@/components/ui/buttons/LogoutButton';
+import LoadingScreen from '@/components/ui/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/ui/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
@@ -7,15 +10,16 @@ import { Link, Outlet } from 'react-router-dom'
 export default function DashboardLayout() {
     const currentUser = useAuthStore.getState().user!;
 
+    if (!currentUser) return <LoadingScreen />;
     return (
         <div className="layout-wrapper layout-content-navbar">
             <div className="layout-container">
                 {/* Menu */}
                 <aside id="layout-menu" className="layout-menu menu-vertical menu bg-menu-theme">
                     <div className="app-brand demo">
-                        <Link to="/dashboard" className="app-brand-link">
+                        <div className="app-brand-link">
                             <IDLinkLogo height="50"/>
-                        </Link>
+                        </div>
                         
                         <a className="nav-link d-block" href="javascript:void(0);" data-bs-toggle="dropdown">
                             <span className="fw-semibold d-block dropdown-toggle">Tenant name</span>
@@ -57,7 +61,9 @@ export default function DashboardLayout() {
                     </div>
 
                     <div className="menu-inner-shadow"></div>
-                    <li className="menu-header small text-uppercase"></li>
+                    <li className="menu-header small text-uppercase">
+                        <IsAuthenticated />
+                    </li>
                     <Sidebar />
                 </aside>
                 {/* Menu */}
@@ -73,7 +79,7 @@ export default function DashboardLayout() {
                         </div>
                         
                         <div className="nav-item mx-1">
-                            <Link to="" className='fw-semibold text-white d-flex align-items-center'>
+                            <Link to="" className='fw-semibold text-dark d-flex align-items-center'>
                                 <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/documentation-white.png' alt="" className="me-1" height={20} />
                                 Documentation
                             </Link>
@@ -157,10 +163,7 @@ export default function DashboardLayout() {
                                             <div className="dropdown-divider"></div>
                                         </li>
                                         <li>
-                                            <a className="dropdown-item text-danger" href="auth-login-basic.html">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logout.png' alt="" className="me-3" height={20} />
-                                                <span className="align-middle">Log Out</span>
-                                            </a>
+                                            <LogoutButton />
                                         </li>
                                     </ul>
                                 </li>
@@ -191,7 +194,7 @@ export default function DashboardLayout() {
                         {/* Content */}
 
                         {/* Footer  */}
-                        <footer className="content-footer footer bg-footer-theme">
+                        {/* <footer className="content-footer footer bg-footer-theme">
                             <div className="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
                                 <div className="mb-2 mb-md-0">
                                     ©
@@ -206,7 +209,7 @@ export default function DashboardLayout() {
                                     </a>
                                 </div>
                             </div>  
-                        </footer>
+                        </footer> */}
                         {/* Footer  */}
 
                         <div className="content-backdrop fade"></div>

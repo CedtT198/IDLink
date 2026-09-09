@@ -1,7 +1,10 @@
 import { useAuthStore } from '@/store/auth-store';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import LoadingScreen from '../ui/LoadingScreen';
 import { AXIOS_INSTANCE } from '@/api/axios-instance';
+
+// those path manage the auth system themselves so no need to call the refresh token
+const PUBLIC_AUTH_PATHS = ['/login', '/auth', '/login-callback', '/register'];
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -9,10 +12,21 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
     const isLoading = useAuthStore((s) => s.isLoading);
+    const hasRun = useRef(false);
 
     useEffect(() => {
+        if (hasRun.current) return;
+        hasRun.current = true;
+
+        const isPublicAuthRoute = PUBLIC_AUTH_PATHS.includes(window.location.pathname);
+
+        if (isPublicAuthRoute) {
+            useAuthStore.getState().setLoading(false);
+            return;
+        }
+
         AXIOS_INSTANCE.post('/auth/token/refresh', {}, { withCredentials: true })
-            .then(async ({ data }) => { 
+            .then(async ({ data }) => {
                 useAuthStore.getState().setAuthenticated(data.access_token);
                 const { data: user } = await AXIOS_INSTANCE.get('/users/me');
                 useAuthStore.getState().setUser(user);

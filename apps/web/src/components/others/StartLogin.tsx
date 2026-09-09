@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useSearchParams } from "react-router-dom";
 import { useToast } from "../providers/ToastProvider";
+import { useAuthStore } from "@/store/auth-store";
 
 export function StartLogin() {
     const [searchParams] = useSearchParams();
@@ -16,8 +17,9 @@ export function StartLogin() {
         state: state,
     }).toString()}`;
 
+    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
     useEffect(() => {
-        if (error) return;
+        if (error || isAuthenticated) return;
         window.location.href = authorizeUrl;
     }, []);
     
