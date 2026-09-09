@@ -30,7 +30,8 @@ services:
       URLS_SELF_ISSUER: http://localhost:4444
       URLS_LOGIN: http://localhost:3000/auth
       URLS_CONSENT: http://localhost:3000/consent
-      URLS_LOGOUT: http://localhost:3000/logout
+      URLS_LOGOUT: http://localhost:3000/auth/logout
+      URLS_POST_LOGOUT_REDIRECT: http://localhost:5173/login
       SECRETS_SYSTEM: change-moi-en-secret-32-caracteres-minimum
       STRATEGIES_ACCESS_TOKEN: jwt
     command: serve all --dev # --dev désactive TLS, à ne JAMAIS garder en prod

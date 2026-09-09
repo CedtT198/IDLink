@@ -6,11 +6,10 @@ import { LoginDto } from "./login.dto";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
 import passport from "passport";
 import { UsersConnectionService } from "../users/users-connection.service";
-import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
 
-@ApiTags('auth')
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
     constructor(
@@ -19,8 +18,87 @@ export class AuthController {
         private readonly connectionService: UsersConnectionService,
         private readonly oauthController: OauthController,
         private readonly appService: ApplicationsService
-        // private readonly sessionStore: SessionStoreService
     ) {}
+
+    @Get('logout')
+    @ApiOperation({ summary: 'Revoke token in hydra and remove it from locally, then handle Hydra logout challenge' })
+    async getLogout(@Query('logout_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
+        console.log('GET LOGOUT CALLED');
+
+        if (!challenge) {
+            console.log('redirecting to oauth2/logout...');
+            return res.redirect(`${process.env.HYDRA_PUBLIC_URL}/oauth2/sessions/logout`);
+        }
+        console.log('Logout challenge generated');
+        
+        const refreshToken = req.cookies?.['refresh_token'];
+        if (refreshToken) {
+            try {
+                await this.hydraAdmin.revokeToken({
+                    token: refreshToken,
+                    tokenTypeHint: 'refresh_token',
+                });
+
+                console.log('Refresh token revoked');
+            } catch (error) {
+                console.error('Error revoking refresh token:', error);
+            }
+        } else {
+            console.log('No refresh token cookie found');
+        }
+
+        res.clearCookie('refresh_token', {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict',
+            path: '/auth/token/refresh',
+        });
+        console.log('Refresh token cookie cleared');
+
+        try {
+            const logoutRequest = await this.hydraAdmin.getLogoutRequest(challenge);
+            console.log('Hydra logout request:', logoutRequest);
+
+            const { redirect_to } = await this.hydraAdmin.acceptLogoutRequest(challenge);
+            return res.redirect(redirect_to);
+        } catch (error) {
+            console.error('Hydra logout error:', error);
+            return res.redirect(`${process.env.FRONT_URL}/login?error=logout_failed`,);
+        }
+    }
+
+    // @Post('logout/local')
+    // @ApiOperation({ summary: 'Revoke refresh token and clear authentication cookie' })
+    // async localLogout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    //     console.log('LOCAL LOGOUT CALLED');
+    //     const refreshToken = req.cookies?.['refresh_token'];
+
+    //     if (refreshToken) {
+    //         try {
+    //             await this.hydraAdmin.revokeToken({
+    //                 token: refreshToken,
+    //                 tokenTypeHint: 'refresh_token',
+    //             });
+
+    //             console.log('Refresh token revoked');
+    //         } catch (error) {
+    //             console.error(
+    //                 'Unable to revoke refresh token:',
+    //                 error,
+    //             );
+    //         }
+    //     }
+
+    //     res.clearCookie('refresh_token', {
+    //         httpOnly: true,
+    //         secure: true,
+    //         sameSite: 'strict',
+    //         path: '/auth/token/refresh',
+    //     });
+
+    //     return { success: true };
+    // }
+
 
     @Get()
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
@@ -61,13 +139,14 @@ export class AuthController {
 
     
     @Post('token')
-    @ApiOperation({ summary: 'Duplicate get token cause this is the dashboard backend. It exchanges the IDLink code for the tokens' })
+    @ApiOperation({ summary: 'Exchanges IDLink code for the tokens' })
     // async token(@Body() dto: {clientId: string; code: string}) {
     async token(@Query('clientId') clientId: string,@Query('code') code: string, @Res({ passthrough: true }) res: Response) {
         console.log("AUTH TOKEN CALLED");
         const clientSecret = process.env.HYDRA_CLIENT_SECRET;
         const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
         
+        console.log(token.refresh_token);
         res.cookie('refresh_token', token.refresh_token, {
             httpOnly: true,
             secure: true,
@@ -86,8 +165,8 @@ export class AuthController {
 
 
     @Post('token/revoke')
-    @ApiOperation({ summary: 'Revoke an access or refresh token' })
-    async revokeToken(@Body() dto: { clientId: string; clientSecret?: string; token: string; tokenTypeHint?: 'access_token' | 'refresh_token' }, @Res({ passthrough: true }) res: Response) {
+    @ApiOperation({ summary: 'Revoke access or refresh token' })
+    async revokeToken(@Body() dto: { clientId: string; token: string; tokenTypeHint?: 'access_token' | 'refresh_token' }, @Res({ passthrough: true }) res: Response) {
         await this.appService.validateApp(dto.clientId);
 
         if (dto.tokenTypeHint === 'refresh_token') {
@@ -104,28 +183,32 @@ export class AuthController {
 
 
     @Post('token/refresh')
-    @ApiOperation({ summary: 'Give new refresh  token when expired' })
+    @ApiOperation({ summary: 'Generate new token when old one expired' })
     async refreshToken(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
         console.log("REFRESH TOKEN CALLED");
         const refreshToken = req.cookies['refresh_token'];
         if (!refreshToken) throw new UnauthorizedException('No refresh token.');
 
         const newTokens = await this.hydraAdmin.refreshToken(refreshToken);
+        try {
+            res.cookie('refresh_token', newTokens.refresh_token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: 'strict',
+                path: '/auth/token/refresh',
+                maxAge: 7 * 24 * 3600 * 1000,
+            });
 
-        res.cookie('refresh_token', newTokens.refresh_token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            path: '/auth/token/refresh',
-            maxAge: 7 * 24 * 3600 * 1000,
-        });
-
-        return {
-            access_token: newTokens.access_token,
-            token_type: newTokens.access_token,
-            expires_in: newTokens.expires_in
-        };
+            return {
+                access_token: newTokens.access_token,
+                token_type: newTokens.token_type,
+                expires_in: newTokens.expires_in
+            };
+        } catch (error) {
+            console.log(error);        
+        }
     }
+
 
 
 

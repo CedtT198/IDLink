@@ -17,6 +17,7 @@ export function Tenants() {
                     <p className="h1 mb-1">No tenants found.</p>
                     <p className="text-muted">Try to<span className="text-primary"> create.</span></p>
                 </div>
+                {/* Search */}
                 <div className="d-flex mb-3">
                     <div className="input-group input-group-merge me-2">
                         <span className="input-group-text" id="basic-addon-search31">
@@ -25,6 +26,7 @@ export function Tenants() {
                         <input type="text" className="form-control" placeholder="Search ..." aria-label="Search..." aria-describedby="basic-addon-search31"/>
                     </div>
                 </div>
+                {/* List */}
                 <div className="mb-5">Search tenants by name.</div>
                 <div className="table-responsive text-nowrap">
                     <table className="table border rounded-3">
@@ -39,7 +41,7 @@ export function Tenants() {
                         <tbody className="table-border-bottom-0">
                             <tr>
                                 <td>
-                                    <Link to="/dashboard/application/56e273yui32" className="text-primary fw-semibold d-block">tenant-name</Link>
+                                    <Link to="/dashboard/tenant/56e273yui32" className="text-primary fw-semibold d-block">tenant-name</Link>
                                 </td>
                                 <td>
                                     <span className="badge rounded-pill bg-label-danger">Development</span>

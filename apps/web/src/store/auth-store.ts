@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-interface User {
+export interface User {
     id: string;
     email: string;
     name: string;
@@ -25,7 +25,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     isLoading: true,
     accessToken: null,
     user: null,
-    setAuthenticated: (accessToken: string) => set({ isAuthenticated: true, accessToken, isLoading: false }),
+    setAuthenticated: (accessToken: string) => set({ isAuthenticated: true, accessToken}),
+    // setAuthenticated: (accessToken: string) => set({ isAuthenticated: true, accessToken, isLoading: false }),
     logout: () => set({ isAuthenticated: false, accessToken: null, isLoading: false }),
     setLoading: (loading: boolean) => set({ isLoading: loading }),
     setUser: (user) =>set({ user }),

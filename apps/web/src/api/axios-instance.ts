@@ -20,16 +20,20 @@ AXIOS_INSTANCE.interceptors.response.use(
         if (error.response?.status === 401 && !error.config._retry && !isRefreshCall) {
             error.config._retry = true;
             try {
+                alert('calling refresh token');
                 const { data } = await AXIOS_INSTANCE.post(
                     '/auth/token/refresh',
                     {},
                     { withCredentials: true, _retry: true }
                 );
+                alert('done');
                 useAuthStore.getState().setAuthenticated(data.access_token);
+                alert('set access token');
                 error.config.headers.Authorization = `Bearer ${data.access_token}`;
                 return AXIOS_INSTANCE(error.config);
             }
             catch {
+                alert('Disconnected');
                 useAuthStore.getState().logout();
             }
         }

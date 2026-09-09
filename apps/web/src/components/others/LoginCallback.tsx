@@ -16,10 +16,11 @@ export function LoginCallback() {
             onSuccess: async (data) => {
                 // console.log('Token received:', data);
                 setAuthenticated(data.access_token);
+
                 const { data: user } = await AXIOS_INSTANCE.get('/users/me');
-                // console.log('User: ', user);
                 useAuthStore.getState().setUser(user);
-                
+                // console.log('User: ', user);
+
                 navigate('/dashboard');
             },
             onError: (err) => {

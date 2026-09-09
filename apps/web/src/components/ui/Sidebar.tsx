@@ -40,29 +40,29 @@ const menuItems: MenuEntry[] = [
         label: 'Branding',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/design.png',
         children: [
-            { label: 'Client login', to: '/client-login' },
+            { label: 'User login page', to: '/user-login-page' },
             { label: 'Email template', to: '/email-template' },
         ],
     },
     {
         label: 'Security',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/security.png',
-        to: ''
+        to: 'security'
     },
     {
         label: 'Logs',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logs.png',
-        to: ''
+        to: 'logs'
     },
     {
         label: 'Settings',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/settings.png',
-        to: ''
+        to: '/dashboard/tenant/56e273yui32'
     },
     {
         label: 'Give us feedback',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/feedback.png',
-        to: ''
+        to: 'feedback'
     },
 ];
 

@@ -1,19 +1,12 @@
-import { AXIOS_INSTANCE } from '@/api/axios-instance';
-import { useAuthStore } from '@/store/auth-store';
-import { useNavigate } from 'react-router-dom';
-
 export function LogoutButton() {
-    const navigate = useNavigate();
-
     const handleLogout = async () => {
-        try {
-            await AXIOS_INSTANCE.post('/auth/logout', {});
-        }
-         finally {
-            useAuthStore.getState().logout();
-            navigate('/login', { replace: true });
-        }
+        window.location.href = `${import.meta.env.VITE_API_URL}/auth/logout`;
     };
 
-    return <button onClick={handleLogout}>Log out</button>;
+    return (
+        <button className="dropdown-item text-danger" onClick={handleLogout}>
+            <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logout.png' alt="" className="me-3" height={20} />
+            <span className="align-middle">Log Out</span>
+        </button>
+    )
 }

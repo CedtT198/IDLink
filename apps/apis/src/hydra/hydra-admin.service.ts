@@ -18,6 +18,18 @@ interface HydraLoginRequest {
     client: { client_id: string; client_name?: string };
 }
 
+interface HydraLogoutRequest {
+    challenge: string;
+    subject?: string;
+    sid?: string;
+    client?: {
+        client_id: string;
+        client_name?: string;
+    };
+    rp_initiated?: boolean;
+    post_logout_redirect_uri?: string;
+}
+
 interface HydraConsentRequest {
     challenge: string;
     skip: boolean;
@@ -58,6 +70,19 @@ export class HydraAdminService {
         );
     }
 
+    async getLogoutRequest(challenge: string): Promise<HydraLogoutRequest> {
+        return this.request(
+            'GET',
+            `/admin/oauth2/auth/requests/logout?challenge=${challenge}`,
+        );
+    }
+
+    async acceptLogoutRequest(challenge: string): Promise<HydraRedirect> {
+        return this.request(
+            'PUT',
+            `/admin/oauth2/auth/requests/logout/accept?challenge=${challenge}`,
+        );
+    }
 
     async revokeToken({ token, tokenTypeHint }: { token: string; tokenTypeHint?: string }) {
         const params = new URLSearchParams({ token });
@@ -79,19 +104,21 @@ export class HydraAdminService {
     async refreshToken(refreshToken: string): Promise<HydraTokens> {
         const params = new URLSearchParams({
             grant_type: 'refresh_token',
-            refresh_token: refreshToken,
-            client_id: this.hydraCliendId!,
-            client_secret: this.hydraClientSecret!
+            refresh_token: refreshToken
         });
     
         try {
             const { data } = await axios.post<HydraTokens>(
                 `${this.hydraPublicUrl}/oauth2/token`,
                 params,
-                { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+                {
+                    auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!},
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                },
             );
             return data;
         } catch (err) {
+            console.log(err);
             throw new UnauthorizedException('Refresh token invalid or expired.');
         }
     }
@@ -99,22 +126,25 @@ export class HydraAdminService {
     
     async exchangeCode({ code, codeVerifier }): Promise<HydraTokens> {
         console.log("EXCHANGE CODE CALLED");
+        const params = new URLSearchParams({
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: this.hydraRedirectUri!,
+            code_verifier: codeVerifier
+        });
+
         try {
             const response = await axios.post<HydraTokens>(
-            `${this.hydraPublicUrl}/oauth2/token`,
-            new URLSearchParams({
-                grant_type: 'authorization_code',
-                code,
-                redirect_uri: this.hydraRedirectUri!,
-                code_verifier: codeVerifier,
-            }),
-            {
-                auth: { username: this.hydraCliendId!, password: this.hydraClientSecret! },
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            },
+                `${this.hydraPublicUrl}/oauth2/token`,
+                params,
+                {
+                    auth: { username: this.hydraCliendId!, password: this.hydraClientSecret! },
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                },
             );
             return response.data;
         } catch (err) {
+            console.log(err);
             throw new BadRequestException("Error during the exchange of the hydra code.");
         }
     }

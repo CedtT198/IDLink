@@ -10,7 +10,7 @@ export default function UserAvatar({ email, name, avatarUrl }: UserAvatarProps) 
     return (
         <div className="avatar avatar-online">
             {avatarUrl ? (
-                <img src={avatarUrl} alt="" className="w-px-40 h-auto rounded-circle" />
+                <img src={avatarUrl} alt="" className={"w-px-40 h-auto rounded-circle"} />
             ) : (
                 <span className="avatar-initial rounded-circle bg-label-primary">
                     {initial}

@@ -8,11 +8,15 @@ import type { AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
+import { useAuthStore } from "@/store/auth-store";
 
 export function Login() {
     const [searchParams] = useSearchParams();
     const loginChallenge = searchParams.get('login_challenge') ?? '';
     // const clientName = searchParams.get('client_name') ?? '';
+
+    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+    console.log(isAuthenticated);
     
     const { register, control, watch, handleSubmit} = useForm<LoginDto>();
     

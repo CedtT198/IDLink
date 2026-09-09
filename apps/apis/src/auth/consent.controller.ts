@@ -5,7 +5,7 @@ import { HydraAdminService } from '../hydra/hydra-admin.service';
 import { RolesService } from '../roles/roles.service';
 import { UsersService } from '../users/users.service';
 
-@ApiTags('hydra-consent')
+@ApiTags('Hydra consent')
 @Controller('consent')
 export class ConsentController {
     constructor(

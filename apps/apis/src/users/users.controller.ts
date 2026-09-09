@@ -9,7 +9,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
 import { RolesService } from '../roles/roles.service';
 
-@ApiTags('users')
+@ApiTags('Users')
 @Controller('users')
 export class UsersController {
     constructor(
@@ -20,7 +20,7 @@ export class UsersController {
 
     @Get('me')
     @UseGuards(HydraIntrospectionGuard)
-    @ApiOperation({ summary: 'Get the current authenticated user. as a developer' })
+    @ApiOperation({ summary: 'Get the current authenticated user as the developer' })
     async me(@Req() req: Request & { user: { idUser: string; scope: string[]; roles: string[] } }) {
         const user = req.user;
 
@@ -47,8 +47,7 @@ export class UsersController {
         };
     }
 
-    @Post('new')
-    @ApiOperation({ summary: 'Create a new user either with phone number or email' })
+    @ApiOperation({ summary: 'Create a new user with phone number or email' })
     async signupRegularUser(@Body() dto: SignupDto) {
         console.log('Signup new user');
         const user = await this.usersService.create(dto);
@@ -58,8 +57,8 @@ export class UsersController {
         return user;
     }
     
-    @Post()
-    @ApiOperation({ summary: 'Create a new developer user only either with phone number or email' })
+    @Post('developer')
+    @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
     async signup(@Body() dto: SignupDto) {
         console.log('Signup new developer user');
         // return ({
@@ -79,7 +78,7 @@ export class UsersController {
     @Get()
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner')
-    @ApiOperation({ summary: 'Get list of all users (pagination + find by email)' })
+    @ApiOperation({ summary: 'Get list of all users paginated with filter: find by email)' })
     findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
         return this.usersService.findAll(
             page ? parseInt(page, 10) : 1,

@@ -7,7 +7,7 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
 
-@ApiTags('tenants')
+@ApiTags('Tenants')
 @UseGuards(HydraIntrospectionGuard, RolesGuard)
 @Roles('owner', 'developer')
 @Controller('tenants')
@@ -15,13 +15,13 @@ export class TenantsController {
     constructor(private readonly tenantsService: TenantsService) {}
 
     @Post()
-    @ApiOperation({ summary: 'Create a new tenant' })
+    @ApiOperation({ summary: 'Create a tenant' })
     async signup(@Body() dto: CreateTenantDto) {
         return this.tenantsService.create(dto, dto.idUser);
     }
 
     @Get()
-    @ApiOperation({ summary: 'Get list of all users with paginated results' })
+    @ApiOperation({ summary: 'Get tenants with paginated results' })
     findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
         return this.tenantsService.findAll(
             page ? parseInt(page, 10) : 1,
@@ -31,20 +31,20 @@ export class TenantsController {
     }
 
     @Get(':id')
-    @ApiOperation({ summary: 'Get one user by his ID' })
+    @ApiOperation({ summary: 'Get tenant by his ID' })
     findById(@Param('id', ParseUUIDPipe) id: string) {
         return this.tenantsService.findById(id);
     }
 
     @Patch(':id')
-    @ApiOperation({ summary: 'Edit one user using his ID' })
+    @ApiOperation({ summary: 'Edit one tenant by his ID' })
     update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTenantDto) {
         return this.tenantsService.update(id, dto);
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiOperation({ summary: 'Delete one user using his ID' })
+    @ApiOperation({ summary: 'Delete one tenant by his ID' })
     delete(@Param('id', ParseUUIDPipe) id: string) {
         return this.tenantsService.delete(id);
     }

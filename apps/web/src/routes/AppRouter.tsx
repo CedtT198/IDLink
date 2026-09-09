@@ -15,6 +15,12 @@ import { Application } from '@/pages/applications/Application'
 import { Tenants } from '@/pages/tenants/Tenants'
 import { ExternalProviders } from '@/pages/authentication/ExternalProviders'
 import { Users } from '@/pages/users/Users'
+import { Security } from '@/pages/security/Security'
+import { Logs } from '@/pages/logs/Logs'
+import { Tenant } from '@/pages/tenants/Tenant'
+import { Feedback } from '@/pages/feedback/Feedback'
+import { MyProfile } from '@/pages/users/MyProfile'
+import { User } from '@/pages/users/User'
 
 
 export const router = createBrowserRouter([
@@ -42,13 +48,18 @@ export const router = createBrowserRouter([
                 children: [
                     { index: true, element: <Dashboard/> },
                     { path: 'tenants', element: <Tenants/> },
+                    { path: 'tenant/:id', element: <Tenant/>},
                     { path: 'applications', element: <Applications/> },
                     { path: 'application/:id', element: <Application/>},
                     { path: 'external-providers', element: <ExternalProviders/> },
                     { path: 'users', element: <Users/> },
-                    // { path: 'user/:id', element: <User/>},
+                    { path: 'user/:id', element: <User/>},
+                    { path: 'me', element: <MyProfile/> },
                     { path: 'roles', element: <Roles/> },
                     // { path: 'role/:id', element: <Role/> },
+                    { path: 'security', element: <Security/> },
+                    { path: 'logs', element: <Logs/> },
+                    { path: 'feedback', element: <Feedback/> },
                 ],
             },
         ],
