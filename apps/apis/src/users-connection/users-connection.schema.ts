@@ -1,5 +1,5 @@
 import { pgTable, uuid, varchar, timestamp, jsonb, unique } from 'drizzle-orm/pg-core';
-import { users } from './users.schema';
+import { users } from '../users/users.schema';
 
 export const usersConnection = pgTable('users_connection', {
     idConnection: uuid('id_connection').defaultRandom().primaryKey(),

@@ -5,9 +5,9 @@ import { CredentialsService } from "../credentials/credentials.service";
 import { LoginDto } from "./login.dto";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
 import passport from "passport";
-import { UsersConnectionService } from "../users/users-connection.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
+import { UsersConnectionService } from "../users-connection/users-connection.service";
 
 @ApiTags('Authentication')
 @Controller('auth')

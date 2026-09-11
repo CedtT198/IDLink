@@ -1,8 +1,8 @@
 import { Controller, Get, Delete, Param, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
-import { CurrentUser } from './current-user.decorator';
 import { UsersConnectionService } from './users-connection.service';
+import { CurrentUser } from './current-user.decorator';
 
 @ApiTags('Users connections')
 @Controller('me/identities')

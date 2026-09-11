@@ -1,11 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { NewUserConnection, UserConnection, usersConnection } from './users-connection.schema';
-import { CreateUsersConnectionDto } from './create-users-connection.dto';
-import { User } from './users.schema';
-import { UsersService } from './users.service';
+import { NewUserConnection, UserConnection, usersConnection } from '../users-connection/users-connection.schema';
+import { CreateUsersConnectionDto } from '../users-connection/create-users-connection.dto';
 import { RolesService } from '../roles/roles.service';
+import { UsersService } from '../users/users.service';
+import { User } from '../users/users.schema';
 
 interface ExternalProfile {
     provider: string;
