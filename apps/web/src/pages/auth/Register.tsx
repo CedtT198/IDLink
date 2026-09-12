@@ -4,11 +4,11 @@ import PasswordInput from "@/components/inputs/PasswordInput";
 import { Link, useNavigate } from "react-router-dom";
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect, useState } from "react";
-import type { AxiosError } from "axios";
 import { useToast } from "@/components/providers/ToastProvider";
 import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
 import { TextDivider } from "@/components/ui/TextDivider";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
+import { axiosError } from "@/api/axios-instance";
 
 export type SignupFormValues = SignupDto & { confirmPassword: string };
 
@@ -43,15 +43,12 @@ export function Register() {
     const { mutate, isPending } = useUsersControllerSignup({
         mutation: {
             onSuccess: () => {
-                navigate("/login");
                 setSuccess("Account created successfuly, please sign in.");
+                navigate("/login");
             },
             onError: (err) => {
-                const axiosErr = err as AxiosError<{ message: string; error: string; statusCode: number }>;
-                const msg = axiosErr.response?.data?.message ?? 'An error occured, try again.';
+                const msg = axiosError(err);
                 setError(msg);
-
-                console.log(msg);
             }
         },
     });

@@ -1,5 +1,5 @@
 {
-  "id": "59bc308a-97b4-4d16-8cbf-da120b21a629",
+  "id": "d1a579ef-645d-411a-999a-7d2000630305",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -520,8 +520,20 @@
           "primaryKey": false,
           "notNull": true
         },
-        "is_using_sso": {
-          "name": "is_using_sso",
+        "friendly_name": {
+          "name": "friendly_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "logo": {
+          "name": "logo",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_current": {
+          "name": "is_current",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,

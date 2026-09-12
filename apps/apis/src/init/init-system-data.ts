@@ -6,11 +6,11 @@ import { DrizzleDB, DRIZZLE } from '../database/database.module';
 import { users } from '../users/users.schema';
 import { tenants } from '../tenants/tenants.schema';
 import { environment } from '../tenants/environment.schema';
-import { applicationType } from '../application-type/application-type.schema';
+import { applicationTypes } from '../application-type/application-type.schema';
 import { CreateApplicationDto } from '../applications/create-application.dto';
 import { roles } from '../roles/roles.schema';
 import { rolesUser } from '../roles/roles-user.schema';
-import { Application } from '../applications/applications.schema';
+import { ApplicationRow } from '../applications/applications.schema';
 import { UsersService } from '../users/users.service';
 import { SignupDto } from '../users/signup.dto';
 import { CredentialsService } from '../credentials/credentials.service';
@@ -21,14 +21,15 @@ async function bootstrap() {
     const db = app.get<DrizzleDB>(DRIZZLE);
 
     console.log('Insert environment data in db...');
-    await db.insert(environment).values({name: 'development'}).onConflictDoNothing();
-    await db.insert(environment).values({name: 'production'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Development'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Staging'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Production'}).onConflictDoNothing();
     console.log('Done.\n');
     
     console.log('Insert application typedata in db...');
-    await db.insert(applicationType).values({name: 'Regular web application'}).onConflictDoNothing();
-    await db.insert(applicationType).values({name: 'Single page application'}).onConflictDoNothing();
-    await db.insert(applicationType).values({name: 'Machine to machine'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Regular web application'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Single page application'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Machine to machine'}).onConflictDoNothing();
     
     const email = 'admin@gmail.com';
     const password = 'admin';
@@ -44,8 +45,8 @@ async function bootstrap() {
     const userDto: SignupDto = ({
         email: email,
         password: password,
-        name: 'admin',
-        firstName: 'admin'
+        name: 'Admin',
+        firstName: 'Admin'
     });
     const user = await usersService.create(userDto);
     credService.setPassword(user.idUser, password);
@@ -55,12 +56,12 @@ async function bootstrap() {
     const [env] = await db.select().from(environment);
     const [tenant] = await db
     .insert(tenants)
-    .values({name: 'admin-tenant', idUser: user.idUser, idEnvironment: env.idEnvironment})
+    .values({name: 'admin-tenant', friendlyName: 'Admin tenant', idUser: user.idUser, idEnvironment: env.idEnvironment})
     .onConflictDoNothing()
     .returning();
     
     console.log('Creation of application user...');
-    const [appType] = await db.select().from(applicationType);  
+    const [appType] = await db.select().from(applicationTypes);  
     const appService = app.get(ApplicationsService);
     
     const redirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
@@ -78,7 +79,7 @@ async function bootstrap() {
     console.log('Done. Copy the client_id and the client_secret above.\n');
     
     console.log('Assign the role of the admin user to \'owner\'...');
-    const application: Application = result.application;
+    const application: ApplicationRow = result.application;
     const [role] = await db
         .insert(roles)
         .values({idApplication: application.idApplication, name: 'owner'})

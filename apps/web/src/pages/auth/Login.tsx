@@ -7,8 +7,9 @@ import PasswordInput from "@/components/inputs/PasswordInput";
 import type { AxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "@/store/auth-store";
+import { useToast } from "@/components/providers/ToastProvider";
 
 export function Login() {
     const [searchParams] = useSearchParams();
@@ -35,6 +36,8 @@ export function Login() {
     }, [watch, error]);
         
 
+    const navigate = useNavigate();
+    const { setError: setErrorToast } = useToast();
     const { mutate, isPending } = useAuthControllerPostLogin({
         mutation: {
             onSuccess: (data) => {
@@ -45,6 +48,14 @@ export function Login() {
             },
             onError: (err) => {
                 const axiosErr = err as AxiosError<{ message: string; error: string; statusCode: number }>;
+
+                const errorCode = axiosErr.response?.data?.error;
+                const message = axiosErr.response?.data?.error;
+                if (errorCode === 'login_challenge_expired') {
+                    navigate('/login');
+                    setErrorToast(message!);
+                }
+
                 const msg = axiosErr.response?.data?.message ?? 'An error occured, try again.';
                 setError(msg);
 

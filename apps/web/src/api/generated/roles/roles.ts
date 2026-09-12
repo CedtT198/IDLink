@@ -26,7 +26,8 @@ import type {
 
 import type {
   AssignRoleDto,
-  CreateRoleDto
+  CreateRoleDto,
+  Role
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -50,7 +51,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * @summary Create one role for your application.
+ * @summary Create role for an application
  */
 export const rolesControllerCreate = (
     idApplication: string,
@@ -59,7 +60,7 @@ export const rolesControllerCreate = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Role>(
       {url: `/applications/${idApplication}/roles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createRoleDto, signal
@@ -105,7 +106,7 @@ const {mutation: mutationOptions} = options ?
     export type RolesControllerCreateMutationVariables = {idApplication: string;data: CreateRoleDto}
 
     /**
- * @summary Create one role for your application.
+ * @summary Create role for an application
  */
 export const useRolesControllerCreate = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rolesControllerCreate>>, TError,RolesControllerCreateMutationVariables, TContext>, }
@@ -118,7 +119,7 @@ export const useRolesControllerCreate = <TError = unknown,
       return useMutation(getRolesControllerCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Get the list of all the roles in an application by his ID (tenant ID is also required to check the right application)
+ * @summary Get all roles in an application by his ID (tenant ID required to check the right application)
  */
 export const rolesControllerFindRolesByApplication = (
     idApplication: string,
@@ -126,7 +127,7 @@ export const rolesControllerFindRolesByApplication = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Role[]>(
       {url: `/applications/${idApplication}/roles`, method: 'GET', signal
     },
       );
@@ -189,7 +190,7 @@ export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnT
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get the list of all the roles in an application by his ID (tenant ID is also required to check the right application)
+ * @summary Get all roles in an application by his ID (tenant ID required to check the right application)
  */
 
 export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(
@@ -210,7 +211,7 @@ export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnT
 
 
 /**
- * @summary Assign a role to an existing user using IDs (same verification as findRolesByApplication)
+ * @summary Assign role to an existing user using IDs
  */
 export const rolesControllerAssign = (
     idApplication: string,
@@ -266,7 +267,7 @@ const {mutation: mutationOptions} = options ?
     export type RolesControllerAssignMutationVariables = {idApplication: string;idUser: string;data: AssignRoleDto}
 
     /**
- * @summary Assign a role to an existing user using IDs (same verification as findRolesByApplication)
+ * @summary Assign role to an existing user using IDs
  */
 export const useRolesControllerAssign = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rolesControllerAssign>>, TError,RolesControllerAssignMutationVariables, TContext>, }

@@ -1,0 +1,1 @@
+ALTER TABLE "tenants" ADD COLUMN "last_used" timestamp with time zone DEFAULT now() NOT NULL;

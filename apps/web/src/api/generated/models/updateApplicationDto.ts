@@ -7,32 +7,36 @@
  */
 
 export interface UpdateApplicationDto {
-  /**
-     * Name of the application
-     * @maxLength 50
-     */
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  idApplication?: string;
+  /** @maxLength 50 */
   name?: string;
-  /**
-     * Url app domain
-     * @maxLength 50
-     * @pattern ^\S+$
-     */
-  domain?: string;
+  /** @maxLength 50 */
+  clientId?: string;
+  /** @maxLength 500 */
+  clientSecret?: string;
   /**
      * Tells what the application does
      * @maxLength 500
+     * @nullable
      */
-  description?: string;
+  description?: string | null;
+  /** @maxLength 100 */
+  domain?: string;
   /** Where the navigator will be redirect after the authentication */
   redirectUris?: string[];
-  /** Tenant or organization of the app */
-  idTenant?: string;
-  /** Type of the application */
-  idApplicationType?: string;
   /** Tells if the app uses multi factor authentication or not */
   isUsingMfa?: boolean;
   /** Tells if the app uses authentication without password */
   isUsingPasswordLess?: boolean;
   /** Tells if the app uses connection with external provider */
   isUsingSocialConnection?: boolean;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  idTenant?: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  idApplicationType?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  creationDate?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updateDate?: string;
 }

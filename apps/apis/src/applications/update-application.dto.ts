@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { CreateApplicationDto } from './create-application.dto';
+import { Application } from './applications.schema';
 import { IsBoolean, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-export class UpdateApplicationDto extends PartialType(CreateApplicationDto) {
+export class UpdateApplicationDto extends PartialType(Application) {
     @ApiPropertyOptional({ example: 'Social media app', description: 'Tells what the application does'})
     @IsString()
     @MaxLength(500)

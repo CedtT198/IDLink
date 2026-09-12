@@ -1,5 +1,8 @@
 import { pgTable, uuid, varchar, timestamp, jsonb, unique } from 'drizzle-orm/pg-core';
 import { users } from '../users/users.schema';
+import { createSelectSchema } from 'drizzle-zod';
+import { createZodDto } from 'nestjs-zod';
+import { timestampOverride } from '../utils/zod-overrides';
 
 export const usersConnection = pgTable('users_connection', {
     idConnection: uuid('id_connection').defaultRandom().primaryKey(),
@@ -15,5 +18,12 @@ export const usersConnection = pgTable('users_connection', {
     uniqueProviderAccount: unique('users_connection_provider_provider_id_unique').on(table.provider, table.providerId),
 }));
 
-export type UserConnection = typeof usersConnection.$inferSelect;
-export type NewUserConnection = typeof usersConnection.$inferInsert;
+export type UserConnectionRow = typeof usersConnection.$inferSelect;
+export type NewUserConnectionRow = typeof usersConnection.$inferInsert;
+
+
+const usersConnSchema = createSelectSchema(usersConnection, {
+    creationDate: timestampOverride,
+    lastUsedAt: timestampOverride,
+});
+export class UserConnection extends createZodDto(usersConnSchema) {}

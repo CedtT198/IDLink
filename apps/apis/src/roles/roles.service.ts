@@ -1,13 +1,13 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { Role, roles } from './roles.schema';
-import { Application, applications } from '../applications/applications.schema';
+import { RoleRow, roles } from './roles.schema';
+import { ApplicationRow, applications } from '../applications/applications.schema';
 import { CreateRoleDto } from './create-role.dto';
 import { rolesUser } from './roles-user.schema';
 import { ApplicationsService } from '../applications/applications.service';
-import { Tenant } from '../tenants/tenants.schema';
 import { TenantsService } from '../tenants/tenants.service';
+import { TenantRow } from '../tenants/tenants.schema';
 
 @Injectable()
 export class RolesService {
@@ -17,7 +17,7 @@ export class RolesService {
         private readonly appService: ApplicationsService
     ) {}
 
-    async createRole(idApplication: string,idTenant: string,dto: CreateRoleDto,) {
+    async createRole(idApplication: string,idTenant: string,dto: CreateRoleDto,): Promise<RoleRow> {
         await this.assertOwnership(idApplication, idTenant);
 
         try {
@@ -35,11 +35,7 @@ export class RolesService {
         }
     }
 
-    /**
-     * Vérifie que l'application appartient bien au tenant de l'appelant —
-     * sans ça, un développeur pourrait créer des rôles sur l'app de quelqu'un
-     * d'autre juste en devinant son idApplication.
-     */
+    // check if the application is really from this tenant
     private async assertOwnership(idApplication: string, idTenant: string) {
         const [app] = await this.db
             .select({ idTenant: applications.idTenant })
@@ -54,7 +50,7 @@ export class RolesService {
         }
     }
 
-    async findRolesByApplication(idApplication: string, idTenant: string): Promise<Role[]> {
+    async findRolesByApplication(idApplication: string, idTenant: string): Promise<RoleRow[]> {
         await this.assertOwnership(idApplication, idTenant);
 
         return this.db
@@ -64,13 +60,13 @@ export class RolesService {
     }
 
     async assignDevRole(idUser: string) {
-        const adminTenant: Tenant = await this.tenantsService.findAdminTenant();
+        const adminTenant: TenantRow = await this.tenantsService.findAdminTenant();
 
-        const apps: Application[] = await this.appService.findAllByIdTenant(adminTenant.idTenant);
-        const adminApp: Application = apps[0]; 
+        const apps: ApplicationRow[] = await this.appService.findAllByIdTenant(adminTenant.idTenant);
+        const adminApp: ApplicationRow = apps[0]; 
         
-        const roles: Role[] = await this.findRolesByApplication(adminApp.idApplication, adminTenant.idTenant);
-        const devRole: Role = roles[1]; 
+        const roles: RoleRow[] = await this.findRolesByApplication(adminApp.idApplication, adminTenant.idTenant);
+        const devRole: RoleRow = roles[1]; 
 
         await this.assignRole(adminApp.idApplication, adminTenant.idTenant, idUser, devRole.idRole)
     }

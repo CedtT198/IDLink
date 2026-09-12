@@ -1,36 +1,107 @@
-import { useState } from "react";
-import { TextDivider } from "../TextDivider";
+import { useEffect, useMemo, useState } from "react";
+import { useAuthStore } from "@/store/auth-store";
+import { useForm } from "react-hook-form";
+import type { ApplicationType, CreateApplicationDto } from "@/api/generated/models";
+import { useApplicationControllerCreate, useApplicationControllerFindAllTypes } from "@/api/generated/applications/applications";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "@/components/providers/ToastProvider";
+import { axiosError } from "@/api/axios-instance";
 
-interface AppType {
-    id: string;
+interface AppTypePresentation {
     logo: string;
-    name: string;
+    alt: string;
     description: string;
 }
 
-const appTypes: AppType[] = [
-    {
-        id: 'native',
-        logo: 'path/to/logo1.png',
-        name: 'Native',
+export const App_TYPE_PRESENTATION_MAP: Record<string, AppTypePresentation> = {
+    'Machine to machine': {
+        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/native.png',
+        alt: 'Phone picture that illustrate nativeness',
         description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i',
     },
-    {
-        id: 'spa',
-        logo: 'path/to/logo2.png',
-        name: 'Single Page App',
+    'Single page application': {
+        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/frontend.png',
+        alt: 'HTML tag like',
         description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular',
     },
-    {
-        id: 'web',
-        logo: 'path/to/logo3.png',
-        name: 'Web App',
+    'Regular web application': {
+        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/web.png',
+        alt: 'www inside a globe',
         description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django',
     },
-];
+};
+
+export function getAppTypePresentation(name: string): AppTypePresentation {
+    return App_TYPE_PRESENTATION_MAP[name];
+}
+
 
 export default function CreateApplicationButton() {
-    const [selected, setSelected] = useState<string>('native');
+    const currentUser = useAuthStore.getState().user!;
+    
+    const { register, handleSubmit, setValue, watch } = useForm<CreateApplicationDto>();
+    
+    // Delete global error after a change
+    const [error, setError] = useState<string>();
+    useEffect(() => {
+        const subscription = watch(() => {
+            if (error) setError(undefined);
+        });
+        return () => subscription.unsubscribe();
+    }, [watch, error]);
+
+    // get environment
+    const { data: types } = useApplicationControllerFindAllTypes();
+    const appTypes = useMemo(() => {
+    const list: ApplicationType[] = types ?? [];
+        return list.map((type) => ({
+            id: type.idApplicationType,
+            name: type.name,
+            ...getAppTypePresentation(type.name),
+        }));
+    }, [types]);
+    
+    const [selected, setSelected] = useState<string>('');
+    useEffect(() => {
+        if (appTypes.length > 0 && !selected) {
+            const defaultEnv = appTypes.find((app) => app.name === 'Regular web application');
+            if (defaultEnv) {
+                setSelected(defaultEnv.id);
+            }
+        }
+    }, [appTypes, selected]);
+
+    useEffect(() => {
+        setValue('idApplicationType', selected);
+    }, [selected, setValue]);
+
+
+    // submit form | create application
+    const navigate = useNavigate();
+    const { setSuccess } = useToast();
+
+    const { mutate, isPending } = useApplicationControllerCreate({
+        mutation: {
+            onSuccess: () => {
+                // navigate("/tenants", {replace: true});
+                setSuccess("Application create successfuly");
+            },
+            onError: (err) => {
+                const msg = axiosError(err);
+                setError(msg);
+            }
+        },
+    });
+    
+    const submit = (data: CreateApplicationDto) => {
+        const payload = {
+            ...data,
+            name: `${data.name}.idlink.com`,
+        };
+        // console.log(payload);
+        mutate({ data: payload });
+    };
+
     return(
         <>
             <div className="my-3">
@@ -73,7 +144,7 @@ export default function CreateApplicationButton() {
                                     <textarea id="description" className="form-control" placeholder="Describe your application in a few words"/>
                                 </div> */}
                                 <div>
-                                    <div className="mb-1">Choose the application type</div>
+                                    <label className="form-label">Choose application type *</label>
                                     <div className="d-xl-flex justify-content-between">
                                         {appTypes.map((type) => {
                                             const isSelected = selected === type.id;
@@ -93,10 +164,11 @@ export default function CreateApplicationButton() {
                                                 }}
                                             >
                                                 <div>
+                                                    <input type="hidden" {...register('idApplicationType')} value={selected} required/>
                                                     <img src={type.logo} alt={type.name} height={32} />
                                                 </div>
                                                 <div className="fw-semibold mt-2">{type.name}</div>
-                                                <TextDivider />
+                                                <hr />
                                                 <div className="text-muted small">{type.description}</div>
                                             </div>
                                             );

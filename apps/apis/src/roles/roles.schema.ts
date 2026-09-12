@@ -1,5 +1,7 @@
 import { pgTable, uuid, varchar } from 'drizzle-orm/pg-core';
 import { applications } from '../applications/applications.schema';
+import { createSelectSchema } from 'drizzle-zod';
+import { createZodDto } from 'nestjs-zod';
 
 export const roles = pgTable('roles', {
     idRole: uuid('id_role').defaultRandom().primaryKey(),
@@ -8,5 +10,9 @@ export const roles = pgTable('roles', {
     description: varchar('description', { length: 500 })
 });
 
-export type Role = typeof roles.$inferSelect;
-export type NewRole = typeof roles.$inferInsert;
+export type RoleRow = typeof roles.$inferSelect;
+export type NewRoleRow = typeof roles.$inferInsert;
+
+
+const roleSchema = createSelectSchema(roles);
+export class Role extends createZodDto(roleSchema) {}

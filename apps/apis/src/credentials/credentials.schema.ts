@@ -1,5 +1,8 @@
 import { pgTable, uuid, varchar, timestamp } from 'drizzle-orm/pg-core';
 import { users } from '../users/users.schema';
+import { createSelectSchema } from 'drizzle-zod';
+import { createZodDto } from 'nestjs-zod';
+import { timestampOverride } from '../utils/zod-overrides';
 
 export const credentials = pgTable('credentials', {
     idCredential: uuid('id_credential').defaultRandom().primaryKey(),
@@ -10,5 +13,12 @@ export const credentials = pgTable('credentials', {
     updateDate: timestamp('update_date', { withTimezone: true }).defaultNow().notNull(),
 });
 
-export type Credential = typeof credentials.$inferSelect;
-export type NewCredential = typeof credentials.$inferInsert;
+export type CredentialRow = typeof credentials.$inferSelect;
+export type NewCredentialRow = typeof credentials.$inferInsert;
+
+
+const credSchema = createSelectSchema(credentials, {
+    creationDate: timestampOverride,
+    updateDate: timestampOverride,
+});
+export class Credential extends createZodDto(credSchema) {}

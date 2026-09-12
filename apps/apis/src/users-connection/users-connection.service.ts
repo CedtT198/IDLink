@@ -1,11 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { NewUserConnection, UserConnection, usersConnection } from '../users-connection/users-connection.schema';
+import { NewUserConnectionRow, UserConnectionRow, usersConnection } from '../users-connection/users-connection.schema';
 import { CreateUsersConnectionDto } from '../users-connection/create-users-connection.dto';
 import { RolesService } from '../roles/roles.service';
 import { UsersService } from '../users/users.service';
-import { User } from '../users/users.schema';
+import { UserRow } from '../users/users.schema';
 
 interface ExternalProfile {
     provider: string;
@@ -26,7 +26,7 @@ export class UsersConnectionService {
         private readonly rolesService: RolesService
     ) {}
 
-    async findOrCreateUserConnection(profile: ExternalProfile): Promise<User> {
+    async findOrCreateUserConnection(profile: ExternalProfile): Promise<UserRow> {
         // 1 - check if user got IdP connection ?
         const existingConnection = await this.findByProvider(profile.provider, profile.providerId);
 
@@ -37,7 +37,7 @@ export class UsersConnectionService {
 
         // 2. check if user actually exists
         // ONLY if email from IdP verified
-        let user: User | undefined;
+        let user: UserRow | undefined;
         if (profile.emailVerified) {
             try {
                 user = await this.usersService.findByEmail(profile.email);
@@ -72,10 +72,10 @@ export class UsersConnectionService {
         return user;
     }
 
-    async link(dto: CreateUsersConnectionDto): Promise<UserConnection> {
+    async link(dto: CreateUsersConnectionDto): Promise<UserConnectionRow> {
         const [conn] = await this.db
             .insert(usersConnection)
-            .values(dto as NewUserConnection)
+            .values(dto as NewUserConnectionRow)
             .onConflictDoUpdate({
                 target: [usersConnection.idUser, usersConnection.provider],
                 set: {
@@ -106,7 +106,7 @@ export class UsersConnectionService {
             ));
     }
 
-    async findByProvider(provider: string, providerId: string): Promise<UserConnection> {
+    async findByProvider(provider: string, providerId: string): Promise<UserConnectionRow> {
         const [connection] = await this.db
             .select()
             .from(usersConnection)
@@ -117,7 +117,7 @@ export class UsersConnectionService {
         return connection;
     }
 
-    async findAllByIdUser(idUser: string): Promise<UserConnection[]> {
+    async findAllByIdUser(idUser: string): Promise<UserConnectionRow[]> {
         const result = await this.db
             .select()
             .from(usersConnection)

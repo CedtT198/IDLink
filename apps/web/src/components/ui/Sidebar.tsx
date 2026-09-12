@@ -59,11 +59,6 @@ const menuItems: MenuEntry[] = [
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/settings.png',
         to: '/dashboard/tenant/56e273yui32'
     },
-    {
-        label: 'Give us feedback',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/feedback.png',
-        to: 'feedback'
-    },
 ];
 
 function isMenuItem(item: MenuEntry): item is MenuItem {

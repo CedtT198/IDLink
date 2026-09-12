@@ -3,9 +3,13 @@ import { create } from "zustand";
 export interface User {
     id: string;
     email: string;
+    emailVerified: string,
+    phoneNumber: string,
     name: string;
     firstName: string;
     avatarUrl: string;
+    creationDate: string,
+    updateDate: string,
     roles: string[];
 }
 

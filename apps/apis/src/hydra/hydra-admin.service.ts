@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, GoneException, HttpException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
@@ -197,11 +197,19 @@ export class HydraAdminService {
 
     async acceptLoginRequest(challenge: string, subject: string, rememberFor = 3600): Promise<HydraRedirect> {
         console.log("ACCEPT LOGIN REQUEST CALLED");
-        return this.request(
-            'PUT',
-            `/admin/oauth2/auth/requests/login/accept?challenge=${challenge}`,
-            { subject, remember: true, remember_for: rememberFor },
-        );
+        try {
+            return await this.request(
+                'PUT',
+                `/admin/oauth2/auth/requests/login/accept?challenge=${challenge}`,
+                { subject, remember: true, remember_for: rememberFor },
+            );
+        } catch (error) {
+            console.log(error);
+            throw new GoneException({
+                error: 'login_challenge_expired',
+                message: 'Login session expired, please try again',
+            });
+        }
     }
 
     async rejectLoginRequest(challenge: string, reason: string): Promise<HydraRedirect> {

@@ -8,6 +8,9 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
 import { RolesService } from '../roles/roles.service';
+import { User } from './users.schema';
+import { PaginatedResult } from '../utils/paginated-results';
+import { toApiResponse } from '../utils/serialize-dates.util';
 
 @ApiTags('Users')
 @Controller('users')
@@ -21,7 +24,7 @@ export class UsersController {
     @Get('me')
     @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get the current authenticated user as the developer' })
-    async me(@Req() req: Request & { user: { idUser: string; scope: string[]; roles: string[] } }) {
+    async me(@Req() req: Request & { user: { idUser: string; scope: string[]; roles: string[] } })  {
         const user = req.user;
 
         const foundUser = await this.usersService.findById(user.idUser);
@@ -40,26 +43,30 @@ export class UsersController {
         return {
             id: foundUser.idUser,
             email: foundUser.email,
+            emailVerified: foundUser.emailVerified,
             name: foundUser.name,
             firstName: foundUser.firstName,
+            phoneNumber: foundUser.phoneNumber,
             avatarUrl: foundUser.avatarUrl,
+            creationDate: foundUser.creationDate,
+            updateDate: foundUser.updateDate,
             roles: roles
         };
     }
 
     @ApiOperation({ summary: 'Create a new user with phone number or email' })
-    async signupRegularUser(@Body() dto: SignupDto) {
+    async signupRegularUser(@Body() dto: SignupDto): Promise<User>  {
         console.log('Signup new user');
         const user = await this.usersService.create(dto);
         await this.credentialsService.setPassword(user.idUser, dto.password);
         
         console.log('User created successfuly.');
-        return user;
+        return toApiResponse<User>(user);
     }
     
     @Post('developer')
     @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
-    async signup(@Body() dto: SignupDto) {
+    async signup(@Body() dto: SignupDto): Promise<User>  {
         console.log('Signup new developer user');
         // return ({
         //     dto: dto,
@@ -72,35 +79,38 @@ export class UsersController {
         await this.rolesService.assignDevRole(user.idUser);
         console.log('User developer created successfuly.');
 
-        return user;
+        return toApiResponse<User>(user);
     }
 
     @Get()
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner')
     @ApiOperation({ summary: 'Get list of all users paginated with filter: find by email)' })
-    findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string,) {
-        return this.usersService.findAll(
+    findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string): Promise<PaginatedResult<User>> {
+        const results = this.usersService.findAll(
             page ? parseInt(page, 10) : 1,
             limit ? parseInt(limit, 10) : 20,
             search,
         );
+        return toApiResponse<Promise<PaginatedResult<User>>>(results);
     }
 
     @Get(':id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Get one user by his ID' })
-    findById(@Param('id', ParseUUIDPipe) id: string) {
-        return this.usersService.findById(id);
+    findById(@Param('id', ParseUUIDPipe) id: string): Promise<User>  {
+        const result = this.usersService.findById(id);
+        return toApiResponse<Promise<User>>(result);
     }
 
     @Patch(':id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
-    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto) {
-        return this.usersService.update(id, dto);
+    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<User>  {
+        const result = this.usersService.update(id, dto);
+        return toApiResponse<Promise<User>>(result)
     }
 
     @Delete(':id')
@@ -108,7 +118,7 @@ export class UsersController {
     @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
-    delete(@Param('id', ParseUUIDPipe) id: string) {
+    delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
         return this.usersService.delete(id);
     }
 }

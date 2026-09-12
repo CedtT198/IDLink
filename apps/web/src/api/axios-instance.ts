@@ -1,5 +1,12 @@
 import { useAuthStore } from '@/store/auth-store';
-import axios, { type AxiosRequestConfig } from 'axios';
+import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
+
+export function axiosError(err: unknown) {
+    const axiosErr = err as AxiosError<{ message: string; error: string; statusCode: number }>;
+    const message = axiosErr.response?.data?.message ?? 'An error occured, try again.';
+    console.log(message);
+    return message;
+}
 
 export const AXIOS_INSTANCE = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
@@ -20,20 +27,20 @@ AXIOS_INSTANCE.interceptors.response.use(
         if (error.response?.status === 401 && !error.config._retry && !isRefreshCall) {
             error.config._retry = true;
             try {
-                alert('calling refresh token');
+                // alert('calling refresh token');
                 const { data } = await AXIOS_INSTANCE.post(
                     '/auth/token/refresh',
                     {},
                     { withCredentials: true, _retry: true }
                 );
-                alert('done');
+                // alert('done');
                 useAuthStore.getState().setAuthenticated(data.access_token);
-                alert('set access token');
+                // alert('set access token');
                 error.config.headers.Authorization = `Bearer ${data.access_token}`;
                 return AXIOS_INSTANCE(error.config);
             }
             catch {
-                alert('Disconnected');
+                // alert('Disconnected');
                 useAuthStore.getState().logout();
             }
         }

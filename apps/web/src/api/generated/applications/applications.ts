@@ -25,8 +25,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Application,
   ApplicationControllerCreate201,
   ApplicationControllerFindAllParams,
+  ApplicationType,
   CreateApplicationDto,
   UpdateApplicationDto
 } from '../models';
@@ -119,7 +121,7 @@ export const useApplicationControllerCreate = <TError = unknown,
       return useMutation(getApplicationControllerCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Get list of all applications with paginated results
+ * @summary Get all applications with paginated results
  */
 export const applicationControllerFindAll = (
     params?: ApplicationControllerFindAllParams,
@@ -191,7 +193,7 @@ export function useApplicationControllerFindAll<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get list of all applications with paginated results
+ * @summary Get all applications with paginated results
  */
 
 export function useApplicationControllerFindAll<TData = Awaited<ReturnType<typeof applicationControllerFindAll>>, TError = unknown>(
@@ -212,7 +214,99 @@ export function useApplicationControllerFindAll<TData = Awaited<ReturnType<typeo
 
 
 /**
- * @summary Get one application by his ID
+ * @summary Get all application types
+ */
+export const applicationControllerFindAllTypes = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<ApplicationType[]>(
+      {url: `/applications/types`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getApplicationControllerFindAllTypesQueryKey = () => {
+    return [
+    `/applications/types`
+    ] as const;
+    }
+
+
+export const getApplicationControllerFindAllTypesQueryOptions = <TData = Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getApplicationControllerFindAllTypesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>> = ({ signal }) => applicationControllerFindAllTypes(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ApplicationControllerFindAllTypesQueryResult = NonNullable<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>>
+export type ApplicationControllerFindAllTypesQueryError = unknown
+
+
+export function useApplicationControllerFindAllTypes<TData = Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationControllerFindAllTypes>>,
+          TError,
+          Awaited<ReturnType<typeof applicationControllerFindAllTypes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApplicationControllerFindAllTypes<TData = Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationControllerFindAllTypes>>,
+          TError,
+          Awaited<ReturnType<typeof applicationControllerFindAllTypes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApplicationControllerFindAllTypes<TData = Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all application types
+ */
+
+export function useApplicationControllerFindAllTypes<TData = Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationControllerFindAllTypes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getApplicationControllerFindAllTypesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get application by ID
  */
 export const applicationControllerFindById = (
     id: string,
@@ -220,7 +314,7 @@ export const applicationControllerFindById = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Application>(
       {url: `/applications/${id}`, method: 'GET', signal
     },
       );
@@ -283,7 +377,7 @@ export function useApplicationControllerFindById<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get one application by his ID
+ * @summary Get application by ID
  */
 
 export function useApplicationControllerFindById<TData = Awaited<ReturnType<typeof applicationControllerFindById>>, TError = unknown>(
@@ -313,7 +407,7 @@ export const applicationControllerUpdate = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Application>(
       {url: `/applications/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateApplicationDto, signal
@@ -372,7 +466,7 @@ export const useApplicationControllerUpdate = <TError = unknown,
       return useMutation(getApplicationControllerUpdateMutationOptions(options), queryClient);
     }
     /**
- * @summary Delete one application using his ID
+ * @summary Delete one application by his ID
  */
 export const applicationControllerDelete = (
     id: string,
@@ -424,7 +518,7 @@ const {mutation: mutationOptions} = options ?
     export type ApplicationControllerDeleteMutationVariables = {id: string}
 
     /**
- * @summary Delete one application using his ID
+ * @summary Delete one application by his ID
  */
 export const useApplicationControllerDelete = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationControllerDelete>>, TError,ApplicationControllerDeleteMutationVariables, TContext>, }

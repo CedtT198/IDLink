@@ -6,6 +6,7 @@ import { RolesService } from './roles.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from './roles.decorator';
+import { Role } from './roles.schema';
 
 @ApiTags('Roles')
 @UseGuards(HydraIntrospectionGuard, RolesGuard)
@@ -18,13 +19,13 @@ export class RolesController {
 
     @Post()
     @ApiOperation({ summary: 'Create role for an application' })
-    create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string, @Body() dto: CreateRoleDto) {
+    create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string, @Body() dto: CreateRoleDto): Promise<Role> {
         return this.rolesService.createRole(idApplication, idTenant, dto);
     }
 
     @Get()
     @ApiOperation({ summary: "Get all roles in an application by his ID (tenant ID required to check the right application)" })
-    findRolesByApplication(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string,) {
+    findRolesByApplication(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string): Promise<Role[]> {
         return this.rolesService.findRolesByApplication(idApplication, idTenant);
     }
 

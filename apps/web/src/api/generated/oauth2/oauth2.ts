@@ -51,7 +51,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * @summary Generate the verifier and code challenge and build the authorization link to hydra.
+ * @summary Generate verifier and code challenge then build the authorization link to hydra
  */
 export const oauthControllerAuthorize = (
     params: OauthControllerAuthorizeParams,
@@ -123,7 +123,7 @@ export function useOauthControllerAuthorize<TData = Awaited<ReturnType<typeof oa
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Generate the verifier and code challenge and build the authorization link to hydra.
+ * @summary Generate verifier and code challenge then build the authorization link to hydra
  */
 
 export function useOauthControllerAuthorize<TData = Awaited<ReturnType<typeof oauthControllerAuthorize>>, TError = unknown>(
@@ -144,7 +144,7 @@ export function useOauthControllerAuthorize<TData = Awaited<ReturnType<typeof oa
 
 
 /**
- * @summary Generate an extra code for the client used to get the token.
+ * @summary Generate an idlink code for the client used to get the token
  */
 export const oauthControllerInternalCallback = (
     params: OauthControllerInternalCallbackParams,
@@ -216,7 +216,7 @@ export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<ty
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Generate an extra code for the client used to get the token.
+ * @summary Generate an idlink code for the client used to get the token
  */
 
 export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(
@@ -237,7 +237,7 @@ export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<ty
 
 
 /**
- * @summary Exchange the code for the tokens
+ * @summary Exchange the ory hydra code for the tokens
  */
 export const oauthControllerToken = (
     tokenDto: TokenDto,
@@ -291,7 +291,7 @@ const {mutation: mutationOptions} = options ?
     export type OauthControllerTokenMutationVariables = {data: TokenDto}
 
     /**
- * @summary Exchange the code for the tokens
+ * @summary Exchange the ory hydra code for the tokens
  */
 export const useOauthControllerToken = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof oauthControllerToken>>, TError,OauthControllerTokenMutationVariables, TContext>, }

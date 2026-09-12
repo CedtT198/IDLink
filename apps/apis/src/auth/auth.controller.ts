@@ -108,10 +108,7 @@ export class AuthController {
         
         if (loginRequest.skip) {
             console.log("SKIPPED");
-            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(
-                challenge,
-                loginRequest.subject,
-            );
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject);
             return res.redirect(redirect_to);
         }
 
@@ -146,8 +143,8 @@ export class AuthController {
         const clientSecret = process.env.HYDRA_CLIENT_SECRET;
         const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
         
-        console.log(token.refresh_token);
-        res.cookie('refresh_token', token.refresh_token, {
+        console.log(token.refreshToken);
+        res.cookie('refresh_token', token.refreshToken, {
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
@@ -156,10 +153,10 @@ export class AuthController {
         });
 
         return {
-            access_token: token.access_token,
-            id_token: token.id_token,
-            token_type: token.token_type,
-            expires_in: token.expires_in,
+            accessToken: token.accessToken,
+            idToken: token.idToken,
+            tokenType: token.tokenType,
+            expiresIn: token.expiresIn,
         };
     }
 
@@ -200,9 +197,9 @@ export class AuthController {
             });
 
             return {
-                access_token: newTokens.access_token,
-                token_type: newTokens.token_type,
-                expires_in: newTokens.expires_in
+                accessToken: newTokens.access_token,
+                tokenType: newTokens.token_type,
+                expiresIn: newTokens.expires_in
             };
         } catch (error) {
             console.log(error);        

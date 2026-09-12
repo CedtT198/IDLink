@@ -56,7 +56,7 @@ export class OauthController {
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);
         if (!session) {
-            throw new UnauthorizedException('Session de login introuvable ou expirée');
+            throw new UnauthorizedException('Cannot find login session or has expired.');
         }
 
         // Exchange the hydra code for the real tokens - With the PKCS
@@ -98,11 +98,11 @@ export class OauthController {
         await this.sessionStore.delete(`code:${dto.code}`);
 
         return {
-            access_token: stored.hydraTokens.access_token,
-            refresh_token: stored.hydraTokens.refresh_token,
-            id_token: stored.hydraTokens.id_token,
-            token_type: 'Bearer',
-            expires_in: 3600,
+            accessToken: stored.hydraTokens.access_token,
+            refreshToken: stored.hydraTokens.refresh_token,
+            idToken: stored.hydraTokens.id_token,
+            tokenType: 'Bearer',
+            expiresIn: 3600,
         };
     }
 }

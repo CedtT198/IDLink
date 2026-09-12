@@ -5,6 +5,13 @@ import { useAuthControllerToken } from '@/api/generated/auth/auth';
 import { useAuthStore } from '@/store/auth-store';
 import { AXIOS_INSTANCE } from '@/api/axios-instance';
 
+interface TokenResponse {
+    accessToken: string,
+    idToken: string,
+    tokenType: string,
+    expiresIn: number,
+}
+
 export function LoginCallback() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -13,9 +20,9 @@ export function LoginCallback() {
     const setAuthenticated = useAuthStore((s) => s.setAuthenticated);
     const { mutate, isPending, isError, error } = useAuthControllerToken({
         mutation: {
-            onSuccess: async (data) => {
+            onSuccess: async (data: TokenResponse | any) => {
                 // console.log('Token received:', data);
-                setAuthenticated(data.access_token);
+                setAuthenticated(data.accessToken);
 
                 const { data: user } = await AXIOS_INSTANCE.get('/users/me');
                 useAuthStore.getState().setUser(user);

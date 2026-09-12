@@ -34,8 +34,8 @@ export function Applications() {
                     </div>
                 </div>
                 {/* List */}
-                <div className="table-responsive text-nowrap">
-                    <table className="table border rounded-3">
+                <div className="table-responsive text-nowrap rounded">
+                    <table className="table border">
                         <thead className="bg-label-secondary">
                             <tr className="">
                                 <th>Name</th>

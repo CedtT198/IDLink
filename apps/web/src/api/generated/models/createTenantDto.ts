@@ -8,13 +8,18 @@
 
 export interface CreateTenantDto {
   /**
-     * The name of the organization
+     * The name of the tenant
      * @maxLength 50
      * @pattern ^\S+$
      */
   name: string;
+  /**
+     * The name of the organization
+     * @maxLength 50
+     */
+  friendlyName: string;
   /** The environment where the project actually is */
   idEnvironment: string;
-  /** Name of the creator of the tenant */
+  /** IdUser of the creator of the tenant */
   idUser: string;
 }

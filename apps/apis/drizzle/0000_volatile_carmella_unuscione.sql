@@ -72,7 +72,9 @@ CREATE TABLE "sessions" (
 CREATE TABLE "tenants" (
 	"id_tenant" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(50) NOT NULL,
-	"is_using_sso" boolean DEFAULT false NOT NULL,
+	"friendly_name" varchar(50) NOT NULL,
+	"logo" varchar(500),
+	"is_current" boolean DEFAULT false NOT NULL,
 	"id_user" uuid NOT NULL,
 	"id_environment" uuid NOT NULL,
 	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,

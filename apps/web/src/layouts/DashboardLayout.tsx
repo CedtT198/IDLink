@@ -5,11 +5,23 @@ import LoadingScreen from '@/components/ui/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/ui/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
+import { useTenantStore } from '@/store/tenant-store';
+import Dropdown from 'bootstrap/js/dist/dropdown';
+// import { useEffect, useRef } from 'react';
 import { Link, Outlet } from 'react-router-dom'
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore.getState().user!;
+    const currentTenant = useTenantStore.getState().tenant!;
 
+    // const toggleRef = useRef(null);
+    // const dropdownRef = useRef(null);
+
+    // useEffect(() => {
+    //     dropdownRef.current = new Dropdown(toggleRef.current);
+    //     return () => dropdownRef.current?.dispose();
+    // }, []);
+    
     if (!currentUser) return <LoadingScreen />;
     return (
         <div className="layout-wrapper layout-content-navbar">
@@ -21,9 +33,11 @@ export default function DashboardLayout() {
                             <IDLinkLogo height="50"/>
                         </div>
                         
-                        <a className="nav-link d-block" href="javascript:void(0);" data-bs-toggle="dropdown">
-                            <span className="fw-semibold d-block dropdown-toggle">Tenant name</span>
-                            <small className="badge rounded-pill bg-label-info">env</small>
+                        <a className="nav-link d-block" role='button' data-bs-toggle="dropdown" aria-expanded="false">
+                            <span className={`fw-semibold d-block dropdown-toggle ${!currentTenant && 'text-danger'}`}>
+                                {currentTenant ? currentTenant.name : 'Choose a tenant'}
+                            </span>
+                            {/* <small className="badge rounded-pill bg-label-info">env</small> */}
                         </a>
                         <ul className="dropdown-menu dropdown-menu-end">
                             <li>
@@ -41,7 +55,7 @@ export default function DashboardLayout() {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                <Link to="choose-tenant" className="dropdown-item align-items-center">
                                     <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/switch.png' alt="" className="me-3" height={15} />
                                     <span className="align-middle">Switch tenant</span>
                                     {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
@@ -65,29 +79,42 @@ export default function DashboardLayout() {
                         <IsAuthenticated />
                     </li>
                     <Sidebar />
+                    
+                    <li className="menu-item ps-2 ">
+                        <Link to='feedback' className="menu-link py-2">
+                            <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/feedback.png' alt="" className="me-2" height={25} />
+                            <div data-i18n='Give us feedback' className="fw-semibold">Give us feedback</div>
+                        </Link>
+                    </li>
+                    <li className="menu-item ps-2 ">
+                        <LogoutButton className='mb-5' />
+                    </li>
                 </aside>
                 {/* Menu */}
 
                 {/* Layout container */}
                 <div className="layout-page">
                     {/* Navbar */}
-                    <nav className="layout-navbar navbar navbar-expand-xl align-items-center bg-dark px-3 py-4 mb-1" id="layout-navbar">
+                    <nav className="layout-navbar navbar navbar-expand-xl align-items-center bg-dark px-3 ps-xl-5 mb-1" id="layout-navbar">
                         <div className="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
                             <a className="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
                                 <i className="bx bx-menu bx-sm"></i>
                             </a>
                         </div>
-                        
-                        <div className="nav-item mx-1">
-                            <Link to="" className='fw-semibold text-dark d-flex align-items-center'>
-                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/documentation-white.png' alt="" className="me-1" height={20} />
-                                Documentation
-                            </Link>
-                        </div>
 
-                        <div className="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+                        <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
+                            <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
+                                <li className="nav-item ps-xl-5">
+                                    <Link to="" className="fw-semibold text-white d-flex align-items-center">
+                                        <img src="https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/documentation-white.png" alt="" className="me-1" height={20}/>
+                                        Documentation
+                                    </Link>
+                                </li>
+                            </ul>
+
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
                                 {/* Place this tag where you want the button to render.  */}
+                                
                                 <li className='nav-item mx-1'>
                                     <div className="align-items-center">
                                         <div className="d-flex align-items-center">
@@ -182,7 +209,7 @@ export default function DashboardLayout() {
                                     <div className='px-xl-5'>
                                         <div className='px-xl-5'>
                                             <div className='card-body'>
-                                                <div className='card-body'>
+                                                <div className='card-body mt-5'>
                                                     <Outlet />
                                                 </div>
                                             </div>
