@@ -1,7 +1,8 @@
 import { axiosError } from "@/api/axios-instance";
 import type { Environment, UpdateTenantDto } from "@/api/generated/models";
 import { useTenantsControllerFindAllEnvironments, useTenantsControllerFindById, useTenantsControllerUpdate } from "@/api/generated/tenants/tenants";
-import { useToast } from "@/components/providers/ToastProvider";
+import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
+import DeleteTenantButton from "@/components/ui/buttons/delete/DeleteTenantButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import Warning from "@/components/ui/Warning";
 import { useEffect, useState } from "react";
@@ -10,31 +11,26 @@ import { Link, useParams } from "react-router-dom";
 
 export function Tenant() {
     // get all environments
-    const { data: env = [] as Environment[] } = useTenantsControllerFindAllEnvironments();
+    const { data: env = [] as Environment[], isLoading: loadEnv, error: errEnv } = useTenantsControllerFindAllEnvironments();
+    useErrorToast(errEnv);
     
+    // find tenant by ID
     const { id: idTenant } = useParams<{ id: string }>();
-    const { data: tenant, isLoading, error } = useTenantsControllerFindById(idTenant ?? '', {
+    const { data: tenant, isLoading: loadTenant, error: errTenant  } = useTenantsControllerFindById(idTenant ?? '', {
         query: { enabled: !!idTenant, },
     });
+    useErrorToast(errTenant);
 
+    // enable update tenant
     const [updating, setUpdating] = useState<boolean>(true);
     const onUpdate = () => {
         setUpdating(!updating);
     }
 
-    // update tenant
-    const { register, handleSubmit, watch } = useForm<UpdateTenantDto>();
+    // submit update
+    const { register, handleSubmit } = useForm<UpdateTenantDto>();
 
-    // Delete global error after a change
-    const [errorUpdate, setError] = useState<string>();
-    useEffect(() => {
-        const subscription = watch(() => {
-            if (errorUpdate) setError(undefined);
-        });
-        return () => subscription.unsubscribe();
-    }, [watch, errorUpdate]);
-
-    const { setSuccess } = useToast();
+    const { setSuccess, setError } = useToast();
     const { mutate, isPending } = useTenantsControllerUpdate({
         mutation: {
             onSuccess: () => {
@@ -42,11 +38,15 @@ export function Tenant() {
                 window.location.reload();
             },
             onError: (err) => {
-                const msg = axiosError(err);
-                setError(msg);
+                const e = axiosError(err);
+                setError(e);
             }
         },
     });
+    
+    useEffect(() => {
+        setUpdating(!updating);
+    }, [isPending])
 
     const submit = (data: UpdateTenantDto) => {
         console.log(idTenant);
@@ -54,16 +54,11 @@ export function Tenant() {
         mutate({ id: idTenant!, data: data });
     };
 
-    useEffect(() => {
-        setUpdating(!updating);
-    }, [isPending])
-
     // create error page
     if (!idTenant) return <p>Identifiant de tenant manquant.</p>;
-    if (error) return <p>Erreur lors du chargement du tenant.</p>;
     if (!tenant) return <p>Tenant introuvable.</p>;
 
-    if (isLoading) return <LoadingScreen />;
+    if (loadTenant || loadEnv) return <LoadingScreen />;
     return(
         <form  onSubmit={handleSubmit(submit)}>
             <div className="d-xl-flex justify-content-between align-items-center">
@@ -83,9 +78,6 @@ export function Tenant() {
             <p>
                 See<Link to="/dashboard/applications" className="text-primary"> applications </Link>in this tenant.
             </p>
-            {errorUpdate && (
-                <div className="alert alert-danger my-3">{errorUpdate}</div>
-            )}
             <hr className=""/>
 
             {/* Settings */}
@@ -141,12 +133,15 @@ export function Tenant() {
                         </div> */}
                     </div>
                     <hr className="my-5" />
-                    <div className="bg-label-danger row p-3 rounded">
-                        <Warning text="Deleting this tenant is irreversible. And all your apps & roles inside this tenant will be instantly deleted as well."/>
-                        <div className="col-12 col-xl-2">
-                            <button className="btn btn-danger">Delete</button>
+                    {/* Delete */}
+                    {!tenant.isCurrent &&
+                        <div className="bg-label-danger row p-3 rounded">
+                            <Warning className="col-12 col-xl-10" type="danger" title="Delete the tenant" text="Deleting this tenant is irreversible. And all your apps & roles inside this tenant will be instantly deleted as well."/>
+                            <div className="col-12 col-xl-2 m-auto p-auto">
+                                <DeleteTenantButton id={tenant.idTenant} name={tenant.friendlyName}/>
+                            </div>
                         </div>
-                    </div>
+                    }
                 </div>
             </div>
         </form>

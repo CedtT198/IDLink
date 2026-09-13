@@ -12,7 +12,7 @@ import { Link, Outlet } from 'react-router-dom'
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore.getState().user!;
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((state) => state.tenant);
 
     // const toggleRef = useRef(null);
     // const dropdownRef = useRef(null);
@@ -22,7 +22,7 @@ export default function DashboardLayout() {
     //     return () => dropdownRef.current?.dispose();
     // }, []);
     
-    if (!currentUser) return <LoadingScreen />;
+    if (!currentUser || !currentTenant) return <LoadingScreen />;
     return (
         <div className="layout-wrapper layout-content-navbar">
             <div className="layout-container">
@@ -48,7 +48,7 @@ export default function DashboardLayout() {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/tenant" className="dropdown-item align-items-center">
+                                <Link to="tenants" className="dropdown-item align-items-center">
                                     <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/plus-full-square.png' alt="" className="me-3" height={15} />
                                     <span className="align-middle">Create tenant</span>
                                     {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}

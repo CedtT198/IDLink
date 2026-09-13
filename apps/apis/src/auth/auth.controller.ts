@@ -8,6 +8,7 @@ import passport from "passport";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
 import { UsersConnectionService } from "../users-connection/users-connection.service";
+import { UsersService } from "../users/users.service";
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -17,7 +18,8 @@ export class AuthController {
         private readonly credentialsService: CredentialsService,
         private readonly connectionService: UsersConnectionService,
         private readonly oauthController: OauthController,
-        private readonly appService: ApplicationsService
+        private readonly appService: ApplicationsService,
+        private readonly userService: UsersService,
     ) {}
 
     @Get('logout')
@@ -121,6 +123,8 @@ export class AuthController {
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    
         console.log("POST LOGIN CALLED");
         const user = await this.credentialsService.validateCredentials(dto.email, dto.password);
+
+        await this.userService.update(user.idUser, { latestLog: new Date() });
         await this.connectionService.link(
             {
                 idUser: user.idUser,

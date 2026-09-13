@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { ArrayNotEmpty, IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, IsUrl, Matches, MaxLength } from 'class-validator';
 
 export class CreateApplicationDto {
     @ApiProperty({ example: 'facebook', description: 'Name of the application' })
@@ -17,13 +17,10 @@ export class CreateApplicationDto {
     @MaxLength(50)
     domain!: string;
     
-    @ApiPropertyOptional({ example: 'Social media app', description: 'Tells what the application does'})
-    @IsString()
-    @MaxLength(500)
-    description?: string;
-    
     @ApiProperty({ example: 'http://localhost:5173/', description: 'Where the navigator will be redirect after the authentication'})
-    @IsNotEmpty({message: "Application must have at least one redirect uri."})
+    @ArrayNotEmpty({ message: 'Application must have at least one redirect uri.' })
+    @IsArray({ message: 'RedirectUris must be an array.' })
+    // @IsUrl({}, { each: true, message: 'Each redirect uri must be a valid URL.' })
     redirectUris!: string[];
     
     @ApiProperty({ example: 'iuweyr3u2yr-32ru932yr893 / Meta', description: 'Tenant or organization of the app' })

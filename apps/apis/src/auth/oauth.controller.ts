@@ -59,7 +59,7 @@ export class OauthController {
             throw new UnauthorizedException('Cannot find login session or has expired.');
         }
 
-        // Exchange the hydra code for the real tokens - With the PKCS
+        // Exchange the hydra code for the real tokens - With the PKCE
         const hydraTokens = await this.hydraAdminService.exchangeCode({
             code: hydraCode,
             codeVerifier: session.verifier,

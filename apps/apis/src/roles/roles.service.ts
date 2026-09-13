@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { RoleRow, roles } from './roles.schema';
 import { ApplicationRow, applications } from '../applications/applications.schema';
@@ -7,7 +7,7 @@ import { CreateRoleDto } from './create-role.dto';
 import { rolesUser } from './roles-user.schema';
 import { ApplicationsService } from '../applications/applications.service';
 import { TenantsService } from '../tenants/tenants.service';
-import { TenantRow } from '../tenants/tenants.schema';
+import { TenantRow, tenants } from '../tenants/tenants.schema';
 
 @Injectable()
 export class RolesService {
@@ -17,13 +17,13 @@ export class RolesService {
         private readonly appService: ApplicationsService
     ) {}
 
-    async createRole(idApplication: string,idTenant: string,dto: CreateRoleDto,): Promise<RoleRow> {
-        await this.assertOwnership(idApplication, idTenant);
+    async createRole(idApp: string, dto: CreateRoleDto): Promise<RoleRow> {
+        await this.assertOwnership(idApp, dto.idTenant);
 
         try {
             const [role] = await this.db
                 .insert(roles)
-                .values({ idApplication, ...dto })
+                .values({ idApplication: idApp, name: dto.name, description: dto.description })
                 .returning();
             return role;
         }
@@ -33,6 +33,26 @@ export class RolesService {
             }
             throw new InternalServerErrorException('Unable to create application.');
         }
+    }
+
+    async findAllRolesInTenant(idTenant?: string): Promise<RoleRow[]> {
+        const conditions: SQL[] = [];
+
+        if (idTenant) {
+            conditions.push(eq(tenants.idTenant, idTenant));
+        }
+
+        return this.db
+            .select({
+                idRole: roles.idRole,
+                idApplication: roles.idApplication,
+                name: roles.name,
+                description: roles.description,
+            })
+            .from(roles)
+            .innerJoin(applications, eq(roles.idApplication, applications.idApplication))
+            .innerJoin(tenants, eq(tenants.idTenant, applications.idTenant))
+            .where(conditions.length ? conditions[0] : undefined);
     }
 
     // check if the application is really from this tenant

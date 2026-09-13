@@ -1,25 +1,25 @@
 import type { Environment, Tenant } from "@/api/generated/models";
 import { useTenantsControllerFindAllEnvironments, useTenantsControllerFindAllForUser } from "@/api/generated/tenants/tenants";
-import CreateTenantButton from "@/components/ui/buttons/CreateTenantButton";
+import { useErrorToast } from "@/components/providers/ToastProvider";
+import CreateTenantButton from "@/components/ui/buttons/create/CreateTenantButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 export function Tenants() {
     const currentUser = useAuthStore.getState().user!;
     
-    const { data: tenants = [] as Tenant[], isLoading, error } = useTenantsControllerFindAllForUser(currentUser.id);
-    const { data: env = [] as Environment[] } = useTenantsControllerFindAllEnvironments();
+    // fetch data
+    const { data: tenants = [] as Tenant[], isLoading: loadTenant, error: errTenant } = useTenantsControllerFindAllForUser(currentUser.id);
+    const { data: env = [] as Environment[], isLoading: loadEnv, error: errEnv } = useTenantsControllerFindAllEnvironments();
 
     const envById = new Map(env?.map((e) => [e.idEnvironment, e]));
 
-    useEffect(() => {
-        if (!tenants) return;
-        console.log(tenants);
-    }, [tenants]);
+    useErrorToast(errTenant);
+    useErrorToast(errEnv);
 
-    if (isLoading) return <LoadingScreen />;
+
+    if (loadTenant || loadEnv) return <LoadingScreen />;
     return(
         <>
             <div className="d-xl-flex justify-content-between align-items-center">
@@ -28,8 +28,9 @@ export function Tenants() {
                 </div>
                 <CreateTenantButton/>
             </div>
-            <p className="text-muted">View and manage tenants associated with team-viinrhm Team.</p>
+            <p className="text-muted">View and manage tenants associated with your Team.</p>
             <hr />
+
             <div>
                 {(!tenants || tenants.length===0) ? (
                     <div className="text-center mt-5 pt-5">
@@ -48,7 +49,6 @@ export function Tenants() {
                             </div>
                         </div>
                         {/* List */}
-                        <div className="mb-5">Search tenants by name.</div>
                         <div className="table-responsive text-nowrap rounded">
                             <table className="table border">
                                 <thead className="bg-label-secondary">
@@ -85,6 +85,10 @@ export function Tenants() {
                                     })}
                                 </tbody>
                             </table>
+                        </div>
+                        <div className="text-center text-muted">
+                            <span className="fw-bold">{tenants.length}</span>
+                            <span> record(s)</span>
                         </div>
                     </>
                 )}

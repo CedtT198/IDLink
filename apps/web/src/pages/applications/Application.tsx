@@ -1,39 +1,101 @@
+import { axiosError } from "@/api/axios-instance";
+import { useApplicationsControllerFindAllTypes, useApplicationsControllerFindById, useApplicationsControllerUpdate } from "@/api/generated";
+import type { ApplicationType, UpdateApplicationDto } from "@/api/generated/models";
+import { Copy } from "@/components/images/Copy";
+import { UrlTagInput } from "@/components/inputs/UrlTagInput";
+import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import ApplicationLogo from "@/components/ui/ApplicationLogo";
+import DeleteApplicationButton from "@/components/ui/buttons/delete/DeleteApplicationButton";
+import RotateTokenButton from "@/components/ui/buttons/delete/RotateTokenButton";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import Warning from "@/components/ui/Warning";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 
 export function Application() {
-    const { id } = useParams();
-    
-    useEffect(() => {
-        // fetch app by id
-    }, [id]);
+    // get app types
+    const { data: types = [] as ApplicationType[], isLoading: loadTypes, error: errType } = useApplicationsControllerFindAllTypes();
+    useErrorToast(errType);
 
+    const typeById = new Map(types?.map((t) => [t.idApplicationType, t]));
+
+    // find tenant by ID
+    const { id: idApp } = useParams();
+    const { data: app, isLoading: loadApp, error: errApp } = useApplicationsControllerFindById(idApp ?? '', {
+        query: { enabled: !!idApp, },
+    });
+    useErrorToast(errApp);
+    
+    // enable update application
+    const [updating, setUpdating] = useState<boolean>(true);
+    const onUpdate = () => {
+        setUpdating(!updating);
+    }
+
+    const { register, handleSubmit, control, reset } = useForm<UpdateApplicationDto>({
+        defaultValues: {
+            redirectUris: app?.redirectUris
+        }
+    });
+
+    // refill redirect urls field
+    useEffect(() => {
+        if (app) {
+            reset({ redirectUris: app.redirectUris ?? [] });
+        }
+    }, [app, reset]);
+
+    // submit update
+    const { setSuccess, setError } = useToast();
+    const { mutate, isPending } = useApplicationsControllerUpdate({
+        mutation: {
+            onSuccess: () => {
+                setSuccess("Application updated successfuly");
+                window.location.reload();
+            },
+            onError: (err) => {
+                const e = axiosError(err);
+                setError(e);
+            }
+        },
+    });
+
+    useEffect(() => {
+        setUpdating(!updating);
+    }, [isPending])
+
+    const submit = (data: UpdateApplicationDto) => {
+        console.log(data);
+        mutate({ id: idApp!, data: data });
+    };
+    
+    // create error page
+    if (!app) return <p>Identifiant de application manquant.</p>;
+    if (loadApp || loadTypes) return <LoadingScreen />;
     return(
-        <>
+        <form  onSubmit={handleSubmit(submit)}>
             <div className="d-xl-flex justify-content-between align-items-center">
                 <div className="d-flex">
                     <div className="pt-2">
-                        <ApplicationLogo name="My app" />
+                        <ApplicationLogo name={app.name}/>
                     </div>
                     <div>
-                        <h2 className="text-dark mb-1">Application name</h2>
-                        <p className="text-muted">app type * Client ID:
-                            <span className="badge bg-label-secondary mx-1">{id}</span>
-                            <Link to="">
-                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="" height={15} />
-                            </Link>
+                        <h2 className="text-dark mb-1">{app.name}</h2>
+                        <p className="text-muted">{typeById.get(app.idApplicationType)?.name} • Client ID:
+                            <span className="badge bg-label-secondary mx-1">{app.clientId}</span>
+                            <Copy text={app.clientId}/>
                         </p>
                     </div>
                 </div>
                 {/* Update button */}
-                <button className="btn btn-primary">Update</button>
-                <div>
-                    <button className="btn btn-secondary me-1">Cancel</button>
-                    <button className="btn btn-primary ms-1">Valid update</button>
-                </div>
-                {/* <CreateApplicationButton/> */}
+                {!updating && <button className="btn btn-primary" onClick={onUpdate}>Update</button>}
+                {updating && 
+                    <div>
+                        <button className="btn btn-secondary me-1" onClick={onUpdate}>Cancel</button>
+                        <button className="btn btn-primary ms-1" type="submit">Save changes</button>
+                    </div>
+                }
             </div>
             <p className="text-muted">Your application details and settings.</p>
 
@@ -62,49 +124,41 @@ export function Application() {
                                 <div className="col-12 col-xl-7">
                                     <div className="mb-3">
                                         <label className="form-label" htmlFor="name">Name *
-                                            <Link to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="ms-2" height={15} />
-                                            </Link>
+                                            <Copy text={app.name}/>
                                         </label>
-                                        <input type="text" className="form-control" id="name" placeholder="" />   
+                                        <input type="text" className="form-control" id="name" {...register('name')} defaultValue={app.name} disabled={!updating} required/>   
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Domain
-                                            <Link to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="ms-2" height={15} />
-                                            </Link>
+                                        <label className="form-label" htmlFor="domain">Domain
+                                            <Copy text={app.domain}/>
                                         </label>
-                                        <input type="text" className="form-control" id="name" placeholder="" disabled/>   
+                                        <input type="text" className="form-control" id="domain"  defaultValue={app.domain} disabled/>   
                                         <div id="redirectUrls" className="form-text">
                                             Lorem ipsum dolor, sit amet consectetur adipisicing elit.
                                         </div>
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Client ID
-                                            <Link to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="ms-2" height={15} />
-                                            </Link>
+                                        <label className="form-label" htmlFor="clientID">Client ID
+                                            <Copy text={app.clientId}/>
                                         </label>
-                                        <input type="text" className="form-control" id="name" placeholder="" disabled/>   
+                                        <input type="text" className="form-control" id="clientID"  defaultValue={app.clientId} disabled/>   
                                         <div id="redirectUrls" className="form-text">
                                             Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis eius culpa dolorum
                                         </div>
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Client Secret 
-                                            <Link to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="ms-2" height={15} />
-                                            </Link>
+                                        <label className="form-label" htmlFor="clientSecret">Client Secret 
+                                            <Copy text={app.clientSecret}/>
                                         </label>
-                                        <input type="text" className="form-control" id="name" placeholder="" disabled/>   
+                                        <input type="text" className="form-control" id="clientSecret"  defaultValue={app.clientSecret} disabled/>   
                                         <div id="redirectUrls" className="form-text">
-                                            Cannot ve seen anymore, if you don't remember your Client Secret, you need
+                                            Cannot be seen anymore, if you don't remember your Client Secret, you need
                                             <Link to="" className="text-primary">to generate a new one.</Link>
                                         </div>
                                     </div>
                                     <div className="mb-3">
                                         <label className="form-label" htmlFor="basic-default-message">Description</label>
-                                        <textarea id="basic-default-message" className="form-control" placeholder="Hi, Do you have a moment to talk Joe?"></textarea>
+                                        <textarea id="basic-default-message" className="form-control" placeholder="Describe your application in a few words." {...register('description')} defaultValue={app.description ?? ''} disabled={!updating}></textarea>
                                     </div>
                                 </div>
                                 <hr className="my-5" />
@@ -113,14 +167,13 @@ export function Application() {
                                 </div>
                                 <div className="col-12 col-xl-7">
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Application Type</label>
-                                        <input type="text" className="form-control" id="name" placeholder="" />   
+                                        <label className="form-label" htmlFor="appType">Application Type</label>
+                                        <input type="text" className="form-control" id="appType" defaultValue={typeById.get(app.idApplicationType)?.name} disabled/>   
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label" htmlFor="name">Logo</label>
-                                        <div className="input-group input-group-merge">
-                                            <span className="input-group-text" id="logo">https://</span>
-                                            <input type="text" className="form-control" id="basic-url3" aria-describedby="logo" />
+                                        <label className="form-label" htmlFor="logo">Logo</label>
+                                        <div className="input-group">
+                                            <input type="text" className="form-control" id="logo" placeholder="https://" {...register('logo')} defaultValue={app.logo ?? ''} disabled={!updating}/>
                                         </div>
                                         <div id="redirectUrls" className="form-text">
                                             The URL of the logo to display for the tenant, if none, only the initial letter of the tenant name will set. Recommended size is
@@ -135,7 +188,21 @@ export function Application() {
                                 <div className="col-12 col-xl-7">
                                     <div className="mb-3">
                                         <label className="form-label" htmlFor="redirectUrls">Redirect callback URLs</label>
-                                        <input type="text" className="form-control" id="redirectUrls" placeholder="" />   
+                                        <Controller
+                                            name="redirectUris"
+                                            control={control}
+                                            render={({ field  }) => (
+                                                <>
+                                                    <UrlTagInput
+                                                        id="redirectUrls"
+                                                        value={field.value ?? []}
+                                                        onChange={field.onChange}
+                                                        onBlur={field.onBlur}
+                                                        disable={!updating}
+                                                    />
+                                                </>
+                                            )}
+                                        />
                                         <div id="redirectUrls" className="form-text">
                                             Add allowed callback URLs for redirecting users after login. Press Enter or Space after each URL. Placeholders are supported in the subdomain or domain name only. Invalid URLs and any URLs not included in this list are rejected.
                                         </div>
@@ -143,18 +210,6 @@ export function Application() {
                                 </div>
                             </div>
                             <hr className="my-5" />
-                            <div className="bg-label-danger row p-3 mb-2 rounded">
-                                <Warning text="Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
-                                <div className="col-12 col-xl-2">
-                                    <button className="btn btn-danger">Delete</button>
-                                </div>
-                            </div>
-                            <div className="bg-label-danger row p-3 rounded">
-                                <Warning text="The previous Client Secret won't be valid anymore. You will need to update your code. "/>
-                                <div className="col-12 col-xl-2">
-                                    <button className="btn btn-danger">Rotate</button>
-                                </div>
-                            </div>
                         </div>
                     </div>
                     {/* Connections */}
@@ -196,6 +251,21 @@ export function Application() {
                     </div>
                 </div>
             </div>
-        </>
+            {/* Danger zone */}
+            <div>
+                <div className="bg-label-danger row p-3 mb-2 rounded">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Warning! Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <DeleteApplicationButton id={app.idApplication} name={app.name}/>
+                    </div>
+                </div>
+                <div className="bg-label-danger row p-3 rounded">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Generate new token" text="Be aware! The previous Client Secret won't be valid anymore. You will need to update your code. "/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <RotateTokenButton id={app.idApplication} name={app.name}/>
+                    </div>
+                </div>
+            </div>
+        </form>
     )
 }

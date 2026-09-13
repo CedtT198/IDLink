@@ -4,6 +4,7 @@ import { useTenantsControllerFindAllEnvironments, useTenantsControllerFindAllFor
 import { useToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
+import { useTenantStore } from "@/store/tenant-store";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,19 +22,17 @@ export function ChooseTenant() {
         console.log(tenants);
     }, [tenants]);
 
-    // submit form | choose current tenant
-    const { register, handleSubmit } = useForm<SetCurrentTenantDto>();
-
-    const [error, setError] = useState<string>();
-    
-    const { setInfo } = useToast();
+    // submit form | choose current tenant    
+    const { setInfo, setError } = useToast();
     const navigate = useNavigate();
 
     const { mutate, isPending } = useTenantsControllerSetCurrentTenant({
         mutation: {
-            onSuccess: () => {
-                setInfo("Tenant chosen, redirecting to dashboard.");
-                navigate('tenants', { replace: true})
+            onSuccess: (data) => {
+                // console.log(data);
+                useTenantStore.getState().setCurrentTenant(data);
+                setInfo(`Switched to ${data.friendlyName}, redirecting to dashboard.`);
+                navigate('/dashboard/tenants', { replace: true})
             },
             onError: (err) => {
                 const msg = axiosError(err);
@@ -41,11 +40,6 @@ export function ChooseTenant() {
             }
         },
     });
-    
-    const submit = (data: SetCurrentTenantDto) => {
-        console.log(data);
-        // mutate({data: data });
-    };
 
     if (isLoading) return <LoadingScreen />;
     return(
@@ -66,9 +60,6 @@ export function ChooseTenant() {
                 ) : (
                     <>
                         {/* List */}
-                        {error && (
-                            <div className="alert alert-danger">{error}</div>
-                        )}
                         <div className="table-responsive text-nowrap mb-4 rounded">
                             <table className="table border">
                                 <thead className="bg-label-secondary">
@@ -93,15 +84,13 @@ export function ChooseTenant() {
                                                         {e?.name}
                                                     </span>
                                                 </td>
-                                                <td>
+                                                <td className="text-center">
                                                     {!tenant.isCurrent ? 
-                                                        <form onSubmit={handleSubmit(submit)}>
-                                                            <input type="hidden" {...register("idTenant")} defaultValue={tenant.idTenant}/>
-                                                            <input type="hidden" {...register("idUser")} defaultValue={currentUser.id}/>
-                                                            <button className="rounded p-2 btn-primary" type="submit">Choose</button>
-                                                        </form>
+                                                        <button className="rounded p-2 btn-primary"disabled={isPending} onClick={() => mutate({ data: { idTenant: tenant.idTenant, idUser: currentUser.id } })}>
+                                                            Choose
+                                                        </button>
                                                         :
-                                                        <p className="text-primary">Selected</p>
+                                                        <p className="text-primary m-0">Selected</p>
                                                     }
                                                 </td>
                                             </tr>

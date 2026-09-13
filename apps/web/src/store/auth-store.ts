@@ -19,7 +19,7 @@ interface AuthState {
     isLoading: boolean;
     accessToken: string | null;
     setUser: (user: User) => void;
-    setAuthenticated: (access_token: string) => void;
+    setAuthenticated: (accessToken: string) => void;
     logout: () => void;
     setLoading: (loading: boolean) => void;
 }

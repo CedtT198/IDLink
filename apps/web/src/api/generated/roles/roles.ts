@@ -121,7 +121,7 @@ export const useRolesControllerCreate = <TError = unknown,
     /**
  * @summary Get all roles in an application by his ID (tenant ID required to check the right application)
  */
-export const rolesControllerFindRolesByApplication = (
+export const rolesControllerFindRolesInApplication = (
     idApplication: string,
  signal?: AbortSignal
 ) => {
@@ -136,69 +136,161 @@ export const rolesControllerFindRolesByApplication = (
 
 
 
-export const getRolesControllerFindRolesByApplicationQueryKey = (idApplication: string,) => {
+export const getRolesControllerFindRolesInApplicationQueryKey = (idApplication: string,) => {
     return [
     `/applications/${idApplication}/roles`
     ] as const;
     }
 
 
-export const getRolesControllerFindRolesByApplicationQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData>>, }
+export const getRolesControllerFindRolesInApplicationQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError = unknown>(idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindRolesByApplicationQueryKey(idApplication);
+  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindRolesInApplicationQueryKey(idApplication);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>> = ({ signal }) => rolesControllerFindRolesByApplication(idApplication, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>> = ({ signal }) => rolesControllerFindRolesInApplication(idApplication, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: idApplication !== null && idApplication !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: idApplication !== null && idApplication !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type RolesControllerFindRolesByApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>>
-export type RolesControllerFindRolesByApplicationQueryError = unknown
+export type RolesControllerFindRolesInApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>>
+export type RolesControllerFindRolesInApplicationQueryError = unknown
 
 
-export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(
- idApplication: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData>> & Pick<
+export function useRolesControllerFindRolesInApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError = unknown>(
+ idApplication: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>,
+          Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>,
           TError,
-          Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>
+          Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(
- idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData>> & Pick<
+export function useRolesControllerFindRolesInApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError = unknown>(
+ idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>,
+          Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>,
           TError,
-          Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>
+          Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(
- idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData>>, }
+export function useRolesControllerFindRolesInApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError = unknown>(
+ idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get all roles in an application by his ID (tenant ID required to check the right application)
  */
 
-export function useRolesControllerFindRolesByApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError = unknown>(
- idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesByApplication>>, TError, TData>>, }
+export function useRolesControllerFindRolesInApplication<TData = Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError = unknown>(
+ idApplication: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindRolesInApplication>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getRolesControllerFindRolesByApplicationQueryOptions(idApplication,options)
+  const queryOptions = getRolesControllerFindRolesInApplicationQueryOptions(idApplication,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get all roles in an application by the tenant ID
+ */
+export const rolesControllerFindAllRolesInTenant = (
+    idTenant: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Role[]>(
+      {url: `/tenants/${idTenant}/roles`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getRolesControllerFindAllRolesInTenantQueryKey = (idTenant: string,) => {
+    return [
+    `/tenants/${idTenant}/roles`
+    ] as const;
+    }
+
+
+export const getRolesControllerFindAllRolesInTenantQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindAllRolesInTenantQueryKey(idTenant);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>> = ({ signal }) => rolesControllerFindAllRolesInTenant(idTenant, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: idTenant !== null && idTenant !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RolesControllerFindAllRolesInTenantQueryResult = NonNullable<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>>
+export type RolesControllerFindAllRolesInTenantQueryError = unknown
+
+
+export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
+ idTenant: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>,
+          TError,
+          Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
+ idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>,
+          TError,
+          Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
+ idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all roles in an application by the tenant ID
+ */
+
+export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
+ idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRolesControllerFindAllRolesInTenantQueryOptions(idTenant,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -222,7 +314,7 @@ export const rolesControllerAssign = (
 
 
       return customInstance<void>(
-      {url: `/applications/${idApplication}/roles/assign/${idUser}`, method: 'POST',
+      {url: `/applications/${idApplication}/users/${idUser}/roles/assign`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: assignRoleDto, signal
     },

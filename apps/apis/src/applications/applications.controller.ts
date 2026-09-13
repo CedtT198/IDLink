@@ -13,10 +13,10 @@ import { ApplicationType } from '../application-type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
 
 @ApiTags('Applications')
-@UseGuards(HydraIntrospectionGuard, RolesGuard)
-@Roles('owner', 'developer')
+// @UseGuards(HydraIntrospectionGuard, RolesGuard)
+// @Roles('owner', 'developer')
 @Controller('applications')
-export class ApplicationController{
+export class ApplicationsController{
     constructor(
         private readonly applicationsService: ApplicationsService,
         private readonly appTypeService: ApplicationTypeService
@@ -25,11 +25,12 @@ export class ApplicationController{
     @Post()
     @ApiOperation({ summary: 'Create an application' })
     create(@Body() dto: CreateApplicationDto): Promise<CreateApplicationResult> {
+        console.log('CREATE APPLICATION CALLED');
         return this.applicationsService.create(dto);
     }
 
     @Get()
-    @Roles('owner')
+    // @Roles('owner')
     @ApiOperation({ summary: 'Get all applications with paginated results' })
     findAll(@Query('page') page?: string, @Query('limit') limit?: string): Promise<PaginatedResult<Application>> {
         const results = this.applicationsService.findAll(
@@ -44,13 +45,6 @@ export class ApplicationController{
     findAllTypes(): Promise<ApplicationType[]> {
         const results = this.appTypeService.findAll();
         return toApiResponse<Promise<ApplicationType[]>>(results);
-    }
-
-    @Get(':id')
-    @ApiOperation({ summary: 'Get all applications in a Tenant by his ID' })
-    findAllById(@Param('id', ParseUUIDPipe) idTenant: string): Promise<Application[]> {
-        const results = this.applicationsService.findAllByIdTenant(idTenant);
-        return toApiResponse<Promise<Application[]>>(results);
     }
 
     @Get(':id')

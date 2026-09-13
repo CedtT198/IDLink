@@ -1,14 +1,40 @@
 import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { count, eq, ilike } from 'drizzle-orm';
+import { count, eq, ilike, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './create-user.dto';
 import { UpdateUserDto } from './update-user.dto';
 import { UserRow, users, NewUserRow } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
+import { tenants } from '../tenants/tenants.schema';
 
 @Injectable()
 export class UsersService {
     constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
+
+    async findAllUsersInTenant(idTenant?: string): Promise<UserRow[]> {
+        const conditions: SQL[] = [];
+
+        if (idTenant) {
+            conditions.push(eq(tenants.idTenant, idTenant));
+        }
+
+        return this.db
+            .select({
+                idUser: users.idUser,
+                email: users.email,
+                emailVerified: users.emailVerified,
+                name: users.name,
+                firstName: users.firstName,
+                phoneNumber: users.phoneNumber,
+                avatarUrl: users.avatarUrl,
+                latestLog: users.latestLog,
+                creationDate: users.creationDate,
+                updateDate: users.updateDate,
+            })
+            .from(users)
+            .innerJoin(tenants, eq(tenants.idUser, users.idUser))
+            .where(conditions.length ? conditions[0] : undefined);
+    }
 
     async create(dto: CreateUserDto): Promise<UserRow> {
         try {

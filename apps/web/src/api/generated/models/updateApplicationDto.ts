@@ -9,7 +9,10 @@
 export interface UpdateApplicationDto {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   idApplication?: string;
-  /** @maxLength 50 */
+  /**
+     * Name of the application
+     * @maxLength 50
+     */
   name?: string;
   /** @maxLength 50 */
   clientId?: string;
@@ -23,13 +26,19 @@ export interface UpdateApplicationDto {
   description?: string | null;
   /** @maxLength 100 */
   domain?: string;
-  /** Where the navigator will be redirect after the authentication */
+  /**
+     * URL to your logo
+     * @maxLength 500
+     * @nullable
+     */
+  logo?: string | null;
+  /**
+     * Where the navigator will be redirect after the authentication
+     * @minItems 1
+     */
   redirectUris?: string[];
-  /** Tells if the app uses multi factor authentication or not */
   isUsingMfa?: boolean;
-  /** Tells if the app uses authentication without password */
   isUsingPasswordLess?: boolean;
-  /** Tells if the app uses connection with external provider */
   isUsingSocialConnection?: boolean;
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   idTenant?: string;

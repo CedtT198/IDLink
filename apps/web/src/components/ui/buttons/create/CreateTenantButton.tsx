@@ -1,13 +1,15 @@
 import { axiosError } from "@/api/axios-instance";
 import type { CreateTenantDto, Environment } from "@/api/generated/models";
 import { useTenantsControllerFindAllEnvironments, useTenantsControllerCreate, getTenantsControllerFindAllQueryKey } from "@/api/generated/tenants/tenants";
-import { useToast } from "@/components/providers/ToastProvider";
+import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { Modal } from "bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
+import Warning from "../../Warning";
+import LoadingScreen from "../../LoadingScreen";
 
 interface EnvPresentation {
     logo: string;
@@ -37,19 +39,12 @@ export function getEnvPresentation(name: string): EnvPresentation {
 export default function CreateTenantButton({className="btn btn-primary d-flex align-items-center", active=false}) {
     const currentUser = useAuthStore.getState().user!;
 
-    const { register, handleSubmit, setValue, watch, reset } = useForm<CreateTenantDto>();
-
-    // Delete global error after a change
-    const [error, setError] = useState<string>();
-    useEffect(() => {
-        const subscription = watch(() => {
-            if (error) setError(undefined);
-        });
-        return () => subscription.unsubscribe();
-    }, [watch, error]);
+    const { register, handleSubmit, setValue } = useForm<CreateTenantDto>();
 
     // get environment
-    const { data: environments } = useTenantsControllerFindAllEnvironments();
+    const { data: environments, isLoading: loadEnv, error: errEnv } = useTenantsControllerFindAllEnvironments();
+    useErrorToast(errEnv);
+
     const envTypes = useMemo(() => {
     const list: Environment[] = environments ?? [];
         return list.map((env) => ({
@@ -75,7 +70,7 @@ export default function CreateTenantButton({className="btn btn-primary d-flex al
     
 
     // submit form | create tenant
-    const { setSuccess } = useToast();
+    const { setSuccess, setError } = useToast();
     // const [justSucceeded, setJustSucceeded] = useState(false);
     const { mutate, isPending } = useTenantsControllerCreate({
         mutation: {
@@ -115,6 +110,7 @@ export default function CreateTenantButton({className="btn btn-primary d-flex al
         mutate({ data: payload });
     };
 
+    if (loadEnv) return <LoadingScreen />;
     return(
         <>
             <div className="my-3">
@@ -134,10 +130,7 @@ export default function CreateTenantButton({className="btn btn-primary d-flex al
                                     <div>
                                         <h5 className="modal-title mb-0" id="modalCenterTitle">Create tenant</h5>
                                         <p className="text-muted">Your tenant creation is limited depending on your <span className="text-primary">subscription.</span></p>
-                                        <div className="alert alert-info">
-                                            <p className="mb-0 fw-bold">What is a tenant ?</p>
-                                            <p className="mb-0 ms-3">A tenant is essentially an isolated space that groups together the users, applications, roles, permissions, and configurations of a single client.</p>
-                                        </div>
+                                        <Warning title="What is a tenant ?" text="A tenant is essentially an isolated space that groups together the users, applications, roles, permissions, and configurations of a single client." />
                                     </div>
                                 </div>
                                 <hr />
@@ -184,12 +177,9 @@ export default function CreateTenantButton({className="btn btn-primary d-flex al
                                         </div>
                                         <div className="form-text">Differentiate between development, staging and production environments. Higher rate limits are applied to public cloud tenants tagged as Production with a paid subscription.</div>
                                     </div>
-                                    {error && (
-                                        <div className="alert alert-danger">{error}</div>
-                                    )}
                                 </div>
                                 <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                                    <button type="button" className="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
                                     <button type="submit" className="btn btn-primary" disabled={isPending}>
                                         {isPending ? "Creating tenant..." : "Save"}
                                     </button>

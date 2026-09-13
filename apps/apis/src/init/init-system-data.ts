@@ -69,7 +69,6 @@ async function bootstrap() {
         name: 'admin-app',
         redirectUris: [redirectUri!],
         domain: 'admin.app.idlink.com',
-        description: '',
         idTenant: tenant.idTenant,
         idApplicationType: appType.idApplicationType
     });

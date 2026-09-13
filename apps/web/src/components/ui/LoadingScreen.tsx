@@ -1,48 +1,51 @@
 import { useEffect, useRef, useState } from "react";
 
 interface LoadingScreenProps {
-  videoSrc?: string;
-  onFinish?: () => void;
-  closeOnVideoEnd?: boolean;
-  label?: string;
+    videoSrc?: string;
+    onFinish?: () => void;
+    closeOnVideoEnd?: boolean;
+    label?: string;
 }
 
 export default function LoadingScreen({
-  videoSrc,
-  onFinish,
-  closeOnVideoEnd = true,
-  label = "",
+    videoSrc,
+    onFinish,
+    closeOnVideoEnd = true,
+    label = "",
 }: LoadingScreenProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isFading, setIsFading] = useState(false);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [isFading, setIsFading] = useState(false);
 
-  useEffect(() => {
-    // Tente de lancer la lecture (nécessite muted pour l'autoplay sur la plupart des navigateurs)
-    videoRef.current?.play().catch(() => {
-      // autoplay bloqué : on ignore silencieusement
-    });
-  }, []);
+    useEffect(() => {
+        // Tente de lancer la lecture (nécessite muted pour l'autoplay sur la plupart des navigateurs)
+        videoRef.current?.play().catch(() => {
+            // autoplay bloqué : on ignore silencieusement
+        });
+    }, []);
 
-  const handleVideoEnd = () => {
-    if (!closeOnVideoEnd) return;
-    setIsFading(true);
-    // laisse le temps au fade-out avant de démonter
-    window.setTimeout(() => {
-      onFinish?.();
-    }, 400);
-  };
+    const handleVideoEnd = () => {
+        if (!closeOnVideoEnd) return;
+        setIsFading(true);
+        // laisse le temps au fade-out avant de démonter
+        window.setTimeout(() => {
+            onFinish?.();
+        }, 400);
+    };
 
   return (
     <div role="status" aria-live="polite" aria-busy="true" style={{
-        position: "fixed",
-        inset: 0,
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        // position: "fixed",
+        // inset: 0,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         gap: "1.5rem",
         background: "#ffffff",
-        zIndex: 9999,
+        // zIndex: 9999,
         opacity: isFading ? 0 : 1,
         transition: "opacity 0.4s ease",
         pointerEvents: isFading ? "none" : "auto",

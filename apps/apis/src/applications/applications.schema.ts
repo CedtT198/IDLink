@@ -12,6 +12,7 @@ export const applications = pgTable('applications', {
     clientSecret: varchar('client_secret', { length: 500 }).notNull(),
     description: varchar('description', { length: 500 }),
     domain: varchar('domain', { length: 100 }).notNull(),
+    logo: varchar('logo', { length: 500 }),
     redirectUris: text('redirect_uris').array().notNull(),
     isUsingMfa: boolean('is_using_mfa').notNull().default(false),
     isUsingPasswordLess: boolean('is_using_password_less').notNull().default(false),

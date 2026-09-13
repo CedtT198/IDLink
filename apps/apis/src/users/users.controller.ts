@@ -54,8 +54,9 @@ export class UsersController {
         };
     }
 
+    @Post()
     @ApiOperation({ summary: 'Create a new user with phone number or email' })
-    async signupRegularUser(@Body() dto: SignupDto): Promise<User>  {
+    async createFromUI(@Body() dto: SignupDto): Promise<User>  {
         console.log('Signup new user');
         const user = await this.usersService.create(dto);
         await this.credentialsService.setPassword(user.idUser, dto.password);
@@ -64,7 +65,7 @@ export class UsersController {
         return toApiResponse<User>(user);
     }
     
-    @Post('developer')
+    @Post('signup')
     @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
     async signup(@Body() dto: SignupDto): Promise<User>  {
         console.log('Signup new developer user');

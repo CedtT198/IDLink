@@ -13,11 +13,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
         <AuthProvider>
             <QueryClientProvider client={queryClient}>
-                {/* <TenantProvider> */}
+                <TenantProvider>
                     <ToastProvider>
                         <App />
                     </ToastProvider>
-                {/* </TenantProvider> */}
+                </TenantProvider>
             </QueryClientProvider>
         </AuthProvider>
   </StrictMode>,

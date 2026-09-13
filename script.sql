@@ -122,3 +122,9 @@ INSERT INTO roles (name) VALUES
   ('owner'),
   ('developer') 
 ON CONFLICT DO NOTHING;
+
+
+select * from roles r join applications a on r.id_application=a.id_application 
+join tenants t on t.id_tenant=a.id_tenant;
+
+select * from users u join tenants t on u.id_user=t.id_user;

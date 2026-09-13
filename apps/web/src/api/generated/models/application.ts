@@ -22,6 +22,11 @@ export interface Application {
   description: string | null;
   /** @maxLength 100 */
   domain: string;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  logo: string | null;
   redirectUris: string[];
   isUsingMfa: boolean;
   isUsingPasswordLess: boolean;

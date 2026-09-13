@@ -13,4 +13,12 @@ export class CreateRoleDto {
     @IsString()
     @MaxLength(255)
     description?: string;
+    
+    @ApiProperty({ example: 'fiwojef290f23-f2-30f32f-3', description: 'idApplication of the role' })
+    @IsNotEmpty({message: "Application cannot be null."})
+    idApplication!: string;
+    
+    @ApiProperty({ example: 'fiwojef290f23-f2-30f32f-3', description: 'IdTenant use to check if the application is really part of the tenant' })
+    @IsNotEmpty({message: "Tenant cannot be null."})
+    idTenant!: string;
 }

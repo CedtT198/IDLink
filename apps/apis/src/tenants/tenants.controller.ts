@@ -8,23 +8,36 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../roles/roles.decorator';
 import { Environment } from './environment.schema';
 import { Tenant } from './tenants.schema';
+import { Application } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { toApiResponse } from '../utils/serialize-dates.util';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { ApplicationsService } from '../applications/applications.service';
+import { User } from '../users/users.schema';
+import { UsersService } from '../users/users.service';
 
 export class SetCurrentTenantDto {
     @ApiProperty()
+    @IsString()
+    @IsNotEmpty()
     idTenant!: string;
 
     @ApiProperty()
+    @IsString()
+    @IsNotEmpty()
     idUser!: string;
 }
 
 @ApiTags('Tenants')
-@UseGuards(HydraIntrospectionGuard, RolesGuard)
-@Roles('owner', 'developer')
+// @UseGuards(HydraIntrospectionGuard, RolesGuard)
+// @Roles('owner', 'developer')
 @Controller('tenants')
 export class TenantsController {
-    constructor(private readonly tenantsService: TenantsService) {}
+    constructor(
+        private readonly tenantsService: TenantsService,
+        private readonly appService: ApplicationsService,
+        private readonly userService: UsersService,
+    ) {}
 
     @Post()
     @ApiOperation({ summary: 'Create a tenant' })
@@ -44,22 +57,36 @@ export class TenantsController {
         return toApiResponse<Promise<PaginatedResult<Tenant>>>(results);
     }
     
+    @Get(':id/applications')
+    @ApiOperation({ summary: 'Get all applications in a Tenant by his ID' })
+    findAllApplications(@Param('id', ParseUUIDPipe) idTenant: string): Promise<Application[]> {
+        const results = this.appService.findAllByIdTenant(idTenant);
+        return toApiResponse<Promise<Application[]>>(results);
+    }
+    
+    @Get(':id/users')
+    @ApiOperation({ summary: 'Get all users in a Tenant by his ID' })
+    findAllUsers(@Param('id', ParseUUIDPipe) idTenant: string): Promise<User[]> {
+        const results = this.userService.findAllUsersInTenant(idTenant);
+        return toApiResponse<Promise<User[]>>(results);
+    }
+    
     @Post('current')
-    @ApiOperation({ summary: 'Get tenants with paginated results' })
+    @ApiOperation({ summary: 'Set new current tenant' })
     setCurrentTenant(@Body() dto: SetCurrentTenantDto): Promise<Tenant> {
         const result = this.tenantsService.setCurrent(dto.idTenant, dto.idUser);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Get('current/user/:id')
-    @ApiOperation({ summary: 'Get tenants with paginated results' })
+    @ApiOperation({ summary: 'Get current tenant' })
     getCurrentTenant(@Param('id', ParseUUIDPipe) iduser: string): Promise<Tenant> {
         const result = this.tenantsService.getCurrent(iduser);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Get('user/:id')
-    @ApiOperation({ summary: 'Get tenants with paginated results' })
+    @ApiOperation({ summary: 'Get all tenants for user by his ID' })
     findAllForUser(@Param('id', ParseUUIDPipe) iduser: string): Promise<Tenant[]> {
         const results = this.tenantsService.findAllForUser(iduser);
         return toApiResponse<Promise<Tenant[]>>(results);

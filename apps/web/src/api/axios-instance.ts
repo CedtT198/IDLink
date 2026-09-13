@@ -34,9 +34,9 @@ AXIOS_INSTANCE.interceptors.response.use(
                     { withCredentials: true, _retry: true }
                 );
                 // alert('done');
-                useAuthStore.getState().setAuthenticated(data.access_token);
+                useAuthStore.getState().setAuthenticated(data.accessToken);
                 // alert('set access token');
-                error.config.headers.Authorization = `Bearer ${data.access_token}`;
+                error.config.headers.Authorization = `Bearer ${data.accessToken}`;
                 return AXIOS_INSTANCE(error.config);
             }
             catch {
