@@ -6,6 +6,7 @@ import { Request, Response } from 'express';
 import passport from 'passport';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 
 @Catch(NotFoundException)
 class NotFoundExceptionFilter implements ExceptionFilter {
@@ -16,7 +17,7 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 
         response.status(404).json({
             statusCode: 404,
-            message: 'Endpoint not found.',
+            message: 'Error: '+exception.initMessage,
             path: request.url,
         });
     }
@@ -41,7 +42,9 @@ async function bootstrap() {
         .build();
 
     const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup('api-docs', app, document);
+    const cleanedDocument = cleanupOpenApiDoc(document);
+    
+    SwaggerModule.setup('api-docs', app, cleanedDocument);
 
     app.use(passport.initialize());
     app.useGlobalFilters(new NotFoundExceptionFilter());

@@ -8,19 +8,19 @@ interface Item {
 
 const list: Item[] = [
     {
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/google_authenticator.png',
+        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/security/google-authenticator.png',
         alt: 'Google authenticator logo',
         label: 'One time password',
         description: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae facere, nostrum consectetur provident expedita hic architecto, esse ratione doloremque non rerum, ipsum tempore cupiditate laborum! Necessitatibus hic deleniti dolorem saepe!'
     },
     {
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/email.png',
+        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/security/mail.png',
         alt: 'Email picture',
-        label: 'Email',
+        label: 'Mail',
         description: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae facere, nostrum consectetur provident expedita hic architecto, esse ratione doloremque non rerum, ipsum tempore cupiditate laborum! Necessitatibus hic deleniti dolorem saepe!'
     },
     {
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/phone.png',
+        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/security/smartphone.png',
         alt: 'Smartphone picture',
         label: 'Phone message',
         description: 'Lorem ipsum, dolor sit amet consectetur adipisicing elit. Molestiae facere, nostrum consectetur provident expedita hic architecto, esse ratione doloremque non rerum, ipsum tempore cupiditate laborum! Necessitatibus hic deleniti dolorem saepe!'

@@ -1,8 +1,10 @@
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
-import { IsAuthenticated } from "@/components/tests/IsAuthenticated";
+import { useAuthStore } from "@/store/auth-store";
 import { Link } from "react-router-dom";
 
 export function NotFound() {
+    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+    
     return(
         <div className="content-wrapper">
             <div className="container-xxl flex-grow-1 container-p-y">
@@ -20,8 +22,7 @@ export function NotFound() {
                                     <p className="text-muted">Sorry, we couldn't find the page you're looking for.</p>
                                 </div>
                                 <div>
-                                    <IsAuthenticated />
-                                    <Link to="/dashboard">Back to dashboard</Link>
+                                    {isAuthenticated  ? <Link to="/dashboard">Back to dashboard</Link> : <Link to="/login">Let me login</Link>}
                                 </div>
                             </div>
                         </div>

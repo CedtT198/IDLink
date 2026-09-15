@@ -17,4 +17,6 @@ export interface CreateRoleDto {
      * @maxLength 255
      */
   description?: string;
+  /** IdTenant use to check if the application is really part of the tenant */
+  idTenant: string;
 }

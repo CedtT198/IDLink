@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ROLES_KEY } from '../../roles/roles.decorator';
+import { ROLES_KEY } from '../../roles/decorator/roles.decorator';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -16,13 +16,13 @@ export class RolesGuard implements CanActivate {
             return true;
         }
 
-        const { user } = context.switchToHttp().getRequest();
-
-        if (!user?.roles?.length) {
-            throw new ForbiddenException('No role associated to the user.');
+        const request = context.switchToHttp().getRequest();
+        const { identityType, roles } = request.user;
+        if (identityType === 'developer') {
+            return true;
         }
 
-        const hasRole = requiredRoles.some((role) => user.roles.includes(role));
+        const hasRole = requiredRoles.some((role) => roles?.includes(role));
         if (!hasRole) {
             throw new ForbiddenException(`Role required: ${requiredRoles.join(' or ')}`);
         }

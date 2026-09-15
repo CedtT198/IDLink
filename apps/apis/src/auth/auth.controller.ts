@@ -2,12 +2,14 @@ import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } f
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CredentialsService } from "../credentials/credentials.service";
-import { LoginDto } from "./login.dto";
+import { LoginDto } from "./dto/login.dto";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
 import passport from "passport";
-import { UsersConnectionService } from "../users/users-connection.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
+import { UsersConnectionService } from "../connection/users-connection.service";
+import { UsersService } from "../users/users.service";
+import { DevelopersService } from "../users/developers/developers.service";
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -17,7 +19,9 @@ export class AuthController {
         private readonly credentialsService: CredentialsService,
         private readonly connectionService: UsersConnectionService,
         private readonly oauthController: OauthController,
-        private readonly appService: ApplicationsService
+        private readonly appService: ApplicationsService,
+        private readonly userService: UsersService,
+        private readonly devService: DevelopersService,
     ) {}
 
     @Get('logout')
@@ -99,6 +103,9 @@ export class AuthController {
     //     return { success: true };
     // }
 
+    private resolveIdentityType(clientId: string): 'user' | 'developer' {
+        return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
+    }
 
     @Get()
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
@@ -108,10 +115,9 @@ export class AuthController {
         
         if (loginRequest.skip) {
             console.log("SKIPPED");
-            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(
-                challenge,
-                loginRequest.subject,
-            );
+
+            const identityType = this.resolveIdentityType(loginRequest.client.client_id);
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: {identityType } });
             return res.redirect(redirect_to);
         }
 
@@ -123,17 +129,38 @@ export class AuthController {
     @ApiOperation({ summary: "Valid the credentials and confirm login to Hydra" })
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    
         console.log("POST LOGIN CALLED");
-        const user = await this.credentialsService.validateCredentials(dto.email, dto.password);
-        await this.connectionService.link(
-            {
-                idUser: user.idUser,
-                provider: 'local',
-                providerId: user.idUser,
-                emailAtProvider: user.email
-            }
-        );
+        
+        const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
+        const identityType = this.resolveIdentityType(loginRequest.client.client_id);
 
-        const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser);
+        const remember = 7200;
+
+        // developer env
+        if (identityType === 'developer') {
+            console.log("dev log");
+            const dev = await this.credentialsService.validateDevCredentials(dto.email, dto.password);
+            await this.devService.update(dev.idDeveloper, { latestLog: new Date() });
+
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
+                context: { identityType: identityType}, rememberFor: remember
+            });
+            return redirect_to;
+        }
+
+        // end-user env
+        console.log("client log");
+        const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password);
+        await this.userService.update(user.idUser, { latestLog: new Date() });
+        await this.connectionService.link({
+            idUser: user.idUser,
+            provider: 'local',
+            providerId: user.idUser,
+            emailAtProvider: user.email,
+        });
+
+        const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
+            context: { identityType: identityType }, rememberFor: remember
+        });
         return redirect_to;
     }
 
@@ -146,8 +173,8 @@ export class AuthController {
         const clientSecret = process.env.HYDRA_CLIENT_SECRET;
         const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
         
-        console.log(token.refresh_token);
-        res.cookie('refresh_token', token.refresh_token, {
+        console.log(token.refreshToken);
+        res.cookie('refresh_token', token.refreshToken, {
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
@@ -156,10 +183,10 @@ export class AuthController {
         });
 
         return {
-            access_token: token.access_token,
-            id_token: token.id_token,
-            token_type: token.token_type,
-            expires_in: token.expires_in,
+            accessToken: token.accessToken,
+            idToken: token.idToken,
+            tokenType: token.tokenType,
+            expiresIn: token.expiresIn,
         };
     }
 
@@ -200,9 +227,9 @@ export class AuthController {
             });
 
             return {
-                access_token: newTokens.access_token,
-                token_type: newTokens.token_type,
-                expires_in: newTokens.expires_in
+                accessToken: newTokens.access_token,
+                tokenType: newTokens.token_type,
+                expiresIn: newTokens.expires_in
             };
         } catch (error) {
             console.log(error);        

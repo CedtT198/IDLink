@@ -1,19 +1,23 @@
+import { useUsersControllerFindById } from "@/api/generated";
+import { Copy } from "@/components/images/Copy";
 import { ListLogs } from "@/components/logs/ListLogs";
+import { useErrorToast } from "@/components/providers/ToastProvider";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import UserAvatar from "@/components/ui/UserAvatar";
 import Warning from "@/components/ui/Warning";
+import DeleteButton from "@/components/users/DeleteButton";
 import { Profile } from "@/components/users/Profile";
 import { useAuthStore } from "@/store/auth-store";
-import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 
 export function User() {
-    const currentUser = useAuthStore.getState().user!;
-    const { id } = useParams();
+    const { id: idUser } = useParams();
     
-    useEffect(() => {
-        // fetch user by id
-    }, [id]);
+    const { data: user, isLoading: loadUser, error: errUser } = useUsersControllerFindById(idUser ?? "", { query: { enabled: !!idUser } });
+    useErrorToast(errUser);
 
+    if (!user) return <p>User manquant.</p>;
+    if (loadUser) return <LoadingScreen />;
     return(
         <>
             <div className="d-xl-flex justify-content-between align-items-center">
@@ -22,16 +26,15 @@ export function User() {
                         <UserAvatar email="" name="" avatarUrl="" />
                     </div>
                     <div className="ms-3">
-                        <h2 className="text-dark mb-1">User name</h2>
-                        <p className="text-muted mb-0">example@gmail.com
-                            <span className="badge bg-label-success rounded">Verified</span>
-                            <span className="badge bg-label-danger rounded">Unverified</span>
+                        <h2 className="text-dark mb-1">{user?.name} {user?.firstName}</h2>
+                        <p className="text-muted mb-0">{user?.email}
+                            <span className="badge rounded-pill bg-label-success rounded mx-1">{}</span>
+
+                            <span className="badge rounded-pill bg-label-danger rounded mx-1">Unverified</span>
                         </p>
                         <p className="text-muted">ID:
-                            <span className="badge bg-label-secondary mx-1">{id}</span>
-                            <Link to="">
-                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" className="" height={15} />
-                            </Link>
+                            <span className="badge bg-label-secondary mx-1">{user?.idUser}</span>
+                            <Copy text={user?.idUser} />
                         </p>
                     </div>
                 </div>
@@ -70,21 +73,9 @@ export function User() {
                     </div>
                     {/* Settings */}
                     <div className="tab-pane fade" id="navs-justified-settings" role="tabpanel">
-                        <Profile {...currentUser} />
-                        <div className="bg-label-danger row p-3 rounded mb-2">
-                            <Warning text="Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
-                            <div className="col-12 col-xl-2">
-                                <button className="btn btn-danger">Delete</button>
-                            </div>
-                        </div>
-                        <div className="bg-label-danger row p-3 rounded">
-                            <Warning text="Blocking user blocks their possibility to use the app temporarely"/>
-                            <div className="col-12 col-xl-2">
-                                <button className="btn btn-danger">Block</button>
-                            </div>
-                        </div>
+                        <Profile user={user} />
                     </div>
-                    {/* User roles */}
+                    {/* Roles */}
                     <div className="tab-pane fade" id="navs-justified-roles" role="tabpanel">
                         <div className="table-responsive text-nowrap rounded-3">
                             <table className="table border rounded-3">
@@ -112,6 +103,22 @@ export function User() {
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Danger zone */}
+            <div>
+                <div className="bg-label-danger row p-3 rounded mb-2">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Please be aware that deleting this user is irreversible."/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <DeleteButton id={user.idUser} name={user.name ?? ''}/>
+                    </div>
+                </div>
+                <div className="bg-label-danger row p-3 rounded">
+                    <Warning text="Blocking user blocks their possibility to use the app temporarely"/>
+                    <div className="col-12 col-xl-2">
+                        <button className="btn btn-danger">Block</button>
                     </div>
                 </div>
             </div>

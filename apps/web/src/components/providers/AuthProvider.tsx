@@ -24,10 +24,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
             useAuthStore.getState().setLoading(false);
             return;
         }
-
+        
         AXIOS_INSTANCE.post('/auth/token/refresh', {}, { withCredentials: true })
             .then(async ({ data }) => {
-                useAuthStore.getState().setAuthenticated(data.access_token);
+                useAuthStore.getState().setAuthenticated(data.accessToken);
                 const { data: user } = await AXIOS_INSTANCE.get('/users/me');
                 useAuthStore.getState().setUser(user);
             })

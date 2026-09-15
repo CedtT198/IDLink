@@ -25,9 +25,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Application,
   CreateTenantDto,
+  Environment,
+  SetCurrentTenantDto,
+  Tenant,
   TenantsControllerFindAllParams,
-  UpdateTenantDto
+  UpdateTenantDto,
+  User
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -51,15 +56,15 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * @summary Create a new tenant
+ * @summary Create a tenant
  */
-export const tenantsControllerSignup = (
+export const tenantsControllerCreate = (
     createTenantDto: CreateTenantDto,
  signal?: AbortSignal
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Tenant>(
       {url: `/tenants`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createTenantDto, signal
@@ -70,13 +75,13 @@ export const tenantsControllerSignup = (
 
 
 
-export const getTenantsControllerSignupMutationKey = () => ['tenantsControllerSignup'] as const;
+export const getTenantsControllerCreateMutationKey = () => ['tenantsControllerCreate'] as const;
 
-export const getTenantsControllerSignupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSignup>>, TError,TenantsControllerSignupMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSignup>>, TError,TenantsControllerSignupMutationVariables, TContext> => {
+export const getTenantsControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerCreate>>, TError,TenantsControllerCreateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerCreate>>, TError,TenantsControllerCreateMutationVariables, TContext> => {
 
-const mutationKey = getTenantsControllerSignupMutationKey();
+const mutationKey = getTenantsControllerCreateMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -86,10 +91,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSignup>>, TenantsControllerSignupMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerCreate>>, TenantsControllerCreateMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  tenantsControllerSignup(data,)
+          return  tenantsControllerCreate(data,)
         }
 
 
@@ -99,26 +104,26 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type TenantsControllerSignupMutationResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerSignup>>>
-    export type TenantsControllerSignupMutationBody = CreateTenantDto
-    export type TenantsControllerSignupMutationError = unknown
-    export type TenantsControllerSignupMutationVariables = {data: CreateTenantDto}
+    export type TenantsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerCreate>>>
+    export type TenantsControllerCreateMutationBody = CreateTenantDto
+    export type TenantsControllerCreateMutationError = unknown
+    export type TenantsControllerCreateMutationVariables = {data: CreateTenantDto}
 
     /**
- * @summary Create a new tenant
+ * @summary Create a tenant
  */
-export const useTenantsControllerSignup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSignup>>, TError,TenantsControllerSignupMutationVariables, TContext>, }
+export const useTenantsControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerCreate>>, TError,TenantsControllerCreateMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof tenantsControllerSignup>>,
+        Awaited<ReturnType<typeof tenantsControllerCreate>>,
         TError,
-        TenantsControllerSignupMutationVariables,
+        TenantsControllerCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getTenantsControllerSignupMutationOptions(options), queryClient);
+      return useMutation(getTenantsControllerCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Get list of all users with paginated results
+ * @summary Get tenants with paginated results
  */
 export const tenantsControllerFindAll = (
     params?: TenantsControllerFindAllParams,
@@ -190,7 +195,7 @@ export function useTenantsControllerFindAll<TData = Awaited<ReturnType<typeof te
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get list of all users with paginated results
+ * @summary Get tenants with paginated results
  */
 
 export function useTenantsControllerFindAll<TData = Awaited<ReturnType<typeof tenantsControllerFindAll>>, TError = unknown>(
@@ -211,7 +216,534 @@ export function useTenantsControllerFindAll<TData = Awaited<ReturnType<typeof te
 
 
 /**
- * @summary Get one user by his ID
+ * @summary Get all applications in a Tenant by his ID
+ */
+export const tenantsControllerFindAllApplications = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Application[]>(
+      {url: `/tenants/${id}/applications`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerFindAllApplicationsQueryKey = (id: string,) => {
+    return [
+    `/tenants/${id}/applications`
+    ] as const;
+    }
+
+
+export const getTenantsControllerFindAllApplicationsQueryOptions = <TData = Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTenantsControllerFindAllApplicationsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>> = ({ signal }) => tenantsControllerFindAllApplications(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TenantsControllerFindAllApplicationsQueryResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>>
+export type TenantsControllerFindAllApplicationsQueryError = unknown
+
+
+export function useTenantsControllerFindAllApplications<TData = Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllApplications<TData = Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllApplications<TData = Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all applications in a Tenant by his ID
+ */
+
+export function useTenantsControllerFindAllApplications<TData = Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllApplications>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTenantsControllerFindAllApplicationsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get all users in a Tenant by his ID
+ */
+export const tenantsControllerFindAllUsers = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<User[]>(
+      {url: `/tenants/${id}/users`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerFindAllUsersQueryKey = (id: string,) => {
+    return [
+    `/tenants/${id}/users`
+    ] as const;
+    }
+
+
+export const getTenantsControllerFindAllUsersQueryOptions = <TData = Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTenantsControllerFindAllUsersQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>> = ({ signal }) => tenantsControllerFindAllUsers(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TenantsControllerFindAllUsersQueryResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>>
+export type TenantsControllerFindAllUsersQueryError = unknown
+
+
+export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all users in a Tenant by his ID
+ */
+
+export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTenantsControllerFindAllUsersQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Set new current tenant
+ */
+export const tenantsControllerSetCurrentTenant = (
+    setCurrentTenantDto: SetCurrentTenantDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Tenant>(
+      {url: `/tenants/current`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: setCurrentTenantDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerSetCurrentTenantMutationKey = () => ['tenantsControllerSetCurrentTenant'] as const;
+
+export const getTenantsControllerSetCurrentTenantMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext> => {
+
+const mutationKey = getTenantsControllerSetCurrentTenantMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TenantsControllerSetCurrentTenantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  tenantsControllerSetCurrentTenant(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TenantsControllerSetCurrentTenantMutationResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>>
+    export type TenantsControllerSetCurrentTenantMutationBody = SetCurrentTenantDto
+    export type TenantsControllerSetCurrentTenantMutationError = unknown
+    export type TenantsControllerSetCurrentTenantMutationVariables = {data: SetCurrentTenantDto}
+
+    /**
+ * @summary Set new current tenant
+ */
+export const useTenantsControllerSetCurrentTenant = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>,
+        TError,
+        TenantsControllerSetCurrentTenantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTenantsControllerSetCurrentTenantMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get current tenant
+ */
+export const tenantsControllerGetCurrentTenant = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Tenant>(
+      {url: `/tenants/current/user/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerGetCurrentTenantQueryKey = (id: string,) => {
+    return [
+    `/tenants/current/user/${id}`
+    ] as const;
+    }
+
+
+export const getTenantsControllerGetCurrentTenantQueryOptions = <TData = Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTenantsControllerGetCurrentTenantQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>> = ({ signal }) => tenantsControllerGetCurrentTenant(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TenantsControllerGetCurrentTenantQueryResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>>
+export type TenantsControllerGetCurrentTenantQueryError = unknown
+
+
+export function useTenantsControllerGetCurrentTenant<TData = Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerGetCurrentTenant<TData = Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerGetCurrentTenant<TData = Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get current tenant
+ */
+
+export function useTenantsControllerGetCurrentTenant<TData = Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerGetCurrentTenant>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTenantsControllerGetCurrentTenantQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get all tenants for user by his ID
+ */
+export const tenantsControllerFindAllDevTenants = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Tenant[]>(
+      {url: `/tenants/user/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerFindAllDevTenantsQueryKey = (id: string,) => {
+    return [
+    `/tenants/user/${id}`
+    ] as const;
+    }
+
+
+export const getTenantsControllerFindAllDevTenantsQueryOptions = <TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTenantsControllerFindAllDevTenantsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>> = ({ signal }) => tenantsControllerFindAllDevTenants(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TenantsControllerFindAllDevTenantsQueryResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>>
+export type TenantsControllerFindAllDevTenantsQueryError = unknown
+
+
+export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all tenants for user by his ID
+ */
+
+export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTenantsControllerFindAllDevTenantsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get all tenant environments
+ */
+export const tenantsControllerFindAllEnvironments = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Environment[]>(
+      {url: `/tenants/environments`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTenantsControllerFindAllEnvironmentsQueryKey = () => {
+    return [
+    `/tenants/environments`
+    ] as const;
+    }
+
+
+export const getTenantsControllerFindAllEnvironmentsQueryOptions = <TData = Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTenantsControllerFindAllEnvironmentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>> = ({ signal }) => tenantsControllerFindAllEnvironments(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TenantsControllerFindAllEnvironmentsQueryResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>>
+export type TenantsControllerFindAllEnvironmentsQueryError = unknown
+
+
+export function useTenantsControllerFindAllEnvironments<TData = Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllEnvironments<TData = Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>,
+          TError,
+          Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTenantsControllerFindAllEnvironments<TData = Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all tenant environments
+ */
+
+export function useTenantsControllerFindAllEnvironments<TData = Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tenantsControllerFindAllEnvironments>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTenantsControllerFindAllEnvironmentsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get tenant by his ID
  */
 export const tenantsControllerFindById = (
     id: string,
@@ -219,7 +751,7 @@ export const tenantsControllerFindById = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Tenant>(
       {url: `/tenants/${id}`, method: 'GET', signal
     },
       );
@@ -282,7 +814,7 @@ export function useTenantsControllerFindById<TData = Awaited<ReturnType<typeof t
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get one user by his ID
+ * @summary Get tenant by his ID
  */
 
 export function useTenantsControllerFindById<TData = Awaited<ReturnType<typeof tenantsControllerFindById>>, TError = unknown>(
@@ -303,7 +835,7 @@ export function useTenantsControllerFindById<TData = Awaited<ReturnType<typeof t
 
 
 /**
- * @summary Edit one user using his ID
+ * @summary Edit one tenant by his ID
  */
 export const tenantsControllerUpdate = (
     id: string,
@@ -312,7 +844,7 @@ export const tenantsControllerUpdate = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<Tenant>(
       {url: `/tenants/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateTenantDto, signal
@@ -358,7 +890,7 @@ const {mutation: mutationOptions} = options ?
     export type TenantsControllerUpdateMutationVariables = {id: string;data: UpdateTenantDto}
 
     /**
- * @summary Edit one user using his ID
+ * @summary Edit one tenant by his ID
  */
 export const useTenantsControllerUpdate = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerUpdate>>, TError,TenantsControllerUpdateMutationVariables, TContext>, }
@@ -371,7 +903,7 @@ export const useTenantsControllerUpdate = <TError = unknown,
       return useMutation(getTenantsControllerUpdateMutationOptions(options), queryClient);
     }
     /**
- * @summary Delete one user using his ID
+ * @summary Delete one tenant by his ID
  */
 export const tenantsControllerDelete = (
     id: string,
@@ -423,7 +955,7 @@ const {mutation: mutationOptions} = options ?
     export type TenantsControllerDeleteMutationVariables = {id: string}
 
     /**
- * @summary Delete one user using his ID
+ * @summary Delete one tenant by his ID
  */
 export const useTenantsControllerDelete = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerDelete>>, TError,TenantsControllerDeleteMutationVariables, TContext>, }

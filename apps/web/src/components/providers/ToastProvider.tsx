@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { axiosError } from "@/api/axios-instance";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 // type ToastType = "success" | "error";
 
@@ -54,3 +55,13 @@ export const useToast = (): ToastContextType => {
     }
     return context;
 };
+
+export function useErrorToast(error: unknown) {
+    const { setError } = useToast();
+
+    useEffect(() => {
+        if (error) {
+            setError(axiosError(error));
+        }
+    }, [error, setError]);
+}

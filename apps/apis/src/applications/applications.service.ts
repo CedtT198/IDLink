@@ -1,15 +1,15 @@
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { count, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { NewApplication, Application, applications } from '../applications/applications.schema';
+import { NewApplicationRow, ApplicationRow, applications } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
-import { CreateApplicationDto } from './create-application.dto';
-import { UpdateApplicationDto } from './update-application.dto';
+import { CreateApplicationDto } from './dto/create-application.dto';
+import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
 import * as bcrypt from 'bcrypt';
 
 export interface CreateApplicationResult {
-    application: Application;
+    application: ApplicationRow;
     clientSecret: string;
 }
 
@@ -47,7 +47,7 @@ export class ApplicationsService {
   //   }
   //   return app;
   // }
-    async validateApp(clientId: string): Promise<Application> {
+    async validateApp(clientId: string): Promise<ApplicationRow> {
         const app = await this.findByClientId(clientId);
 
         if (!app) {
@@ -57,7 +57,7 @@ export class ApplicationsService {
         return app;
     }
 
-    async validateAppCredentials(clientId: string, clientSecret: string): Promise<Application> {
+    async validateAppCredentials(clientId: string, clientSecret: string): Promise<ApplicationRow> {
         const app = await this.findByClientId(clientId);
 
         if (!app) {
@@ -86,7 +86,7 @@ export class ApplicationsService {
             const[application] = await this.db
                 .insert(applications)
                 // .values({...dto as NewApplication, clientId})
-                .values({...dto as NewApplication, clientId, clientSecret: hashedClientSecret})
+                .values({...dto as NewApplicationRow, clientId, clientSecret: hashedClientSecret})
                 .returning();
                 
             // return application;
@@ -99,7 +99,7 @@ export class ApplicationsService {
         }
     }
 
-    async findAll(page = 1, limit = 20): Promise<PaginatedResult<Application>> {
+    async findAll(page = 1, limit = 20): Promise<PaginatedResult<ApplicationRow>> {
         const safeLimit = Math.min(limit, 100);
         const offset = (page - 1) * safeLimit;
 
@@ -121,7 +121,7 @@ export class ApplicationsService {
         };
     }
 
-    async findAllByIdTenant(idTenant: string): Promise<Application[]> {
+    async findAllByIdTenant(idTenant: string): Promise<ApplicationRow[]> {
         const result = await this.db
             .select()
             .from(applications)
@@ -130,7 +130,7 @@ export class ApplicationsService {
         return result;
     }
 
-    async findByClientId(clientId: string): Promise<Application> {
+    async findByClientId(clientId: string): Promise<ApplicationRow> {
         const [application] = await this.db
             .select()
             .from(applications)
@@ -142,19 +142,19 @@ export class ApplicationsService {
         return application;
     }
 
-    async findById(idApp: string): Promise<Application> {
+    async findById(idApp: string): Promise<ApplicationRow> {
         const [application] = await this.db
             .select()
             .from(applications)
             .where(eq(applications.idApplication, idApp));
 
-        if (!application) {
-            throw new NotFoundException(`Application ${idApp} not found.`);
-        }
-        return application;
+        // if (!application) {
+        //     throw new NotFoundException(`Application ${idApp} not found.`);
+        // }
+        return application ?? null;
     }
 
-    async update(idApplication: string, dto: UpdateApplicationDto): Promise<Application> {
+    async update(idApplication: string, dto: UpdateApplicationDto): Promise<ApplicationRow> {
         await this.findById(idApplication);
 
         const [updated] = await this.db

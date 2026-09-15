@@ -6,7 +6,7 @@ import { generateCodeChallenge, generateRandomString } from "../utils/PKCE";
 import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
-import { TokenDto } from "./token.dto";
+import { TokenDto } from "./dto/token.dto";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')
@@ -51,15 +51,15 @@ export class OauthController {
         console.log("INTERNAL CALLBACK");
         const sessionId = req.cookies['idlink_session'];
         if (!sessionId) {
-            throw new UnauthorizedException('Login session expired.');
+            throw new UnauthorizedException('Login session expired. Please try again');
         }
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);
         if (!session) {
-            throw new UnauthorizedException('Session de login introuvable ou expirée');
+            throw new UnauthorizedException('Cannot find login session or has expired.');
         }
 
-        // Exchange the hydra code for the real tokens - With the PKCS
+        // Exchange the hydra code for the real tokens - With the PKCE
         const hydraTokens = await this.hydraAdminService.exchangeCode({
             code: hydraCode,
             codeVerifier: session.verifier,
@@ -98,11 +98,11 @@ export class OauthController {
         await this.sessionStore.delete(`code:${dto.code}`);
 
         return {
-            access_token: stored.hydraTokens.access_token,
-            refresh_token: stored.hydraTokens.refresh_token,
-            id_token: stored.hydraTokens.id_token,
-            token_type: 'Bearer',
-            expires_in: 3600,
+            accessToken: stored.hydraTokens.access_token,
+            refreshToken: stored.hydraTokens.refresh_token,
+            idToken: stored.hydraTokens.id_token,
+            tokenType: 'Bearer',
+            expiresIn: 3600,
         };
     }
 }

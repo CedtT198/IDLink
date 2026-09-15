@@ -1,6 +1,9 @@
 import { pgTable, uuid, varchar, timestamp, boolean, text } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema';
-import { applicationType } from '../application-type/application-type.schema';
+import { applicationTypes } from './type/application-type.schema';
+import { createSelectSchema } from 'drizzle-zod';
+import { createZodDto } from 'nestjs-zod';
+import { timestampOverride } from '../utils/zod-overrides';
 
 export const applications = pgTable('applications', {
     idApplication: uuid('id_application').defaultRandom().primaryKey(),
@@ -9,15 +12,23 @@ export const applications = pgTable('applications', {
     clientSecret: varchar('client_secret', { length: 500 }).notNull(),
     description: varchar('description', { length: 500 }),
     domain: varchar('domain', { length: 100 }).notNull(),
+    logo: varchar('logo', { length: 500 }),
     redirectUris: text('redirect_uris').array().notNull(),
     isUsingMfa: boolean('is_using_mfa').notNull().default(false),
     isUsingPasswordLess: boolean('is_using_password_less').notNull().default(false),
     isUsingSocialConnection: boolean('is_using_social_connection').notNull().default(false),
     idTenant: uuid('id_tenant').notNull().references(() => tenants.idTenant, { onDelete: 'cascade' }),
-    idApplicationType: uuid('id_application_type').notNull().references(() => applicationType.idApplicationType, { onDelete: 'restrict' }),
+    idApplicationType: uuid('id_application_type').notNull().references(() => applicationTypes.idApplicationType, { onDelete: 'restrict' }),
     creationDate: timestamp('creation_date', { withTimezone: true }).defaultNow().notNull(),
     updateDate: timestamp('update_date', { withTimezone: true }).defaultNow().notNull(),
 });
 
-export type Application = typeof applications.$inferSelect;
-export type NewApplication = typeof applications.$inferInsert;
+export type ApplicationRow = typeof applications.$inferSelect;
+export type NewApplicationRow = typeof applications.$inferInsert;
+
+
+const appSchema = createSelectSchema(applications, {
+    creationDate: timestampOverride,
+    updateDate: timestampOverride,
+});
+export class Application extends createZodDto(appSchema) {}

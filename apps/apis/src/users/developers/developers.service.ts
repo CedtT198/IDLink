@@ -1,0 +1,56 @@
+import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
+import { eq } from "drizzle-orm";
+import { DRIZZLE, type DrizzleDB } from "../../database/database.module";
+import { CreateUserDto } from "../dto/create-user.dto";
+import { UpdateUserDto } from "../dto/update-user.dto";
+import { DeveloperRow, developers, NewDeveloperRow } from "./developers.schema";
+
+@Injectable()
+export class DevelopersService {
+    constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
+
+
+    async findById(idDev: string): Promise<DeveloperRow> {
+        const [dev] = await this.db
+            .select()
+            .from(developers)
+            .where(eq(developers.idDeveloper, idDev));
+
+        // if (!dev) {
+        //     throw new NotFoundException(`Developer with ID:${idDev} not found.`);
+        // }
+        return dev ?? null;
+    }
+    
+    async create(dto: CreateUserDto): Promise<DeveloperRow> {
+        try {
+            const [developer] = await this.db
+                .insert(developers)
+                .values(dto as NewDeveloperRow)
+                .returning();
+            return developer;
+        } catch (err: any) {
+            console.log('ERROR CREATING DEV\n');
+            const pgCode = err.code ?? err.cause?.code;
+
+            if (pgCode === '23505') {
+                throw new ConflictException('This email has already an existing account.');
+            }
+
+            console.error('Failed to create developer', err);
+            throw new InternalServerErrorException('Unable to create developer.');
+        }
+    }
+    
+    async update(idDev: string, dto: UpdateUserDto): Promise<DeveloperRow> {
+        await this.findById(idDev);
+
+        const [updated] = await this.db
+            .update(developers)
+            .set({ ...dto, updateDate: new Date() })
+            .where(eq(developers.idDeveloper, idDev))
+            .returning();
+
+        return updated;
+    }
+}

@@ -1,5 +1,6 @@
 import UserAvatar from "@/components/ui/UserAvatar";
 import Warning from "@/components/ui/Warning";
+import DeleteButton from "@/components/users/DeleteButton";
 import { Profile } from "@/components/users/Profile";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -27,7 +28,7 @@ export function MyProfile() {
                             </div>
                         </div>
                     </div>
-                    <Profile {...currentUser} />
+                    <Profile user={currentUser} />
                 </div>
                 {/* Preferences */}
                 <p className="h3">Preferences</p>
@@ -60,9 +61,9 @@ export function MyProfile() {
                 </div>
                 <hr className="my-5"/>
                 <div className="bg-label-danger row p-3 rounded">
-                    <Warning text="Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
-                    <div className="col-12 col-xl-2">
-                        <button className="btn btn-danger">Delete</button>
+                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Please be aware that deleting your account is irreversible. And all your tenants, applications,... will be deleted as well."/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <DeleteButton id={currentUser.id} name={currentUser.name ?? ''}/>
                     </div>
                 </div>
             </div>

@@ -1,11 +1,24 @@
-export * from '../users/users.schema';
-export * from '../users/users-connection.schema';
-export * from '../tenants/environment.schema';
-export * from '../application-type/application-type.schema';
-export * from '../roles/roles.schema';
-export * from '../roles/roles-user.schema';
-export * from '../credentials/credentials.schema';
-export * from '../sessions/sessions.schema';
+// Shared reference tables
+export * from '../tenants/env/environment.schema';
+export * from '../applications/type/application-type.schema';
+
+// Developer side (dashboard / console) — devs & admins managing tenants and apps
+export * from '../users/developers/developers.schema';
 export * from '../tenants/tenants.schema';
+export * from '../tenant-developers/developers-tenant.schema';
+export * from '../credentials/dev-credentials.schema';
+export * from '../feedbacks/feedbacks.schema'
+// export * from '../developer-sessions.schema';
+// export * from '../developers-connection.schema';
+
+// Application layer
 export * from '../applications/applications.schema';
-// export * from '../tokens/refresh-tokens.schema';
+export * from '../roles/roles.schema';
+
+// End-user side — users of the developers' client applications
+export * from '../users/users.schema';
+export * from '../users-application/users-application.schema';
+export * from '../roles/roles-user.schema';
+export * from '../connection/users-connection.schema';
+export * from '../credentials/user-credentials.schema';
+// export * from '../sessions.schema';

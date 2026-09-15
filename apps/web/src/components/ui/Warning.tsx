@@ -1,9 +1,8 @@
-export default function Warning({text=""}) {
+export default function Warning({className="", type="info", title="", text=""}) {
     return(
-        <div className={`d-flex rounded col-12 col-xl-10 m-0`} role="alert">
-            <div className="">
-                <span className="fw-bold">Warning! </span>{text}
-            </div>
+        <div className={`alert alert-${type} ${className}`}>
+            <p className="mb-2 fw-bold">{title}</p>
+            <p className="mb-0 ms-2">{text}</p>
         </div>
     )
 }

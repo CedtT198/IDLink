@@ -19,11 +19,9 @@ export interface CreateApplicationDto {
      */
   domain: string;
   /**
-     * Tells what the application does
-     * @maxLength 500
+     * Where the navigator will be redirect after the authentication
+     * @minItems 1
      */
-  description?: string;
-  /** Where the navigator will be redirect after the authentication */
   redirectUris: string[];
   /** Tenant or organization of the app */
   idTenant: string;

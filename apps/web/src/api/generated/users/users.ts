@@ -27,6 +27,7 @@ import type {
 import type {
   SignupDto,
   UpdateUserDto,
+  User,
   UsersControllerFindAllParams
 } from '../models';
 
@@ -51,15 +52,107 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * @summary Create a new user either with phone number or email
+ * @summary Get the current authenticated user as the developer
  */
-export const usersControllerSignup = (
-    signupDto: SignupDto,
+export const usersControllerMe = (
+
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
+      {url: `/users/me`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getUsersControllerMeQueryKey = () => {
+    return [
+    `/users/me`
+    ] as const;
+    }
+
+
+export const getUsersControllerMeQueryOptions = <TData = Awaited<ReturnType<typeof usersControllerMe>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUsersControllerMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersControllerMe>>> = ({ signal }) => usersControllerMe(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UsersControllerMeQueryResult = NonNullable<Awaited<ReturnType<typeof usersControllerMe>>>
+export type UsersControllerMeQueryError = unknown
+
+
+export function useUsersControllerMe<TData = Awaited<ReturnType<typeof usersControllerMe>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerMe>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerMe<TData = Awaited<ReturnType<typeof usersControllerMe>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerMe>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerMe>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerMe<TData = Awaited<ReturnType<typeof usersControllerMe>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the current authenticated user as the developer
+ */
+
+export function useUsersControllerMe<TData = Awaited<ReturnType<typeof usersControllerMe>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerMe>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUsersControllerMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Create a new user with phone number or email
+ */
+export const usersControllerCreateFromUI = (
+    signupDto: SignupDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<User>(
       {url: `/users`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: signupDto, signal
@@ -70,13 +163,13 @@ export const usersControllerSignup = (
 
 
 
-export const getUsersControllerSignupMutationKey = () => ['usersControllerSignup'] as const;
+export const getUsersControllerCreateFromUIMutationKey = () => ['usersControllerCreateFromUI'] as const;
 
-export const getUsersControllerSignupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext> => {
+export const getUsersControllerCreateFromUIMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateFromUI>>, TError,UsersControllerCreateFromUIMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateFromUI>>, TError,UsersControllerCreateFromUIMutationVariables, TContext> => {
 
-const mutationKey = getUsersControllerSignupMutationKey();
+const mutationKey = getUsersControllerCreateFromUIMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -86,10 +179,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerSignup>>, UsersControllerSignupMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerCreateFromUI>>, UsersControllerCreateFromUIMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  usersControllerSignup(data,)
+          return  usersControllerCreateFromUI(data,)
         }
 
 
@@ -99,26 +192,26 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UsersControllerSignupMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerSignup>>>
-    export type UsersControllerSignupMutationBody = SignupDto
-    export type UsersControllerSignupMutationError = unknown
-    export type UsersControllerSignupMutationVariables = {data: SignupDto}
+    export type UsersControllerCreateFromUIMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerCreateFromUI>>>
+    export type UsersControllerCreateFromUIMutationBody = SignupDto
+    export type UsersControllerCreateFromUIMutationError = unknown
+    export type UsersControllerCreateFromUIMutationVariables = {data: SignupDto}
 
     /**
- * @summary Create a new user either with phone number or email
+ * @summary Create a new user with phone number or email
  */
-export const useUsersControllerSignup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext>, }
+export const useUsersControllerCreateFromUI = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateFromUI>>, TError,UsersControllerCreateFromUIMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof usersControllerSignup>>,
+        Awaited<ReturnType<typeof usersControllerCreateFromUI>>,
         TError,
-        UsersControllerSignupMutationVariables,
+        UsersControllerCreateFromUIMutationVariables,
         TContext
       > => {
-      return useMutation(getUsersControllerSignupMutationOptions(options), queryClient);
+      return useMutation(getUsersControllerCreateFromUIMutationOptions(options), queryClient);
     }
     /**
- * @summary Get list of all users (pagination + find by email)
+ * @summary Get list of all users paginated with filter: find by email)
  */
 export const usersControllerFindAll = (
     params?: UsersControllerFindAllParams,
@@ -190,7 +283,7 @@ export function useUsersControllerFindAll<TData = Awaited<ReturnType<typeof user
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get list of all users (pagination + find by email)
+ * @summary Get list of all users paginated with filter: find by email)
  */
 
 export function useUsersControllerFindAll<TData = Awaited<ReturnType<typeof usersControllerFindAll>>, TError = unknown>(
@@ -211,6 +304,73 @@ export function useUsersControllerFindAll<TData = Awaited<ReturnType<typeof user
 
 
 /**
+ * @summary Create a new developer user with phone number or email
+ */
+export const usersControllerSignup = (
+    signupDto: SignupDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<User>(
+      {url: `/users/signup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: signupDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getUsersControllerSignupMutationKey = () => ['usersControllerSignup'] as const;
+
+export const getUsersControllerSignupMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext> => {
+
+const mutationKey = getUsersControllerSignupMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerSignup>>, UsersControllerSignupMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  usersControllerSignup(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersControllerSignupMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerSignup>>>
+    export type UsersControllerSignupMutationBody = SignupDto
+    export type UsersControllerSignupMutationError = unknown
+    export type UsersControllerSignupMutationVariables = {data: SignupDto}
+
+    /**
+ * @summary Create a new developer user with phone number or email
+ */
+export const useUsersControllerSignup = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerSignup>>, TError,UsersControllerSignupMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersControllerSignup>>,
+        TError,
+        UsersControllerSignupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUsersControllerSignupMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Get one user by his ID
  */
 export const usersControllerFindById = (
@@ -219,7 +379,7 @@ export const usersControllerFindById = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<User>(
       {url: `/users/${id}`, method: 'GET', signal
     },
       );
@@ -312,7 +472,7 @@ export const usersControllerUpdate = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<User>(
       {url: `/users/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateUserDto, signal
