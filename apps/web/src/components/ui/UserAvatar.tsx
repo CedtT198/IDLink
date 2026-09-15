@@ -1,6 +1,6 @@
 interface UserAvatarProps {
     email: string;
-    name?: string;
+    name?: string | null;
     avatarUrl?: string | null;
     className?: string;
 }

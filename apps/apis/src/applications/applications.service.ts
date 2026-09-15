@@ -3,8 +3,8 @@ import { count, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewApplicationRow, ApplicationRow, applications } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
-import { CreateApplicationDto } from './create-application.dto';
-import { UpdateApplicationDto } from './update-application.dto';
+import { CreateApplicationDto } from './dto/create-application.dto';
+import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
 import * as bcrypt from 'bcrypt';
 
@@ -148,10 +148,10 @@ export class ApplicationsService {
             .from(applications)
             .where(eq(applications.idApplication, idApp));
 
-        if (!application) {
-            throw new NotFoundException(`Application ${idApp} not found.`);
-        }
-        return application;
+        // if (!application) {
+        //     throw new NotFoundException(`Application ${idApp} not found.`);
+        // }
+        return application ?? null;
     }
 
     async update(idApplication: string, dto: UpdateApplicationDto): Promise<ApplicationRow> {

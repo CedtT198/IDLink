@@ -2,13 +2,14 @@ import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } f
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CredentialsService } from "../credentials/credentials.service";
-import { LoginDto } from "./login.dto";
+import { LoginDto } from "./dto/login.dto";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
 import passport from "passport";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
-import { UsersConnectionService } from "../users-connection/users-connection.service";
+import { UsersConnectionService } from "../connection/users-connection.service";
 import { UsersService } from "../users/users.service";
+import { DevelopersService } from "../users/developers/developers.service";
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -20,6 +21,7 @@ export class AuthController {
         private readonly oauthController: OauthController,
         private readonly appService: ApplicationsService,
         private readonly userService: UsersService,
+        private readonly devService: DevelopersService,
     ) {}
 
     @Get('logout')
@@ -101,6 +103,9 @@ export class AuthController {
     //     return { success: true };
     // }
 
+    private resolveIdentityType(clientId: string): 'user' | 'developer' {
+        return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
+    }
 
     @Get()
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
@@ -110,7 +115,9 @@ export class AuthController {
         
         if (loginRequest.skip) {
             console.log("SKIPPED");
-            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject);
+
+            const identityType = this.resolveIdentityType(loginRequest.client.client_id);
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: {identityType } });
             return res.redirect(redirect_to);
         }
 
@@ -122,19 +129,38 @@ export class AuthController {
     @ApiOperation({ summary: "Valid the credentials and confirm login to Hydra" })
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    
         console.log("POST LOGIN CALLED");
-        const user = await this.credentialsService.validateCredentials(dto.email, dto.password);
+        
+        const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
+        const identityType = this.resolveIdentityType(loginRequest.client.client_id);
 
+        const remember = 7200;
+
+        // developer env
+        if (identityType === 'developer') {
+            console.log("dev log");
+            const dev = await this.credentialsService.validateDevCredentials(dto.email, dto.password);
+            await this.devService.update(dev.idDeveloper, { latestLog: new Date() });
+
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
+                context: { identityType: identityType}, rememberFor: remember
+            });
+            return redirect_to;
+        }
+
+        // end-user env
+        console.log("client log");
+        const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password);
         await this.userService.update(user.idUser, { latestLog: new Date() });
-        await this.connectionService.link(
-            {
-                idUser: user.idUser,
-                provider: 'local',
-                providerId: user.idUser,
-                emailAtProvider: user.email
-            }
-        );
+        await this.connectionService.link({
+            idUser: user.idUser,
+            provider: 'local',
+            providerId: user.idUser,
+            emailAtProvider: user.email,
+        });
 
-        const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser);
+        const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
+            context: { identityType: identityType }, rememberFor: remember
+        });
         return redirect_to;
     }
 

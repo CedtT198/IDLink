@@ -1,46 +1,68 @@
 import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
-import { SignupDto } from './signup.dto';
-import { UpdateUserDto } from './update-user.dto';
+import { SignupDto } from './dto/signup.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { CredentialsService } from '../credentials/credentials.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../roles/roles.decorator';
+import { Roles } from '../roles/decorator/roles.decorator';
 import { RolesService } from '../roles/roles.service';
 import { User } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { toApiResponse } from '../utils/serialize-dates.util';
+import { Developer } from './developers/developers.schema';
+import { DevelopersService } from './developers/developers.service';
+import { UsersApplicationService } from '../users-application/users-application.service';
 
-@ApiTags('Users')
-@Controller('users')
+@ApiTags('User & dev')
+@Controller()
 export class UsersController {
     constructor(
         private readonly credentialsService: CredentialsService,
         private readonly usersService: UsersService,
+        private readonly devService: DevelopersService,
         private readonly rolesService: RolesService,
+        private readonly usersAppService: UsersApplicationService,
     ) {}
 
-    @Get('me')
+    @Get('users/me')
     @UseGuards(HydraIntrospectionGuard)
-    @ApiOperation({ summary: 'Get the current authenticated user as the developer' })
-    async me(@Req() req: Request & { user: { idUser: string; scope: string[]; roles: string[] } })  {
-        const user = req.user;
+    @ApiOperation({ summary: 'Get the current authenticated identity (user or developer)' })
+    async getCurrentIdentity(@Req() req: Request & { user: { idUser: string; scope: string[]; identityType: 'user' | 'developer' } }) {
+        console.log("GET CURRENT USER CALLED");
 
-        const foundUser = await this.usersService.findById(user.idUser);
-        if (!foundUser) {
-            throw new NotFoundException('User not found.');
+        const { idUser, identityType } = req.user;
+        console.log('identity: '+identityType)
+
+        if (identityType === 'developer') {
+            console.log('developer called');
+            const foundDev = await this.devService.findById(idUser);
+            if (!foundDev) throw new NotFoundException('Developer not found.');
+
+            return {
+                type: 'developer' as const,
+                id: foundDev.idDeveloper,
+                email: foundDev.email,
+                emailVerified: foundDev.emailVerified,
+                name: foundDev.name,
+                firstName: foundDev.firstName,
+                creationDate: foundDev.creationDate,
+                updateDate: foundDev.updateDate,
+            };
         }
 
-        let roles = await this.rolesService.getRolesForUser(
+        console.log('user called');
+        const foundUser = await this.usersService.findById(idUser);
+        if (!foundUser) throw new NotFoundException('User not found.');
+
+        const roles = (await this.rolesService.getRolesForUser(
             foundUser.idUser,
-            process.env.HYDRA_CLIENT_ID ?? ''
-        );
-        if (!roles) {
-            roles = [];
-        }
+            process.env.HYDRA_CLIENT_ID ?? '',
+        )) ?? [];
 
         return {
+            type: 'user' as const,
             id: foundUser.idUser,
             email: foundUser.email,
             emailVerified: foundUser.emailVerified,
@@ -50,40 +72,47 @@ export class UsersController {
             avatarUrl: foundUser.avatarUrl,
             creationDate: foundUser.creationDate,
             updateDate: foundUser.updateDate,
-            roles: roles
+            roles,
         };
     }
+    
 
-    @Post()
-    @ApiOperation({ summary: 'Create a new user with phone number or email' })
-    async createFromUI(@Body() dto: SignupDto): Promise<User>  {
-        console.log('Signup new user');
+    // DEVELOPER
+    @Post('developers')
+    @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
+    async createDev(@Body() dto: SignupDto): Promise<Developer>  {
+        console.log('Signup new developer user');
+        const dev = await this.devService.create(dto);
+        await this.credentialsService.setDevPassword(dev.idDeveloper, dto.password);
+        
+        console.log('Developer created successfuly.');
+        return toApiResponse<Developer>(dev);
+    }
+    
+    @Patch('developers/:id')
+    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @Roles('owner', 'developer')
+    @ApiOperation({ summary: 'Edit one user' })
+    updateDev(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<Developer>  {
+        const result = this.devService.update(id, dto);
+        return toApiResponse<Promise<Developer>>(result)
+    }
+
+
+    //USER
+    @Post('applications/:idApplication/user')
+    @ApiOperation({ summary: 'Create new user from UI' })
+    async createUser(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
+        console.log('Create new user');
         const user = await this.usersService.create(dto);
-        await this.credentialsService.setPassword(user.idUser, dto.password);
+        await this.credentialsService.setUserPassword(user.idUser, dto.password);
+        await this.usersAppService.create({idApplication: id, idUser: user.idUser});
         
         console.log('User created successfuly.');
         return toApiResponse<User>(user);
     }
-    
-    @Post('signup')
-    @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
-    async signup(@Body() dto: SignupDto): Promise<User>  {
-        console.log('Signup new developer user');
-        // return ({
-        //     dto: dto,
-        //     pass: password
-        // })
-        const user = await this.usersService.create(dto);
-        await this.credentialsService.setPassword(user.idUser, dto.password);
-        
-        // assign the role 'developer' for all new users
-        await this.rolesService.assignDevRole(user.idUser);
-        console.log('User developer created successfuly.');
 
-        return toApiResponse<User>(user);
-    }
-
-    @Get()
+    @Get('users')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner')
     @ApiOperation({ summary: 'Get list of all users paginated with filter: find by email)' })
@@ -96,25 +125,27 @@ export class UsersController {
         return toApiResponse<Promise<PaginatedResult<User>>>(results);
     }
 
-    @Get(':id')
+    @Get('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Get one user by his ID' })
-    findById(@Param('id', ParseUUIDPipe) id: string): Promise<User>  {
-        const result = this.usersService.findById(id);
+    async findById(@Param('id', ParseUUIDPipe) id: string): Promise<User>  {
+        console.log('USER BY ID CALLED');
+        const result = await this.usersService.findById(id);
+        console.log(result);
         return toApiResponse<Promise<User>>(result);
     }
 
-    @Patch(':id')
+    @Patch('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
-    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<User>  {
+    updateUser(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<User>  {
         const result = this.usersService.update(id, dto);
         return toApiResponse<Promise<User>>(result)
     }
 
-    @Delete(':id')
+    @Delete('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)

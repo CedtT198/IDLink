@@ -21,5 +21,5 @@ export interface CreateTenantDto {
   /** The environment where the project actually is */
   idEnvironment: string;
   /** IdUser of the creator of the tenant */
-  idUser: string;
+  idDev: string;
 }

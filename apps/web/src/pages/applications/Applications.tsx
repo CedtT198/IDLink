@@ -2,7 +2,7 @@ import { useApplicationsControllerFindAllTypes, useTenantsControllerFindAllAppli
 import type { Application, ApplicationType } from "@/api/generated/models";
 import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import CreateApplicationButton from "@/components/ui/buttons/create/CreateApplicationButton";
+import CreateButton from "@/components/applications/CreateButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { Link } from "react-router-dom";
@@ -18,6 +18,7 @@ export function Applications() {
     useErrorToast(errApp);
     useErrorToast(errType);
     
+    // if (true) return <LoadingScreen />;
     if (loadApps || loadTypes) return <LoadingScreen />;
     return(
         <>
@@ -25,7 +26,7 @@ export function Applications() {
                 <div>
                     <h1 className="text-dark mb-1">Applications</h1>
                 </div>
-                <CreateApplicationButton/>
+                <CreateButton/>
             </div>
             <p className="text-muted">Setup a mobile, web or IoT application to use Auth0 for authentication.</p>
             <hr />

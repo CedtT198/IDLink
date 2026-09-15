@@ -1,12 +1,11 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiProperty } from '@nestjs/swagger';
-import { CreateTenantDto } from './create-tenant.dto';
-import { UpdateTenantDto } from './update-tenant.dto';
+import { CreateTenantDto } from './dto/create-tenant.dto';
 import { TenantsService } from './tenants.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../roles/roles.decorator';
-import { Environment } from './environment.schema';
+import { Roles } from '../roles/decorator/roles.decorator';
+import { Environment } from './env/environment.schema';
 import { Tenant } from './tenants.schema';
 import { Application } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -15,6 +14,9 @@ import { IsNotEmpty, IsString } from 'class-validator';
 import { ApplicationsService } from '../applications/applications.service';
 import { User } from '../users/users.schema';
 import { UsersService } from '../users/users.service';
+import { UpdateTenantDto } from './dto/update-tenant.dto';
+import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
+import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 
 export class SetCurrentTenantDto {
     @ApiProperty()
@@ -25,8 +27,9 @@ export class SetCurrentTenantDto {
     @ApiProperty()
     @IsString()
     @IsNotEmpty()
-    idUser!: string;
+    idDev!: string;
 }
+
 
 @ApiTags('Tenants')
 // @UseGuards(HydraIntrospectionGuard, RolesGuard)
@@ -37,12 +40,16 @@ export class TenantsController {
         private readonly tenantsService: TenantsService,
         private readonly appService: ApplicationsService,
         private readonly userService: UsersService,
+        private readonly devTenantService: DevelopersTenantService,
     ) {}
 
     @Post()
     @ApiOperation({ summary: 'Create a tenant' })
     async create(@Body() dto: CreateTenantDto): Promise<Tenant> {
-        const result = this.tenantsService.create(dto, dto.idUser);
+        const result = await this.tenantsService.create(dto);
+        await this.devTenantService.create({idDeveloper: dto.idDev, idTenant: result.idTenant});
+
+        await this.setCurrentTenant({idDev: dto.idDev, idTenant: result.idTenant});
         return toApiResponse<Promise<Tenant>>(result)
     }
 
@@ -74,21 +81,24 @@ export class TenantsController {
     @Post('current')
     @ApiOperation({ summary: 'Set new current tenant' })
     setCurrentTenant(@Body() dto: SetCurrentTenantDto): Promise<Tenant> {
-        const result = this.tenantsService.setCurrent(dto.idTenant, dto.idUser);
+        const result = this.tenantsService.setCurrent(dto.idTenant, dto.idDev);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Get('current/user/:id')
     @ApiOperation({ summary: 'Get current tenant' })
-    getCurrentTenant(@Param('id', ParseUUIDPipe) iduser: string): Promise<Tenant> {
-        const result = this.tenantsService.getCurrent(iduser);
+    async getCurrentTenant(@Param('id', ParseUUIDPipe) idUser: string): Promise<Tenant> {
+        console.log("GET CURRENT TENANT");
+        const result = await this.tenantsService.getCurrent(idUser);
+        console.log(idUser);
+        console.log(result);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Get('user/:id')
     @ApiOperation({ summary: 'Get all tenants for user by his ID' })
-    findAllForUser(@Param('id', ParseUUIDPipe) iduser: string): Promise<Tenant[]> {
-        const results = this.tenantsService.findAllForUser(iduser);
+    findAllDevTenants(@Param('id', ParseUUIDPipe) idUser: string): Promise<Tenant[]> {
+        const results = this.tenantsService.findAllDevTenants(idUser);
         return toApiResponse<Promise<Tenant[]>>(results);
     }
     

@@ -18,8 +18,7 @@ export class HydraIntrospectionGuard implements CanActivate {
         // console.log('Token: '+token);
         
         const introspection = await this.hydraAdmin.introspectToken(token);
-        // console.log('Introspection: '+introspection);
-
+        // console.log('Introspection: '+JSON.stringify(introspection, null, 2));
 
         if (!introspection.active) {
             throw new UnauthorizedException('Invalid token, has expired or revoked.');
@@ -28,8 +27,10 @@ export class HydraIntrospectionGuard implements CanActivate {
         request.user = {
             idUser: introspection.sub,
             scope: introspection.scope,
-            roles: introspection.ext?.roles ?? introspection.roles ?? []
+            roles: introspection.ext?.roles ?? [],
+            identityType: introspection.ext?.identityType
         };
+        // console.log(request.user);
         return true;
     }
 }

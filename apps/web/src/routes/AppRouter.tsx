@@ -21,7 +21,6 @@ import { Tenant } from '@/pages/tenants/Tenant'
 import { Feedback } from '@/pages/feedback/Feedback'
 import { MyProfile } from '@/pages/users/MyProfile'
 import { User } from '@/pages/users/User'
-import { ChooseTenant } from '@/pages/tenants/ChooseTenant'
 
 
 export const router = createBrowserRouter([
@@ -48,7 +47,6 @@ export const router = createBrowserRouter([
             { path: '/dashboard', element: <DashboardLayout />,
                 children: [
                     { index: true, element: <Dashboard/> },
-                    { path: 'choose-tenant', element: <ChooseTenant/> },
                     { path: 'tenants', element: <Tenants/> },
                     { path: 'tenant/:id', element: <Tenant/>},
                     { path: 'applications', element: <Applications/> },

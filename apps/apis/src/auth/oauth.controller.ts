@@ -6,7 +6,7 @@ import { generateCodeChallenge, generateRandomString } from "../utils/PKCE";
 import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
-import { TokenDto } from "./token.dto";
+import { TokenDto } from "./dto/token.dto";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')
@@ -51,7 +51,7 @@ export class OauthController {
         console.log("INTERNAL CALLBACK");
         const sessionId = req.cookies['idlink_session'];
         if (!sessionId) {
-            throw new UnauthorizedException('Login session expired.');
+            throw new UnauthorizedException('Login session expired. Please try again');
         }
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);

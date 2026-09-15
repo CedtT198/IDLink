@@ -1,6 +1,6 @@
 import { pgTable, uuid, varchar, timestamp, boolean, text } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema';
-import { applicationTypes } from '../application-type/application-type.schema';
+import { applicationTypes } from './type/application-type.schema';
 import { createSelectSchema } from 'drizzle-zod';
 import { createZodDto } from 'nestjs-zod';
 import { timestampOverride } from '../utils/zod-overrides';

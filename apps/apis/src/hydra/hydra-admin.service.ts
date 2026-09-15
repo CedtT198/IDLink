@@ -3,6 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
 
+export type IdentityType = 'user' | 'developer';
+
+export interface LoginContext {
+    identityType: IdentityType;
+}
+
 interface HydraTokens {
     access_token: string;
     refresh_token?: string;
@@ -15,6 +21,7 @@ interface HydraLoginRequest {
     challenge: string;
     skip: boolean; // true si l'utilisateur a déjà une session valide chez Hydra
     subject: string; // id_user si skip=true
+    context?: LoginContext; 
     client: { client_id: string; client_name?: string };
 }
 
@@ -34,6 +41,7 @@ interface HydraConsentRequest {
     challenge: string;
     skip: boolean;
     subject: string;
+    context?: LoginContext;
     requested_scope: string[];
     client: { client_id: string; client_name?: string };
 }
@@ -42,11 +50,16 @@ interface HydraRedirect {
     redirect_to: string;
 }
 
+
+interface HydraIntrospectionExt {
+    identityType?: 'user' | 'developer';
+    roles?: string[];
+}
+
 interface HydraIntrospection {
-    ext: any;
-    roles: any;
+    ext?: HydraIntrospectionExt;
     active: boolean;
-    sub?: string; // id_user
+    sub?: string;
     scope?: string;
     client_id?: string;
     exp?: number;
@@ -195,13 +208,14 @@ export class HydraAdminService {
         return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
     }
 
-    async acceptLoginRequest(challenge: string, subject: string, rememberFor = 3600): Promise<HydraRedirect> {
+    async acceptLoginRequest(challenge: string, subject: string, options?: { rememberFor?: number; context?: LoginContext; }): Promise<HydraRedirect>
+    {
         console.log("ACCEPT LOGIN REQUEST CALLED");
         try {
             return await this.request(
                 'PUT',
                 `/admin/oauth2/auth/requests/login/accept?challenge=${challenge}`,
-                { subject, remember: true, remember_for: rememberFor },
+                { subject, remember: true, remember_for: options?.rememberFor, context: options?.context },
             );
         } catch (error) {
             console.log(error);
@@ -239,8 +253,8 @@ export class HydraAdminService {
                 remember: true,
                 remember_for: 3600,
                 session: {
-                id_token: idTokenClaims,
-                access_token: accessTokenClaims
+                    id_token: idTokenClaims,
+                    access_token: accessTokenClaims
                 },
             },
         );

@@ -1,15 +1,15 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApplicationsService, CreateApplicationResult } from "./applications.service";
-import { CreateApplicationDto } from './create-application.dto';
-import { UpdateApplicationDto } from './update-application.dto';
+import { CreateApplicationDto } from './dto/create-application.dto';
+import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../roles/roles.decorator';
-import { ApplicationTypeService } from '../application-type/application-type.service';
+import { Roles } from '../roles/decorator/roles.decorator';
+import { ApplicationTypeService } from './type/application-type.service';
 import { Application } from './applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
-import { ApplicationType } from '../application-type/application-type.schema';
+import { ApplicationType } from './type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
 
 @ApiTags('Applications')

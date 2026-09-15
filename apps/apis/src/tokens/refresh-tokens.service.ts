@@ -28,10 +28,10 @@ export class RefreshTokensService{
             .from(refreshTokens)
             .where(eq(refreshTokens.idRefreshToken, idRefreshToken));
 
-        if (!token) {
-            throw new NotFoundException(`RefreshToken ${idRefreshToken} not found.`);
-        }
-        return token;
+        // if (!token) {
+        //     throw new NotFoundException(`RefreshToken ${idRefreshToken} not found.`);
+        // }
+        return token ?? null;
     }
 
     async update(idRefreshToken: string, dto: UpdateTokenDto): Promise<RefreshToken> {

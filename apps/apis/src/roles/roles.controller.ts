@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CreateRoleDto } from './create-role.dto';
-import { AssignRoleDto } from './assign-role.dto';
+import { CreateRoleDto } from './dto/create-role.dto';
+import { AssignRoleDto } from './dto/assign-role.dto';
 import { RolesService } from './roles.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from './roles.decorator';
+import { Roles } from './decorator/roles.decorator';
 import { Role } from './roles.schema';
 
 @ApiTags('Roles')
@@ -30,7 +30,9 @@ export class RolesController {
 
     @Get('applications/:idApplication/roles')
     @ApiOperation({ summary: "Get all roles in an application by his ID (tenant ID required to check the right application)" })
-    findRolesInApplication(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string): Promise<Role[]> {
+    findAllRolesInApp(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string): Promise<Role[]> {
+        console.log(idApplication);
+        console.log(idTenant);
         return this.rolesService.findRolesByApplication(idApplication, idTenant);
     }
 

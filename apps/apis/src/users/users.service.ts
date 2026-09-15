@@ -1,21 +1,24 @@
 import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { count, eq, ilike, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { CreateUserDto } from './create-user.dto';
-import { UpdateUserDto } from './update-user.dto';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { UserRow, users, NewUserRow } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
-import { tenants } from '../tenants/tenants.schema';
+import { usersApplication } from '../users-application/users-application.schema';
+import { applications } from '../applications/applications.schema';
 
 @Injectable()
 export class UsersService {
     constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
 
+
+    // USER
     async findAllUsersInTenant(idTenant?: string): Promise<UserRow[]> {
         const conditions: SQL[] = [];
 
         if (idTenant) {
-            conditions.push(eq(tenants.idTenant, idTenant));
+            conditions.push(eq(applications.idTenant, idTenant));
         }
 
         return this.db
@@ -32,7 +35,8 @@ export class UsersService {
                 updateDate: users.updateDate,
             })
             .from(users)
-            .innerJoin(tenants, eq(tenants.idUser, users.idUser))
+            .innerJoin(usersApplication, eq(usersApplication.idUser, users.idUser))
+            .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
             .where(conditions.length ? conditions[0] : undefined);
     }
 
@@ -44,7 +48,7 @@ export class UsersService {
                 .returning();
             return user;
         } catch (err: any) {
-            console.log('ERROR SIGNUP\n');
+            console.log('ERROR CREATING USER\n');
             const pgCode = err.code ?? err.cause?.code;
 
             if (pgCode === '23505') {
@@ -85,10 +89,10 @@ export class UsersService {
             .from(users)
             .where(eq(users.idUser, idUser));
 
-        if (!user) {
-            throw new NotFoundException(`User ${idUser} not found.`);
-        }
-        return user;
+        // if (!user) {
+        //     throw new NotFoundException(`User with ID:${idUser} not found.`);
+        // }
+        return user ?? null;
     }
     
     async findByEmail(email: string): Promise<UserRow> {
@@ -97,10 +101,10 @@ export class UsersService {
             .from(users)
             .where(eq(users.email, email));
 
-        if (!user) {
-            throw new NotFoundException(`User with email ${email} doesn\'t exist.`);
-        }
-        return user;
+        // if (!user) {
+        //     throw new NotFoundException(`User with email ${email} doesn\'t exist.`);
+        // }
+        return user ?? null;
     }
 
     async update(idUser: string, dto: UpdateUserDto): Promise<UserRow> {

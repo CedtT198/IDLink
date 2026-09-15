@@ -3,7 +3,7 @@ import { and, eq, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { RoleRow, roles } from './roles.schema';
 import { ApplicationRow, applications } from '../applications/applications.schema';
-import { CreateRoleDto } from './create-role.dto';
+import { CreateRoleDto } from './dto/create-role.dto';
 import { rolesUser } from './roles-user.schema';
 import { ApplicationsService } from '../applications/applications.service';
 import { TenantsService } from '../tenants/tenants.service';

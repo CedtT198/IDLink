@@ -1,3 +1,4 @@
+import { useTenantStore } from '@/store/tenant-store';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -57,7 +58,7 @@ const menuItems: MenuEntry[] = [
     {
         label: 'Settings',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/settings.png',
-        to: '/dashboard/tenant/56e273yui32'
+        to: '/dashboard/tenant'
     },
 ];
 
@@ -72,6 +73,16 @@ export default function Sidebar() {
 
     const toggleMenu = (index: number) => {
         setOpenIndex(prev => (prev === index ? null : index));
+    };
+
+    // add dynamically the idTenant 
+    const currentTenant = useTenantStore((state) => state.tenant);
+
+    const resolveTo = (item: Item) => {
+        if (item.label === 'Settings' && currentTenant?.idTenant) {
+            return `/dashboard/tenant/${currentTenant.idTenant}`;
+        }
+        return item.to;
     };
 
     return (
@@ -100,7 +111,7 @@ export default function Sidebar() {
                 else {
                     return (
                         <li key={item.label} className="menu-item my-0 ">
-                            <Link to={item.to} className="menu-link py-2">
+                            <Link to={resolveTo(item)} className="menu-link py-2">
                                 <img src={item.icon} alt="" className="me-2" height={IMG_SIDEBAR_HEIGHT} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>
                             </Link>

@@ -17,7 +17,7 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 
         response.status(404).json({
             statusCode: 404,
-            message: 'Endpoint not found.',
+            message: 'Error: '+exception.initMessage,
             path: request.url,
         });
     }

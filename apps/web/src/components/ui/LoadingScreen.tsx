@@ -36,7 +36,7 @@ export default function LoadingScreen({
     <div role="status" aria-live="polite" aria-busy="true" style={{
         position: "relative",
         width: "100%",
-        height: "100%",
+        height: "75vh",
         // position: "fixed",
         // inset: 0,
         display: "flex",

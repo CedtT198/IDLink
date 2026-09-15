@@ -21,8 +21,8 @@ export type NewUserRow = typeof users.$inferInsert;
 
 
 const userSchema = createSelectSchema(users, {
-  latestLog: timestampOverride,
-  creationDate: timestampOverride,
-  updateDate: timestampOverride,
+    latestLog: timestampOverride,
+    creationDate: timestampOverride,
+    updateDate: timestampOverride,
 });
 export class User extends createZodDto(userSchema) {}

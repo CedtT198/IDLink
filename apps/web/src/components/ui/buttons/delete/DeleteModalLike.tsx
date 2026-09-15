@@ -26,7 +26,7 @@ export default function DeleteModalLike(prop: DeleteModalProps) {
                         </div>
                         <div className="modal-footer">
                             <button type="button" className="btn btn-dark" data-bs-dismiss="modal">Cancel</button>
-                            <button type="button" className="btn btn-danger" disabled={prop.isPending} onClick={prop.onConfirm}>
+                            <button type="button" className="btn btn-danger" data-bs-dismiss="modal" disabled={prop.isPending} onClick={prop.onConfirm}>
                                 {prop.isPending ? "Deleting..." : "Proceed"}
                             </button>
                         </div>

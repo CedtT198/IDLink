@@ -1,17 +1,28 @@
 import { create } from "zustand";
 
-export interface User {
+interface BaseUser {
     id: string;
     email: string;
-    emailVerified: string,
-    phoneNumber: string,
-    name: string;
-    firstName: string;
-    avatarUrl: string;
-    creationDate: string,
-    updateDate: string,
+    emailVerified: boolean;
+    phoneNumber: string | null,
+    name: string | null;
+    firstName: string | null;
+    avatarUrl: string | null;
+    latestLog: string;
+    creationDate: string;
+    updateDate: string;
+}
+
+export interface UserIdentity extends BaseUser {
+    type: 'user';
     roles: string[];
 }
+
+export interface DeveloperIdentity extends BaseUser {
+    type: 'developer';
+}
+
+export type User = UserIdentity | DeveloperIdentity;
 
 interface AuthState {
     user: User | null;

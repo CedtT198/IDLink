@@ -1,1 +1,0 @@
-ALTER TABLE "applications" ADD COLUMN "logo" varchar(500);

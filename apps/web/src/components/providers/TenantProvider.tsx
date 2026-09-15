@@ -22,6 +22,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
 
     useEffect(() => {
         if (isFetched) {
+            console.log(tenant);
             useTenantStore.getState().setCurrentTenant(tenant ?? null);
             useTenantStore.getState().setLoading(false);
         }

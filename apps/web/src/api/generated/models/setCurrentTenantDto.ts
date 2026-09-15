@@ -8,5 +8,5 @@
 
 export interface SetCurrentTenantDto {
   idTenant: string;
-  idUser: string;
+  idDev: string;
 }

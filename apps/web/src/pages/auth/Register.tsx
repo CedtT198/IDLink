@@ -1,5 +1,4 @@
 import type { SignupDto } from "@/api/generated/models";
-import { useUsersControllerSignup } from "@/api/generated/users/users";
 import PasswordInput from "@/components/inputs/PasswordInput";
 import { Link, useNavigate } from "react-router-dom";
 import { Controller, useForm } from 'react-hook-form';
@@ -9,6 +8,7 @@ import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
 import { TextDivider } from "@/components/ui/TextDivider";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 import { axiosError } from "@/api/axios-instance";
+import { useUsersControllerCreateDev } from "@/api/generated";
 
 export type SignupFormValues = SignupDto & { confirmPassword: string };
 
@@ -40,7 +40,7 @@ export function Register() {
     // test toest
     // setSuccess("Account created successfuly, please sign in.");
     
-    const { mutate, isPending } = useUsersControllerSignup({
+    const { mutate, isPending } = useUsersControllerCreateDev({
         mutation: {
             onSuccess: () => {
                 setSuccess("Account created successfuly, please sign in.");

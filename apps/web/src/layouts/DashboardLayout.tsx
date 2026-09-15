@@ -1,6 +1,5 @@
 import { IDLinkLogo } from '@/components/images/IDLinkLogo';
-import { IsAuthenticated } from '@/components/tests/IsAuthenticated';
-import { LogoutButton } from '@/components/ui/buttons/LogoutButton';
+import { LogoutButton } from '@/components/users/LogoutButton';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/ui/UserAvatar';
@@ -11,8 +10,10 @@ import Dropdown from 'bootstrap/js/dist/dropdown';
 import { Link, Outlet } from 'react-router-dom'
 
 export default function DashboardLayout() {
-    const currentUser = useAuthStore.getState().user!;
+    const currentUser = useAuthStore((state) => state.user);
     const currentTenant = useTenantStore((state) => state.tenant);
+    
+    console.log('from dash '+currentTenant);
 
     // const toggleRef = useRef(null);
     // const dropdownRef = useRef(null);
@@ -28,46 +29,10 @@ export default function DashboardLayout() {
             <div className="layout-container">
                 {/* Menu */}
                 <aside id="layout-menu" className="layout-menu menu-vertical menu bg-menu-theme">
-                    <div className="app-brand demo">
-                        <div className="app-brand-link">
-                            <IDLinkLogo height="50"/>
+                    <div className="">
+                        <div className="text-center">
+                            <IDLinkLogo height="75"/>
                         </div>
-                        
-                        <a className="nav-link d-block" role='button' data-bs-toggle="dropdown" aria-expanded="false">
-                            <span className={`fw-semibold d-block dropdown-toggle ${!currentTenant && 'text-danger'}`}>
-                                {currentTenant ? currentTenant.name : 'Choose a tenant'}
-                            </span>
-                            {/* <small className="badge rounded-pill bg-label-info">env</small> */}
-                        </a>
-                        <ul className="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <Link to="tenants" className="dropdown-item align-items-center">
-                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/tenants.png' alt="" className="me-3" height={15} />
-                                    <span className="align-middle">Tenants</span>
-                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="tenants" className="dropdown-item align-items-center">
-                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/plus-full-square.png' alt="" className="me-3" height={15} />
-                                    <span className="align-middle">Create tenant</span>
-                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="choose-tenant" className="dropdown-item align-items-center">
-                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/switch.png' alt="" className="me-3" height={15} />
-                                    <span className="align-middle">Switch tenant</span>
-                                    {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/dashboard/tenant/56e273yui32" className="dropdown-item align-items-center">
-                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={15} />
-                                    <span className="align-middle">Settings</span>
-                                </Link>
-                            </li>
-                        </ul>
 
                         <a href="javascript:void(0);" className="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
                             <i className="bx bx-chevron-left bx-sm align-middle"></i>
@@ -75,9 +40,32 @@ export default function DashboardLayout() {
                     </div>
 
                     <div className="menu-inner-shadow"></div>
-                    <li className="menu-header small text-uppercase">
-                        <IsAuthenticated />
+                    <li className="menu-header small">
+                        <div>
+                            <a className="" role='button' data-bs-toggle="dropdown" aria-expanded="false">
+                                <span className={`fw-semibold d-block dropdown-toggle ${!currentTenant && 'text-danger'}`}>
+                                    {currentTenant ? currentTenant.name : 'Choose tenant'}
+                                </span>
+                                <small className="badge rounded-pill bg-label-success ms-1">Active</small>
+                            </a>
+                            <ul className="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <Link to="tenants" className="dropdown-item align-items-center">
+                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/tenants.png' alt="" className="me-3" height={15} />
+                                        <span className="align-middle">Tenants</span>
+                                        {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link to={`/dashboard/tenant/${currentTenant.idTenant}`} className="dropdown-item align-items-center">
+                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={15} />
+                                        <span className="align-middle">Settings</span>
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
                     </li>
+
                     <Sidebar />
                     
                     <li className="menu-item ps-2 ">
@@ -160,7 +148,9 @@ export default function DashboardLayout() {
                                                     </div>
                                                     <div className="flex-grow-1">
                                                         <span className="fw-semibold d-block">{currentUser.name} {currentUser.firstName}</span>
-                                                        <small className="badge rounded-pill bg-secondary">{currentUser.roles}</small>
+                                                        <div className='small'>
+                                                            <small className="badge rounded-pill bg-secondary">{currentUser.roles ?? 'Developer'}</small>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </Link>

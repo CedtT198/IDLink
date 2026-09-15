@@ -3,13 +3,13 @@ import { ApplicationsController } from "./applications.controller";
 import { ApplicationsService } from "./applications.service";
 import { DatabaseModule } from "../database/database.module";
 import { HydraModule } from "../hydra/hydra.module";
-import { ApplicationTypeModule } from "../application-type/application-type.module";
+import { ApplicationTypeService } from "./type/application-type.service";
 
 @Module({
-    imports: [DatabaseModule, HydraModule, ApplicationTypeModule],
+    imports: [DatabaseModule, HydraModule],
     controllers: [ApplicationsController],
-    providers: [ApplicationsService],
-    exports: [ApplicationsService]
+    providers: [ApplicationsService, ApplicationTypeService],
+    exports: [ApplicationsService, ApplicationTypeService]
 })
 
 export class ApplicationModule {}

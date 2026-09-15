@@ -1,13 +1,10 @@
 import { useTenantsControllerFindAllUsers } from "@/api/generated";
 import type { User } from "@/api/generated/models";
-import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import CreateUserButton from "@/components/ui/buttons/create/CreateUserButton";
+import CreateButton from "@/components/users/CreateButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
-import UserAvatar from "@/components/ui/UserAvatar";
 import { useTenantStore } from "@/store/tenant-store";
-import { timeAgo } from "@/util/timeAgo";
-import { Link } from "react-router-dom";
+import { List } from "@/components/users/List";
 
 export function Users() {
     // fetch data
@@ -23,7 +20,7 @@ export function Users() {
                 <div>
                     <h1 className="text-dark mb-1">Users</h1>
                 </div>
-                <CreateUserButton/>
+                <CreateButton/>
             </div>
             <p className="text-muted">Manage all tenant user identities by creating and provisioning users, resetting passwords, blocking and deleting accounts.</p>
             <hr />
@@ -46,43 +43,7 @@ export function Users() {
                             </div>
                         </div>
                         {/* List */}
-                        <div className="table-responsive text-nowrap rounded-3">
-                            <table className="table border rounded-3">
-                                <thead className="bg-label-secondary">
-                                    <tr className="">
-                                        <th>Name</th>
-                                        <th>User ID</th>
-                                        <th>Connection</th>
-                                        <th>Latest login</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="table-border-bottom-0">
-                                    {users.map((u) => (
-                                        <tr>
-                                            <td className="d-flex align-items-center">
-                                                <div className="me-3">
-                                                    <UserAvatar email={u.email} name={u.name} avatarUrl={u.avatarUrl} />
-                                                </div>
-                                                <div>
-                                                    <Link to="/dashboard/user/56e273yui32" className="text-primary fw-semibold mb-0 d-block">{u.name} {u.firstName}</Link>
-                                                    <span className="text-muted m-0">{u.email}</span>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span className="badge bg-label-secondary me-2">{u.idUser}</span>
-                                                <Copy text={u.idUser}/>
-                                            </td>
-                                            <td></td>
-                                            <td>{timeAgo(u!.latestLog)}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div className="text-center text-muted">
-                            <span className="fw-bold">{users.length}</span>
-                            <span> record(s)</span>
-                        </div>
+                        <List users={users}/>
                     </>
                 )}
             </div>

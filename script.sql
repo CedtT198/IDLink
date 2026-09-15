@@ -127,4 +127,9 @@ ON CONFLICT DO NOTHING;
 select * from roles r join applications a on r.id_application=a.id_application 
 join tenants t on t.id_tenant=a.id_tenant;
 
-select * from users u join tenants t on u.id_user=t.id_user;
+
+-- maka user rehetra anaty tenant
+select u.id_user, u.email, u.email_verified, u.name, u.first_name, u.phone_number, u.avatar_url, u.latest_log, u.creation_date, u.update_date
+from users u join users_application ua on u.id_user=ua.id_user
+join applications a on a.id_application=ua.id_application;
+

@@ -1,6 +1,5 @@
 import { pgTable, uuid, varchar, timestamp, boolean } from 'drizzle-orm/pg-core';
-import { users } from '../users/users.schema';
-import { environment } from './environment.schema';
+import { environment } from './env/environment.schema';
 import { createSelectSchema } from 'drizzle-zod';
 import { createZodDto } from 'nestjs-zod';
 import { timestampOverride } from '../utils/zod-overrides';
@@ -11,7 +10,6 @@ export const tenants = pgTable('tenants', {
     friendlyName: varchar('friendly_name', { length: 50 }).notNull(),
     logo: varchar('logo', { length: 500 }),
     isCurrent: boolean('is_current').notNull().default(false),
-    idUser: uuid('id_user').notNull().references(() => users.idUser, { onDelete: 'cascade' }),
     idEnvironment: uuid('id_environment').notNull().references(() => environment.idEnvironment, { onDelete: 'cascade' }),
     creationDate: timestamp('creation_date', { withTimezone: true }).defaultNow().notNull(),
     updateDate: timestamp('update_date', { withTimezone: true }).defaultNow().notNull(),
