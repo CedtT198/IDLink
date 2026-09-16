@@ -9,11 +9,13 @@ import { UsersConnectionController } from '../connection/users-connection.contro
 import { UsersConnectionService } from '../connection/users-connection.service';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
+import { LogsModule } from '../logs/logs.module';
+import { LogsService } from '../logs/logs.service';
 
 @Module({
-    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule],
+    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule, LogsModule],
     controllers: [UsersController, UsersConnectionController],
-    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService],
+    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService, LogsService],
     exports: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService],
 })
 export class UsersModule {}

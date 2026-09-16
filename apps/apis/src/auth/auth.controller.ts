@@ -148,6 +148,8 @@ export class AuthController {
             const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
                 context: { identityType: identityType}, rememberFor: remember
             });
+
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'SYSTEM',
@@ -174,6 +176,8 @@ export class AuthController {
         const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
             context: { identityType: identityType }, rememberFor: remember
         });
+        
+        // LOGS
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'SYSTEM',

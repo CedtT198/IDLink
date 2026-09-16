@@ -6,6 +6,7 @@ import { applications } from '../applications/applications.schema';
 import { users } from '../users/users.schema';
 import { tenants } from '../tenants/tenants.schema';
 import { developers } from '../users/developers/developers.schema';
+import z from 'zod';
 
 // enums
 export const logStatusEnum = pgEnum('log_status', [
@@ -19,7 +20,6 @@ export const logStatusEnum = pgEnum('log_status', [
 export const logTypeEnum = pgEnum('log_type', [
     'API_OPERATION',
     'AUTH',
-    'AUDIT',
     'SYSTEM',
 ]);
 
@@ -62,5 +62,9 @@ export type NewLogRow = typeof logs.$inferInsert;
 
 const logSchema = createSelectSchema(logs, {
     creationDate: timestampOverride,
+    metadata: z
+        .object({})
+        .catchall(z.any())
+        .nullable(),
 });
 export class Log extends createZodDto(logSchema) {}

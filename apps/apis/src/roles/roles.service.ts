@@ -29,10 +29,10 @@ export class RolesService {
                 .values({ idApplication: idApp, name: dto.name, description: dto.description })
                 .returning();
 
-            // logs
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Create role "${role.name}"`,
                 entityType: 'roles',
                 actorType: actor.type,
@@ -45,9 +45,10 @@ export class RolesService {
             return role;
         }
         catch (err: any) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Failed to create role "${dto.name}"`,
                 entityType: 'roles',
                 actorType: actor.type,
@@ -130,9 +131,10 @@ export class RolesService {
             .where(and(eq(roles.idRole, idRole), eq(roles.idApplication, idApplication)));
 
         if (!role) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Attempted to assign non-existent role`,
                 entityType: 'roles_user',
                 idUser: idUser,
@@ -150,9 +152,10 @@ export class RolesService {
             .values({ idUser, idRole })
             .onConflictDoNothing();
 
+        // LOGS
         await this.logsService.record({
             status: 'SUCCESS',
-            type: 'AUDIT',
+            type: 'API_OPERATION',
             description: `Assigned role "${role.name}" to user`,
             entityType: 'roles_user',
             actorType: actor.type,

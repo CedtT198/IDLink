@@ -7,16 +7,12 @@ import { tenants } from '../tenants/tenants.schema';
 import { environment } from '../tenants/env/environment.schema';
 import { applicationTypes } from '../applications/type/application-type.schema';
 import { CreateApplicationDto } from '../applications/dto/create-application.dto';
-import { roles } from '../roles/roles.schema';
-import { rolesUser } from '../roles/roles-user.schema';
-import { ApplicationRow } from '../applications/applications.schema';
-import { UsersService } from '../users/users.service';
-import { SignupDto } from '../users/dto/signup.dto';
 import { CredentialsService } from '../credentials/credentials.service';
 import { developers } from '../users/developers/developers.schema';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { DevelopersService } from '../users/developers/developers.service';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
@@ -86,7 +82,13 @@ async function bootstrap() {
         idTenant: tenant.idTenant,
         idApplicationType: appType.idApplicationType
     });
-    const result = await appService.create(appDto);
+    
+    const actor: AuthenticatedActor = {
+        type:"developer",
+        id: dev.idDeveloper,
+        roles: []
+    };
+    const result = await appService.create(appDto, actor);
     console.log(result);
     console.log('Done. Copy the client_id and the client_secret above.\n');
     console.log('PLEASE DON\'T CLOSE THIS SCRIPT MANUALLY. IT WILL IN A FEW SECONDS.');

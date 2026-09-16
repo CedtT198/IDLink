@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { and, desc, eq, ilike, sql, SQL, gte, lte } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { LogRow, logs, NewLogRow } from './logs.schema';
-import { QueryLogsDto } from './logs-query.dto';
+import { FilterLogsDto } from './logs-filter.dto';
 import { PaginatedResult } from '../utils/paginated-results';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
@@ -36,7 +36,7 @@ export class LogsService {
         }
     }
 
-    async findAll(query: QueryLogsDto): Promise<PaginatedResult<LogRow>> {
+    async findAll(query: FilterLogsDto): Promise<PaginatedResult<LogRow>> {
         const { search, status, type, entityType, idApplication, idUser, idTenant, idDeveloper, page, limit, startDate, endDate, actorType, actorId } = query;
 
         const conditions: SQL[] = [];

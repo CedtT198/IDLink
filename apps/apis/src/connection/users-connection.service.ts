@@ -6,6 +6,8 @@ import { CreateUsersConnectionDto } from './dto/create-users-connection.dto';
 import { RolesService } from '../roles/roles.service';
 import { UsersService } from '../users/users.service';
 import { UserRow } from '../users/users.schema';
+import { LogsService } from '../logs/logs.service';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 interface ExternalProfile {
     provider: string;
@@ -23,10 +25,11 @@ export class UsersConnectionService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly usersService: UsersService,
-        private readonly rolesService: RolesService
+        private readonly rolesService: RolesService,
+        private readonly logsService: LogsService,
     ) {}
 
-    async findOrCreateUserConnection(profile: ExternalProfile): Promise<UserRow> {
+    async findOrCreateUserConnection(profile: ExternalProfile, actor: AuthenticatedActor): Promise<UserRow> {
         // 1 - check if user got IdP connection ?
         const existingConnection = await this.findByProvider(profile.provider, profile.providerId);
 
@@ -72,7 +75,7 @@ export class UsersConnectionService {
         return user;
     }
 
-    async link(dto: CreateUsersConnectionDto): Promise<UserConnectionRow> {
+    async link(dto: CreateUsersConnectionDto, actor: AuthenticatedActor): Promise<UserConnectionRow> {
         const [conn] = await this.db
             .insert(usersConnection)
             .values(dto as NewUserConnectionRow)
@@ -86,15 +89,35 @@ export class UsersConnectionService {
         return conn;
     }
     
-    async unlink(idUser: string, provider: string): Promise<void> {
+    async unlink(idUser: string, provider: string, actor: AuthenticatedActor): Promise<void> {
         const identities = await this.findAllByIdUser(idUser);
 
         if (identities.length <= 1) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to delete connection for user ${idUser}`,
+                entityType: 'users_connection',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
             throw new BadRequestException('Cannot unlike the last connection.');
         }
 
         const target = identities.find((i) => i.provider === provider);
         if (!target) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to delete connection for user ${idUser}: no connection for provider ${provider}.`,
+                entityType: 'users_connection',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
             throw new NotFoundException(`No connection for provider ${provider}.`);
         }
 
@@ -104,6 +127,17 @@ export class UsersConnectionService {
                 eq(usersConnection.idUser, idUser),
                 eq(usersConnection.provider, provider),
             ));
+            
+        // LOGS
+        await this.logsService.record({
+            status: 'SUCCESS',
+            type: 'API_OPERATION',
+            description: `Deleting connection "${provider}" for user "${usersConnection.idUser}"`,
+            entityType: 'users_connection',
+            entityId: idUser,
+            actorType: actor.type,
+            actorId: actor.id,
+        });
     }
 
     async findByProvider(provider: string, providerId: string): Promise<UserConnectionRow> {

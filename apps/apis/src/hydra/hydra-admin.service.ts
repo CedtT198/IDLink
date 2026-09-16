@@ -183,7 +183,7 @@ export class HydraAdminService {
     }
 
 
-    async createOAuthClient(actor: AuthenticatedActor, params: {
+    async createOAuthClient(params: {
         clientId?: string;
         clientName: string;
         redirectUris: string[];

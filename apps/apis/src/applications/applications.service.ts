@@ -68,6 +68,7 @@ export class ApplicationsService {
         const app = await this.findByClientId(clientId);
 
         if (!app) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'SYSTEM',
@@ -80,7 +81,8 @@ export class ApplicationsService {
         }
 
         const isValid = await bcrypt.compare(clientSecret, app.clientSecret);
-            if (!isValid) {
+        if (!isValid) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'SYSTEM',
@@ -94,6 +96,8 @@ export class ApplicationsService {
             });
             throw new UnauthorizedException('Invalid Oauth credentials. This application doesn\'t exist.');
         }
+        
+        // LOGS
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'SYSTEM',
@@ -110,7 +114,7 @@ export class ApplicationsService {
     }
 
     async create(dto: CreateApplicationDto, actor: AuthenticatedActor): Promise<CreateApplicationResult> {
-        const hydraClient = await this.hydraService.createOAuthClient(actor, {
+        const hydraClient = await this.hydraService.createOAuthClient({
             clientName: dto.name,
             redirectUris: dto.redirectUris,
         });
@@ -125,9 +129,10 @@ export class ApplicationsService {
                 .values({...dto as NewApplicationRow, clientId, clientSecret: hashedClientSecret})
                 .returning();
                 
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Created application "${application.name}"`,
                 entityType: 'applications',
                 entityId: application.idApplication,
@@ -141,9 +146,10 @@ export class ApplicationsService {
                 clientSecret: rawClientSecret
             };
         } catch (err: any) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Failed to create application "${dto.name}"`,
                 entityType: 'applications',
                 actorType: actor.type,
@@ -219,9 +225,10 @@ export class ApplicationsService {
                 .where(eq(applications.idApplication, idApplication))
                 .returning();
 
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Updated application "${updated.name}"`,
                 entityType: 'applications',
                 entityId: updated.idApplication,
@@ -235,9 +242,10 @@ export class ApplicationsService {
             return updated;
         }
         catch (err: any) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Failed to update application ${idApplication}`,
                 entityType: 'applications',
                 entityId: idApplication,
@@ -255,9 +263,10 @@ export class ApplicationsService {
         try {
             await this.db.delete(applications).where(eq(applications.idApplication, idApplication));
 
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Deleted application "${app?.name ?? idApplication}"`,
                 entityType: 'applications',
                 entityId: idApplication,
@@ -266,9 +275,10 @@ export class ApplicationsService {
                 actorId: actor.id,
             });
         } catch (err: any) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'AUDIT',
+                type: 'API_OPERATION',
                 description: `Failed to delete application ${idApplication}`,
                 entityType: 'applications',
                 entityId: idApplication,

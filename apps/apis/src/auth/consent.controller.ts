@@ -37,6 +37,7 @@ export class ConsentController {
         if (identityType === 'developer') {
             const dev = await this.devService.findById(consentRequest.subject);
             if (!dev) { 
+                // LOGS
                 await this.logsService.record({
                     status: 'FAILURE',
                     type: 'SYSTEM',
@@ -62,6 +63,8 @@ export class ConsentController {
                 idTokenClaims,
                 accessTokenClaims,
             );
+
+            // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'SYSTEM',
@@ -80,6 +83,7 @@ export class ConsentController {
         const roles = await this.rolesService.getRolesForUser(consentRequest.subject, consentRequest.client.client_id);
         const user = await this.usersService.findById(consentRequest.subject);
         if (!user) {
+            // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'SYSTEM',
@@ -106,6 +110,8 @@ export class ConsentController {
             idTokenClaims,
             accessTokenClaims,
         );
+
+        // LOGS
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'SYSTEM',

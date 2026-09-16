@@ -25,9 +25,9 @@ export class ApplicationsController{
 
     @Post()
     @ApiOperation({ summary: 'Create an application' })
-    create(@Body() dto: CreateApplicationDto, @CurrentActor() actor: AuthenticatedActor): Promise<CreateApplicationResult> {
+    async create(@Body() dto: CreateApplicationDto, @CurrentActor() actor: AuthenticatedActor): Promise<CreateApplicationResult> {
         console.log('CREATE APPLICATION CALLED');
-        return this.applicationsService.create(dto, actor);
+        return await this.applicationsService.create(dto, actor);
     }
 
     @Get()
