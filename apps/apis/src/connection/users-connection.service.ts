@@ -57,7 +57,7 @@ export class UsersConnectionService {
             });
 
             // assign the role 'developer' for all new users
-            await this.rolesService.assignDevRole(user.idUser);
+            // await this.rolesService.assignDevRole(user.idUser);
         }
 
         // exist or not, we always create the IdP new line

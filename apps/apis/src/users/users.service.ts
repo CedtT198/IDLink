@@ -73,7 +73,7 @@ export class UsersService {
         const total = Number(totalResult[0]?.total ?? 0);
 
         return {
-        items,
+            items,
             meta: {
                 page,
                 limit: safeLimit,

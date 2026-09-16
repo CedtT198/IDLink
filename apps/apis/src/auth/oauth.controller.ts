@@ -7,6 +7,7 @@ import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
+import { type AuthenticatedActor, CurrentActor } from "./decorator/current-actor.decorator";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')
@@ -86,9 +87,9 @@ export class OauthController {
 
     @Post('token')
     @ApiOperation({ summary: 'Exchange the ory hydra code for the tokens' })
-    async token(@Body() dto: TokenDto) {
+    async token(@Body() dto: TokenDto, @CurrentActor() actor: AuthenticatedActor) {
         console.log("OAUTH2 TOKEN CALLED");
-        await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret);
+        await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret, actor);
 
         const stored = await this.sessionStore.get<CodeSession>(`code:${dto.code}`);
         if (!stored || stored.developerClientId !== dto.clientId) {

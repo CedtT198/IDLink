@@ -2,6 +2,7 @@ import { BadRequestException, GoneException, HttpException, Injectable, Internal
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 export type IdentityType = 'user' | 'developer';
 
@@ -83,6 +84,7 @@ export class HydraAdminService {
         );
     }
 
+
     async getLogoutRequest(challenge: string): Promise<HydraLogoutRequest> {
         return this.request(
             'GET',
@@ -90,12 +92,14 @@ export class HydraAdminService {
         );
     }
 
+
     async acceptLogoutRequest(challenge: string): Promise<HydraRedirect> {
         return this.request(
             'PUT',
             `/admin/oauth2/auth/requests/logout/accept?challenge=${challenge}`,
         );
     }
+
 
     async revokeToken({ token, tokenTypeHint }: { token: string; tokenTypeHint?: string }) {
         const params = new URLSearchParams({ token });
@@ -162,6 +166,7 @@ export class HydraAdminService {
         }
     }
 
+
     buildAuthorizeUrl({ state, challenge }): string {
         console.log("BUILD AUTHORIZE CALLED");
         const params = new URLSearchParams({
@@ -177,7 +182,8 @@ export class HydraAdminService {
         return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
     }
 
-    async createOAuthClient(params: {
+
+    async createOAuthClient(actor: AuthenticatedActor, params: {
         clientId?: string;
         clientName: string;
         redirectUris: string[];
@@ -200,13 +206,16 @@ export class HydraAdminService {
         return data;
     }
 
+
     async deleteOAuthClient(clientId: string) {
         await this.oauth2Api.deleteOAuth2Client({ id: clientId });
     }
 
+
     async getLoginRequest(challenge: string): Promise<HydraLoginRequest> {
         return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
     }
+
 
     async acceptLoginRequest(challenge: string, subject: string, options?: { rememberFor?: number; context?: LoginContext; }): Promise<HydraRedirect>
     {
@@ -226,6 +235,7 @@ export class HydraAdminService {
         }
     }
 
+
     async rejectLoginRequest(challenge: string, reason: string): Promise<HydraRedirect> {
         return this.request(
             'PUT',
@@ -234,9 +244,11 @@ export class HydraAdminService {
         );
     }
 
+
     async getConsentRequest(challenge: string): Promise<HydraConsentRequest> {
         return this.request('GET', `/admin/oauth2/auth/requests/consent?challenge=${challenge}`);
     }
+
 
     async acceptConsentRequest(
         challenge: string,
@@ -259,6 +271,7 @@ export class HydraAdminService {
             },
         );
     }
+
 
     async introspectToken(token: string): Promise<HydraIntrospection> {
         const params = new URLSearchParams({ token });
@@ -283,7 +296,6 @@ export class HydraAdminService {
             const errorBody = await res.text();
             throw new HttpException(`Error Hydra Admin API: ${errorBody}`, res.status);
         }
-
         return res.json() as Promise<T>;
     }
 }

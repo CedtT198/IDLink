@@ -10,6 +10,8 @@ import { OauthController } from "./oauth.controller";
 import { UsersConnectionService } from "../connection/users-connection.service";
 import { UsersService } from "../users/users.service";
 import { DevelopersService } from "../users/developers/developers.service";
+import { LogsService } from "../logs/logs.service";
+import { type AuthenticatedActor, CurrentActor } from "./decorator/current-actor.decorator";
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -22,6 +24,7 @@ export class AuthController {
         private readonly appService: ApplicationsService,
         private readonly userService: UsersService,
         private readonly devService: DevelopersService,
+        private readonly logsService: LogsService,
     ) {}
 
     @Get('logout')
@@ -125,6 +128,7 @@ export class AuthController {
     }
 
 
+    
     @Post()
     @ApiOperation({ summary: "Valid the credentials and confirm login to Hydra" })
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    
@@ -144,6 +148,15 @@ export class AuthController {
             const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
                 context: { identityType: identityType}, rememberFor: remember
             });
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'SYSTEM',
+                description: `Developer login: "${dev.email}"`,
+                entityType: 'developers',
+                entityId: dev.idDeveloper,
+                actorType: 'developer',
+                actorId: dev.idDeveloper,
+            });
             return redirect_to;
         }
 
@@ -161,17 +174,32 @@ export class AuthController {
         const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
             context: { identityType: identityType }, rememberFor: remember
         });
+        await this.logsService.record({
+            status: 'SUCCESS',
+            type: 'SYSTEM',
+            description: `User login: "${user.email}"`,
+            entityType: 'users',
+            entityId: user.idUser,
+            actorType: 'user',
+            actorId: user.idUser,
+        });
         return redirect_to;
     }
+
 
     
     @Post('token')
     @ApiOperation({ summary: 'Exchanges IDLink code for the tokens' })
     // async token(@Body() dto: {clientId: string; code: string}) {
-    async token(@Query('clientId') clientId: string,@Query('code') code: string, @Res({ passthrough: true }) res: Response) {
+    async token(
+        @Query('clientId') clientId: string,
+        @Query('code') code: string,
+        @CurrentActor() actor: AuthenticatedActor,
+        @Res({ passthrough: true }) res: Response
+    ) {
         console.log("AUTH TOKEN CALLED");
         const clientSecret = process.env.HYDRA_CLIENT_SECRET;
-        const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
+        const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code}, actor);
         
         console.log(token.refreshToken);
         res.cookie('refresh_token', token.refreshToken, {
@@ -190,6 +218,7 @@ export class AuthController {
         };
     }
 
+    
 
     @Post('token/revoke')
     @ApiOperation({ summary: 'Revoke access or refresh token' })
@@ -207,6 +236,7 @@ export class AuthController {
 
         return;
     }
+
 
 
     @Post('token/refresh')
