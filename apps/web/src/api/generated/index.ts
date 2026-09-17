@@ -2,6 +2,7 @@ export * from './applications/applications';
 export * from './authentication/authentication';
 export * from './feedbacks/feedbacks';
 export * from './hydra-consent/hydra-consent';
+export * from './logs/logs';
 export * from './oauth2/oauth2';
 export * from './roles/roles';
 export * from './tenants/tenants';

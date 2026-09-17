@@ -7,10 +7,15 @@ import { CreateTenantDto } from './dto/create-tenant.dto';
 import { environment, EnvironmentRow } from './env/environment.schema';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
+import { LogsService } from '../logs/logs.service';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 @Injectable()
 export class TenantsService {
-    constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
+    constructor(
+        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        private readonly logsService: LogsService,
+    ) {}
 
     async getCurrent(idDev: string): Promise<TenantRow> {
         const [tenant] = await this.db
@@ -42,33 +47,65 @@ export class TenantsService {
         console.log(devTenant);
 
         if (!devTenant) {
-            throw new NotFoundException(`Tenant ${idTenant} not found for user ${idDev}.`);
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to switch active tenant: tenant ${idTenant} not linked to developer`,
+                entityType: 'tenants',
+                entityId: idTenant,
+                actorType: 'developer',
+                actorId: idDev,
+            });
+            throw new NotFoundException(`Tenant ${idTenant} not found for developer ${idDev}.`);
         }
 
-        return this.db.transaction(async (tx) => {
-            // Set all tenants isCurrent columns to false
-            await tx
-                .update(tenants)
-                .set({ isCurrent: false })
-                .where(
-                    inArray(
+        try {
+            const updated = await this.db.transaction(async (tx) => {
+                await tx.update(tenants)
+                    .set({ isCurrent: false })
+                    .where(inArray(
                         tenants.idTenant,
-                        tx
-                            .select({ idTenant: developersTenant.idTenant })
+                        tx.select({ idTenant: developersTenant.idTenant })
                             .from(developersTenant)
                             .where(eq(developersTenant.idDeveloper, idDev)),
-                    ),
-                );
+                    ));
 
-            // Set the targeted one to true
-            const [updated] = await tx
-                .update(tenants)
-                .set({ isCurrent: true, updateDate: new Date() })
-                .where(eq(tenants.idTenant, idTenant))
-                .returning();
+                const [result] = await tx
+                    .update(tenants)
+                    .set({ isCurrent: true, updateDate: new Date() })
+                    .where(eq(tenants.idTenant, idTenant))
+                    .returning();
 
+                return result;
+            });
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Switched active tenant to "${updated.name}"`,
+                entityType: 'tenants',
+                entityId: updated.idTenant,
+                idTenant: updated.idTenant,
+                actorType: 'developer',
+                actorId: idDev,
+            });
             return updated;
-        });
+        }
+        catch (err: any) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to switch active tenant to ${idTenant}`,
+                entityType: 'tenants',
+                entityId: idTenant,
+                actorType: 'developer',
+                actorId: idDev,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 
     async create(dto: CreateTenantDto): Promise<TenantRow> {
@@ -77,9 +114,29 @@ export class TenantsService {
                 .insert(tenants)
                 .values(dto as NewTenantRow)
                 .returning();
-            
+
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Created tenant "${tenant.name}"`,
+                entityType: 'tenants',
+                entityId: tenant.idTenant,
+                idTenant: tenant.idTenant,
+                actorType: 'developer',
+                actorId: dto.idDev,
+            });
             return tenant;
-        } catch (err: any) {
+        }
+        catch (err: any) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to create tenant "${dto.name}"`,
+                entityType: 'tenants',
+                actorType: 'developer',
+                actorId: dto.idDev,
+                metadata: { error: err.message, code: err.code },
+            });
             throw err;
         }
     }
@@ -156,19 +213,71 @@ export class TenantsService {
         return user ?? null;
     }
 
-    async update(idTenant: string, dto: UpdateTenantDto): Promise<TenantRow> {
-        await this.findById(idTenant);
+    async update(idTenant: string, dto: UpdateTenantDto, actor: AuthenticatedActor): Promise<TenantRow> {
+       await this.findById(idTenant);
 
-        const [updated] = await this.db
-            .update(tenants)
-            .set({ ...dto, updateDate: new Date() })
-            .where(eq(tenants.idTenant, idTenant))
-            .returning();
+        try {
+            const [updated] = await this.db
+                .update(tenants)
+                .set({ ...dto, updateDate: new Date() })
+                .where(eq(tenants.idTenant, idTenant))
+                .returning();
+            
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Updated tenant "${updated.name}"`,
+                entityType: 'tenants',
+                entityId: updated.idTenant,
+                idTenant: updated.idTenant,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { changes: dto },
+            });
 
-        return updated;
+            return updated;
+        } catch (err: any) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to update tenant ${idTenant}`,
+                entityType: 'tenants',
+                entityId: idTenant,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
     
-    async delete(idTenant: string): Promise<void> {
-        await this.db.delete(tenants).where(eq(tenants.idTenant, idTenant));
+    async delete(idTenant: string, actor: AuthenticatedActor): Promise<void> {
+        const tenant = await this.findById(idTenant);
+
+        try {
+            await this.db.delete(tenants).where(eq(tenants.idTenant, idTenant));
+
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Deleted tenant "${tenant?.name ?? idTenant}"`,
+                entityType: 'tenants',
+                entityId: idTenant,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
+        } catch (err: any) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to delete tenant ${idTenant}`,
+                entityType: 'tenants',
+                entityId: idTenant,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 }

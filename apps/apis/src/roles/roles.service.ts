@@ -8,16 +8,19 @@ import { rolesUser } from './roles-user.schema';
 import { ApplicationsService } from '../applications/applications.service';
 import { TenantsService } from '../tenants/tenants.service';
 import { TenantRow, tenants } from '../tenants/tenants.schema';
+import { LogsService } from '../logs/logs.service';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 @Injectable()
 export class RolesService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly tenantsService: TenantsService,
-        private readonly appService: ApplicationsService
+        private readonly appService: ApplicationsService,
+        private readonly logsService: LogsService,
     ) {}
 
-    async createRole(idApp: string, dto: CreateRoleDto): Promise<RoleRow> {
+    async createRole(idApp: string, dto: CreateRoleDto, actor: AuthenticatedActor): Promise<RoleRow> {
         await this.assertOwnership(idApp, dto.idTenant);
 
         try {
@@ -25,9 +28,35 @@ export class RolesService {
                 .insert(roles)
                 .values({ idApplication: idApp, name: dto.name, description: dto.description })
                 .returning();
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Create role "${role.name}"`,
+                entityType: 'roles',
+                actorType: actor.type,
+                actorId: actor.id,
+                entityId: role.idRole,
+                idApplication: idApp,
+                idTenant: dto.idTenant,
+            });
             return role;
         }
         catch (err: any) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to create role "${dto.name}"`,
+                entityType: 'roles',
+                actorType: actor.type,
+                actorId: actor.id,
+                idApplication: idApp,
+                idTenant: dto.idTenant,
+                metadata: { error: err.message, code: err.code },
+            });
+
             if (err.code === '23505') {
                 throw new ConflictException('Role\'s name already taken in this application.');
             }
@@ -79,20 +108,20 @@ export class RolesService {
             .where(eq(roles.idApplication, idApplication));
     }
 
-    async assignDevRole(idUser: string) {
-        const adminTenant: TenantRow = await this.tenantsService.findAdminTenant();
+    // async assignDevRole(idUser: string) {
+    //     const adminTenant: TenantRow = await this.tenantsService.findAdminTenant();
 
-        const apps: ApplicationRow[] = await this.appService.findAllByIdTenant(adminTenant.idTenant);
-        const adminApp: ApplicationRow = apps[0]; 
+    //     const apps: ApplicationRow[] = await this.appService.findAllByIdTenant(adminTenant.idTenant);
+    //     const adminApp: ApplicationRow = apps[0]; 
         
-        const roles: RoleRow[] = await this.findRolesByApplication(adminApp.idApplication, adminTenant.idTenant);
-        const devRole: RoleRow = roles[1]; 
+    //     const roles: RoleRow[] = await this.findRolesByApplication(adminApp.idApplication, adminTenant.idTenant);
+    //     const devRole: RoleRow = roles[1]; 
 
-        await this.assignRole(adminApp.idApplication, adminTenant.idTenant, idUser, devRole.idRole)
-    }
+    //     await this.assignRole(adminApp.idApplication, adminTenant.idTenant, idUser, devRole.idRole)
+    // }
 
     // create roles-user in db
-    async assignRole(idApplication: string, idTenant: string, idUser: string, idRole: string) {
+    async assignRole(idApplication: string, idTenant: string, idUser: string, idRole: string, actor: AuthenticatedActor) {
         await this.assertOwnership(idApplication, idTenant);
 
         const [role] = await this.db
@@ -101,6 +130,19 @@ export class RolesService {
             .where(and(eq(roles.idRole, idRole), eq(roles.idApplication, idApplication)));
 
         if (!role) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Attempted to assign non-existent role`,
+                entityType: 'roles_user',
+                idUser: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+                idApplication: idApplication,
+                idTenant: idTenant,
+                metadata: { attemptedRoleId: idRole },
+            });
             throw new NotFoundException("Role doesn\' exist in this application");
         }
 
@@ -108,6 +150,19 @@ export class RolesService {
             .insert(rolesUser)
             .values({ idUser, idRole })
             .onConflictDoNothing();
+
+        // LOGS
+        await this.logsService.record({
+            status: 'SUCCESS',
+            type: 'API_OPERATION',
+            description: `Assigned role "${role.name}" to user`,
+            entityType: 'roles_user',
+            actorType: actor.type,
+            actorId: actor.id,
+            idUser: idUser,
+            idApplication: idApplication,
+            idTenant: idTenant,
+        });
 
         return { message: 'Role set successfuly.' };
     }

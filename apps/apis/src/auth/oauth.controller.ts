@@ -7,6 +7,7 @@ import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
+import { type AuthenticatedActor, CurrentActor } from "./decorator/current-actor.decorator";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')

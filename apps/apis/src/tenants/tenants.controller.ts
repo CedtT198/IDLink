@@ -17,6 +17,7 @@ import { UsersService } from '../users/users.service';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
 import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 export class SetCurrentTenantDto {
     @ApiProperty()
@@ -118,15 +119,19 @@ export class TenantsController {
 
     @Patch(':id')
     @ApiOperation({ summary: 'Edit one tenant by his ID' })
-    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTenantDto): Promise<Tenant> {
-        const result = this.tenantsService.update(id, dto);
+    update(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdateTenantDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Tenant> {
+        const result = this.tenantsService.update(id, dto, actor);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one tenant by his ID' })
-    delete(@Param('id', ParseUUIDPipe) id: string) {
-        return this.tenantsService.delete(id);
+    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor) {
+        return this.tenantsService.delete(id, actor);
     }
 }

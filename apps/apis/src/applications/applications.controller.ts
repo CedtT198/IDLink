@@ -11,6 +11,7 @@ import { Application } from './applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { ApplicationType } from './type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('Applications')
 // @UseGuards(HydraIntrospectionGuard, RolesGuard)
@@ -24,9 +25,9 @@ export class ApplicationsController{
 
     @Post()
     @ApiOperation({ summary: 'Create an application' })
-    create(@Body() dto: CreateApplicationDto): Promise<CreateApplicationResult> {
+    async create(@Body() dto: CreateApplicationDto, @CurrentActor() actor: AuthenticatedActor): Promise<CreateApplicationResult> {
         console.log('CREATE APPLICATION CALLED');
-        return this.applicationsService.create(dto);
+        return await this.applicationsService.create(dto, actor);
     }
 
     @Get()
@@ -56,15 +57,19 @@ export class ApplicationsController{
 
     @Patch(':id')
     @ApiOperation({ summary: 'Edit one application by his ID' })
-    update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateApplicationDto): Promise<Application> {
-        const result = this.applicationsService.update(id, dto);
+    update(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdateApplicationDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Application> {
+        const result = this.applicationsService.update(id, dto, actor);
         return toApiResponse<Promise<Application>>(result);
     }
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one application by his ID' })
-    delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-        return this.applicationsService.delete(id);
+    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+        return this.applicationsService.delete(id, actor);
     }
 }

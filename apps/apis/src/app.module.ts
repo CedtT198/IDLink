@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { HydraModule } from './hydra/hydra.module';
 import { RolesModule } from './roles/roles.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
+import { LogsModule } from './logs/logs.module';
 
 @Module({
     imports: [
@@ -22,6 +23,7 @@ import { FeedbacksModule } from './feedbacks/feedbacks.module';
         TenantsModule,
         ApplicationModule,
         FeedbacksModule,
+        LogsModule,
         RolesModule,
         AuthModule
     ]

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
 import { RolesService } from './roles.service';
@@ -7,19 +7,19 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from './decorator/roles.decorator';
 import { Role } from './roles.schema';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('Roles')
 // @UseGuards(HydraIntrospectionGuard, RolesGuard)
 // @Roles('owner', 'developer')
-@ApiHeader({ name: 'x-tenant-id', description: 'Your tenant — proves that you are the owner of the application.' })
 @Controller()
 export class RolesController {
     constructor(private readonly rolesService: RolesService) {}
 
     @Post('applications/:idApplication/roles')
     @ApiOperation({ summary: 'Create role for an application' })
-    create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Body() dto: CreateRoleDto): Promise<Role> {
-        return this.rolesService.createRole(idApplication, dto);
+    create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Body() dto: CreateRoleDto, @CurrentActor() actor: AuthenticatedActor): Promise<Role> {
+        return this.rolesService.createRole(idApplication, dto, actor);
     }
 
     @Get('tenants/:idTenant/roles')
@@ -38,7 +38,13 @@ export class RolesController {
 
     @Post('applications/:idApplication/users/:idUser/roles/assign')
     @ApiOperation({ summary: 'Assign role to an existing user using IDs' })
-    assign(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Param('idUser', ParseUUIDPipe) idUser: string, @Headers('x-tenant-id') idTenant: string, @Body() dto: AssignRoleDto) {
-        return this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole);
+    assign(
+        @Param('idApplication', ParseUUIDPipe) idApplication: string,
+        @Param('idUser', ParseUUIDPipe) idUser: string,
+        @Headers('x-tenant-id') idTenant: string,
+        @Body() dto: AssignRoleDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ) {
+        return this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole, actor);
     }
 }

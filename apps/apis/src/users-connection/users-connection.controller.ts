@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { UsersConnectionService } from './users-connection.service';
 import { CurrentUser } from './decorator/current-user.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('Users connections')
 @Controller('me/identities')
@@ -23,8 +24,12 @@ export class UsersConnectionController {
 
     @Delete(':provider')
     @ApiOperation({ summary: 'Create user connection with another provider' })
-    async unlinkIdentity(@CurrentUser() user: { idUser: string }, @Param('provider') provider: string) {
-        await this.usersConnectionService.unlink(user.idUser, provider);
+    async unlinkIdentity(
+        @CurrentUser() user: { idUser: string },
+        @Param('provider') provider: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ) {
+        await this.usersConnectionService.unlink(user.idUser, provider, actor);
         return { success: true };
     }
 }

@@ -1,6 +1,5 @@
 import { useUsersControllerFindById } from "@/api/generated";
 import { Copy } from "@/components/images/Copy";
-import { ListLogs } from "@/components/logs/ListLogs";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import UserAvatar from "@/components/ui/UserAvatar";
@@ -69,7 +68,7 @@ export function User() {
                 <div className="tab-content">
                     {/* Activity */}
                     <div className="tab-pane fade show active" id="navs-justified-activity" role="tabpanel">
-                        <ListLogs />
+                        {/* <ListLogs /> */}
                     </div>
                     {/* Settings */}
                     <div className="tab-pane fade" id="navs-justified-settings" role="tabpanel">

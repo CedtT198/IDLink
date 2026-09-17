@@ -6,11 +6,13 @@ import { HydraModule } from "../hydra/hydra.module";
 import { ApplicationModule } from "../applications/applications.module";
 import { UsersModule } from "../users/users.module";
 import { DevelopersTenantService } from "../tenant-developers/developers-tenant.service";
+import { LogsService } from "../logs/logs.service";
+import { LogsModule } from "../logs/logs.module";
 
 @Module({
-    imports: [DatabaseModule, HydraModule, ApplicationModule, forwardRef(() => UsersModule)],
+    imports: [DatabaseModule, HydraModule, ApplicationModule, forwardRef(() => UsersModule), LogsModule],
     controllers: [TenantsController],
-    providers: [TenantsService, DevelopersTenantService],
+    providers: [TenantsService, DevelopersTenantService, LogsService],
     exports: [TenantsService, DevelopersTenantService]
 })
 export class TenantsModule{}
