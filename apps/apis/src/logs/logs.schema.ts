@@ -21,6 +21,7 @@ export const logTypeEnum = pgEnum('log_type', [
     'API_OPERATION',
     'AUTH',
     'SYSTEM',
+    'SECURITY'
 ]);
 
 export const actorTypeEnum = pgEnum('actor_type', [

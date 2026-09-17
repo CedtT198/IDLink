@@ -41,7 +41,6 @@ export class RolesService {
                 idApplication: idApp,
                 idTenant: dto.idTenant,
             });
-
             return role;
         }
         catch (err: any) {

@@ -64,18 +64,16 @@ export class ApplicationsService {
         return app;
     }
 
-    async validateAppCredentials(clientId: string, clientSecret: string, actor: AuthenticatedActor): Promise<ApplicationRow> {
+    async validateAppCredentials(clientId: string, clientSecret: string): Promise<ApplicationRow> {
         const app = await this.findByClientId(clientId);
 
         if (!app) {
             // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'SYSTEM',
+                type: 'SECURITY',
                 description: 'OAuth client authentication failed: unknown client_id',
-                entityType: 'applications',
-                actorType: actor.type,
-                actorId: actor.id,
+                entityType: 'applications'
             });
             throw new UnauthorizedException('Invalid Oauth credentials. This application doesn\'t exist.');
         }
@@ -85,14 +83,14 @@ export class ApplicationsService {
             // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
-                type: 'SYSTEM',
+                type: 'SECURITY',
                 description: `OAuth client authentication failed: invalid secret for "${app.name}"`,
                 entityType: 'applications',
                 entityId: app.idApplication,
                 idApplication: app.idApplication,
                 idTenant: app.idTenant,
-                actorType: actor.type,
-                actorId: actor.id,
+                // actorType: actor.type,
+                // actorId: actor.id,
             });
             throw new UnauthorizedException('Invalid Oauth credentials. This application doesn\'t exist.');
         }
@@ -106,8 +104,8 @@ export class ApplicationsService {
             entityId: app.idApplication,
             idApplication: app.idApplication,
             idTenant: app.idTenant,
-            actorType: actor.type,
-            actorId: actor.id,
+            // actorType: actor.type,
+            // actorId: actor.id,
         });
 
         return app;

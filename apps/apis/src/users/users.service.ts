@@ -7,10 +7,15 @@ import { UserRow, users, NewUserRow } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { usersApplication } from '../users-application/users-application.schema';
 import { applications } from '../applications/applications.schema';
+import { LogsService } from '../logs/logs.service';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 @Injectable()
 export class UsersService {
-    constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
+    constructor(
+        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        private readonly logsService: LogsService
+    ) {}
 
 
     // USER
@@ -40,16 +45,37 @@ export class UsersService {
             .where(conditions.length ? conditions[0] : undefined);
     }
 
-    async create(dto: CreateUserDto): Promise<UserRow> {
+    async create(dto: CreateUserDto, actor: AuthenticatedActor): Promise<UserRow> {
         try {
             const [user] = await this.db
                 .insert(users)
                 .values(dto as NewUserRow)
                 .returning();
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `New user account "${user.email}"`,
+                entityType: 'users',
+                entityId: user.idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
             return user;
         } catch (err: any) {
-            console.log('ERROR CREATING USER\n');
             const pgCode = err.code ?? err.cause?.code;
+
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to create user "${dto.email}"`,
+                entityType: 'users',
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message, code: pgCode },
+            });
 
             if (pgCode === '23505') {
                 throw new ConflictException('This email has already an existing account.');
@@ -107,20 +133,75 @@ export class UsersService {
         return user ?? null;
     }
 
-    async update(idUser: string, dto: UpdateUserDto): Promise<UserRow> {
+    async update(idUser: string, dto: UpdateUserDto, actor: AuthenticatedActor): Promise<UserRow> {
         await this.findById(idUser);
 
-        const [updated] = await this.db
-            .update(users)
-            .set({ ...dto, updateDate: new Date() })
-            .where(eq(users.idUser, idUser))
-            .returning();
+        try {
+            const [updated] = await this.db
+                .update(users)
+                .set({ ...dto, updateDate: new Date() })
+                .where(eq(users.idUser, idUser))
+                .returning();
 
-        return updated;
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Updated user "${updated.email}"`,
+                entityType: 'users',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { changes: dto },
+            });
+            return updated;
+        }
+        catch (err: any) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to update user ${idUser}`,
+                entityType: 'users',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 
-    async delete(idUser: string): Promise<void> {
-        // await this.findById(idUser);
-        await this.db.delete(users).where(eq(users.idUser, idUser));
+    async delete(idUser: string, actor: AuthenticatedActor): Promise<void> {
+        const user = await this.findById(idUser);
+
+        try {
+            await this.db.delete(users).where(eq(users.idUser, idUser));
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Deleted user "${user?.email ?? idUser}"`,
+                entityType: 'users',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
+        }
+        catch (err: any) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to delete user ${idUser}`,
+                entityType: 'users',
+                entityId: idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 }

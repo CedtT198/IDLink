@@ -13,4 +13,5 @@ export const LogType = {
   API_OPERATION: 'API_OPERATION',
   AUTH: 'AUTH',
   SYSTEM: 'SYSTEM',
+  SECURITY: 'SECURITY',
 } as const;

@@ -57,7 +57,7 @@ idDeveloper?: string;
 page?: number;
 /**
  * Number of logs to return per page
- * @minimum 1
+ * @minimum 10
  */
 limit?: number;
 /**

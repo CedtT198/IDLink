@@ -4,10 +4,15 @@ import { DRIZZLE, type DrizzleDB } from "../../database/database.module";
 import { CreateUserDto } from "../dto/create-user.dto";
 import { UpdateUserDto } from "../dto/update-user.dto";
 import { DeveloperRow, developers, NewDeveloperRow } from "./developers.schema";
+import { LogsService } from "../../logs/logs.service";
+import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
 
 @Injectable()
 export class DevelopersService {
-    constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
+    constructor(
+        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        private readonly logsService: LogsService
+    ) {}
 
 
     async findById(idDev: string): Promise<DeveloperRow> {
@@ -28,8 +33,20 @@ export class DevelopersService {
                 .insert(developers)
                 .values(dto as NewDeveloperRow)
                 .returning();
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Created developer account "${developer.email}"`,
+                entityType: 'developers',
+                entityId: developer.idDeveloper,
+                actorType: 'developer',
+                actorId: developer.idDeveloper,
+            });
             return developer;
-        } catch (err: any) {
+        }
+        catch (err: any) {
             console.log('ERROR CREATING DEV\n');
             const pgCode = err.code ?? err.cause?.code;
 
@@ -42,15 +59,43 @@ export class DevelopersService {
         }
     }
     
-    async update(idDev: string, dto: UpdateUserDto): Promise<DeveloperRow> {
+    async update(idDev: string, dto: UpdateUserDto, actor: AuthenticatedActor): Promise<DeveloperRow> {
         await this.findById(idDev);
 
-        const [updated] = await this.db
-            .update(developers)
-            .set({ ...dto, updateDate: new Date() })
-            .where(eq(developers.idDeveloper, idDev))
-            .returning();
+        try {
+            const [updated] = await this.db
+                .update(developers)
+                .set({ ...dto, updateDate: new Date() })
+                .where(eq(developers.idDeveloper, idDev))
+                .returning();
 
-        return updated;
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Updated developer "${updated.email}"`,
+                entityType: 'developers',
+                entityId: idDev,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { changes: dto },
+            });
+
+            return updated;
+        }
+        catch (err: any) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to update developer ${idDev}`,
+                entityType: 'developers',
+                entityId: idDev,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 }

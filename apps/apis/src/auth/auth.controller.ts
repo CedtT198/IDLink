@@ -7,7 +7,7 @@ import { HydraAdminService } from "../hydra/hydra-admin.service";
 import passport from "passport";
 import { ApplicationsService } from "../applications/applications.service";
 import { OauthController } from "./oauth.controller";
-import { UsersConnectionService } from "../connection/users-connection.service";
+import { UsersConnectionService } from "../users-connection/users-connection.service";
 import { UsersService } from "../users/users.service";
 import { DevelopersService } from "../users/developers/developers.service";
 import { LogsService } from "../logs/logs.service";
@@ -143,7 +143,9 @@ export class AuthController {
         if (identityType === 'developer') {
             console.log("dev log");
             const dev = await this.credentialsService.validateDevCredentials(dto.email, dto.password);
-            await this.devService.update(dev.idDeveloper, { latestLog: new Date() });
+            
+            const selfActor: AuthenticatedActor = { type: 'developer', id: dev.idDeveloper, roles: [] };
+            await this.devService.update(dev.idDeveloper, { latestLog: new Date() }, selfActor);
 
             const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
                 context: { identityType: identityType}, rememberFor: remember
@@ -165,13 +167,14 @@ export class AuthController {
         // end-user env
         console.log("client log");
         const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password);
-        await this.userService.update(user.idUser, { latestLog: new Date() });
+        const selfActor: AuthenticatedActor = { type: 'user', id: user.idUser, roles: [] };
+        await this.userService.update(user.idUser, { latestLog: new Date() }, selfActor);
         await this.connectionService.link({
             idUser: user.idUser,
             provider: 'local',
             providerId: user.idUser,
             emailAtProvider: user.email,
-        });
+        }, selfActor);
 
         const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
             context: { identityType: identityType }, rememberFor: remember
@@ -198,12 +201,11 @@ export class AuthController {
     async token(
         @Query('clientId') clientId: string,
         @Query('code') code: string,
-        @CurrentActor() actor: AuthenticatedActor,
         @Res({ passthrough: true }) res: Response
     ) {
         console.log("AUTH TOKEN CALLED");
         const clientSecret = process.env.HYDRA_CLIENT_SECRET;
-        const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code}, actor);
+        const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
         
         console.log(token.refreshToken);
         res.cookie('refresh_token', token.refreshToken, {

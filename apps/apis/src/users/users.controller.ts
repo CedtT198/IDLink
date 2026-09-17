@@ -14,6 +14,7 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('User & dev')
 @Controller()
@@ -93,8 +94,12 @@ export class UsersController {
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
-    updateDev(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<Developer>  {
-        const result = this.devService.update(id, dto);
+    updateDev(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdateUserDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Developer>  {
+        const result = this.devService.update(id, dto, actor);
         return toApiResponse<Promise<Developer>>(result)
     }
 
@@ -102,9 +107,13 @@ export class UsersController {
     //USER
     @Post('applications/:idApplication/user')
     @ApiOperation({ summary: 'Create new user from UI' })
-    async createUser(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
+    async createUser(
+        @Param('idApplication', ParseUUIDPipe) id: string,
+        @Body() dto: SignupDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<User>  {
         console.log('Create new user');
-        const user = await this.usersService.create(dto);
+        const user = await this.usersService.create(dto, actor);
         await this.credentialsService.setUserPassword(user.idUser, dto.password);
         await this.usersAppService.create({idApplication: id, idUser: user.idUser});
         
@@ -140,8 +149,12 @@ export class UsersController {
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
     @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
-    updateUser(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserDto): Promise<User>  {
-        const result = this.usersService.update(id, dto);
+    updateUser(
+        @Param('id', ParseUUIDPipe) id: string,
+        @Body() dto: UpdateUserDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<User>  {
+        const result = this.usersService.update(id, dto, actor);
         return toApiResponse<Promise<User>>(result)
     }
 
@@ -150,7 +163,7 @@ export class UsersController {
     @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
-    delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-        return this.usersService.delete(id);
+    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+        return this.usersService.delete(id, actor);
     }
 }

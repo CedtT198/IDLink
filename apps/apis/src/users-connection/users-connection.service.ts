@@ -29,13 +29,25 @@ export class UsersConnectionService {
         private readonly logsService: LogsService,
     ) {}
 
-    async findOrCreateUserConnection(profile: ExternalProfile, actor: AuthenticatedActor): Promise<UserRow> {
+    async findOrCreateUserConnection(profile: ExternalProfile): Promise<UserRow> {
         // 1 - check if user got IdP connection ?
         const existingConnection = await this.findByProvider(profile.provider, profile.providerId);
 
         if (existingConnection) {
             await this.updateLastUsedDate(existingConnection.idConnection);
-            return await this.usersService.findById(existingConnection.idUser);
+            const user = await this.usersService.findById(existingConnection.idUser);
+
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `User authenticated via "${profile.provider}" (existing connection)`,
+                entityType: 'users_connection',
+                entityId: existingConnection.idConnection,
+                actorType: 'user',
+                actorId: user.idUser,
+            });
+            return user;
         }
 
         // 2. check if user actually exists
@@ -50,6 +62,8 @@ export class UsersConnectionService {
         }
 
         // 3. If user doesnt exist, we create it
+        const selfActor: AuthenticatedActor = { type: 'user', id: user!.idUser, roles: [] };
+        const isNewAccount = !user;
         if (!user) {
             user = await this.usersService.create({
                 email: profile.email,
@@ -57,10 +71,7 @@ export class UsersConnectionService {
                 name: profile.lastName!,
                 firstName: profile.firstName!,
                 avatarUrl: profile.avatarUrl,
-            });
-
-            // assign the role 'developer' for all new users
-            // await this.rolesService.assignDevRole(user.idUser);
+            }, selfActor);
         }
 
         // exist or not, we always create the IdP new line
@@ -70,23 +81,60 @@ export class UsersConnectionService {
             providerId: profile.providerId,
             emailAtProvider: profile.email,
             rawProfile: profile.rawProfile
-        });
+        }, selfActor);
 
+        // LOGS
+        await this.logsService.record({
+            status: 'SUCCESS',
+            type: 'AUTH',
+            description: `User authenticated via "${profile.provider}" (${isNewAccount ? 'new account' : 'linked to existing account'})`,
+            entityType: 'users',
+            entityId: user.idUser,
+            actorType: 'user',
+            actorId: user.idUser,
+        });
         return user;
     }
 
     async link(dto: CreateUsersConnectionDto, actor: AuthenticatedActor): Promise<UserConnectionRow> {
-        const [conn] = await this.db
-            .insert(usersConnection)
-            .values(dto as NewUserConnectionRow)
-            .onConflictDoUpdate({
-                target: [usersConnection.idUser, usersConnection.provider],
-                set: {
-                    lastUsedAt: new Date(),
-                },
-            })
-            .returning();
-        return conn;
+        try {
+            const [conn] = await this.db
+                .insert(usersConnection)
+                .values(dto as NewUserConnectionRow)
+                .onConflictDoUpdate({
+                    target: [usersConnection.idUser, usersConnection.provider],
+                    set: {
+                        lastUsedAt: new Date(),
+                    },
+                })
+                .returning();
+                
+            // LOGS
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Linked "${dto.provider}" connection to user`,
+                entityType: 'users_connection',
+                entityId: conn.idConnection,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
+            return conn;
+        }
+        catch (err: any) {
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to link "${dto.provider}" connection for user ${dto.idUser}`,
+                entityType: 'users_connection',
+                entityId: dto.idUser,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
     
     async unlink(idUser: string, provider: string, actor: AuthenticatedActor): Promise<void> {
@@ -97,7 +145,7 @@ export class UsersConnectionService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to delete connection for user ${idUser}`,
+                description: `Failed to delete connection for user ${idUser}: cannot unlink the last connection.`,
                 entityType: 'users_connection',
                 entityId: idUser,
                 actorType: actor.type,
@@ -132,9 +180,9 @@ export class UsersConnectionService {
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'API_OPERATION',
-            description: `Deleting connection "${provider}" for user "${usersConnection.idUser}"`,
+            description: `Deleting connection "${provider}" for user "${idUser}"`,
             entityType: 'users_connection',
-            entityId: idUser,
+            entityId: target.idConnection,
             actorType: actor.type,
             actorId: actor.id,
         });
@@ -167,8 +215,31 @@ export class UsersConnectionService {
             .where(eq(usersConnection.idConnection, idConnection));
     }
 
-    async delete(idConnection: string): Promise<void> {
-        // await this.findById(idConnection);
-        await this.db.delete(usersConnection).where(eq(usersConnection.idConnection, idConnection));
+    async delete(idConnection: string, actor: AuthenticatedActor): Promise<void> {
+        try {
+            await this.db.delete(usersConnection).where(eq(usersConnection.idConnection, idConnection));
+
+            await this.logsService.record({
+                status: 'SUCCESS',
+                type: 'API_OPERATION',
+                description: `Deleted connection ${idConnection}`,
+                entityType: 'users_connection',
+                entityId: idConnection,
+                actorType: actor.type,
+                actorId: actor.id,
+            });
+        } catch (err: any) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to delete connection ${idConnection}`,
+                entityType: 'users_connection',
+                entityId: idConnection,
+                actorType: actor.type,
+                actorId: actor.id,
+                metadata: { error: err.message },
+            });
+            throw err;
+        }
     }
 }

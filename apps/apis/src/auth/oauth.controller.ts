@@ -87,9 +87,9 @@ export class OauthController {
 
     @Post('token')
     @ApiOperation({ summary: 'Exchange the ory hydra code for the tokens' })
-    async token(@Body() dto: TokenDto, @CurrentActor() actor: AuthenticatedActor) {
+    async token(@Body() dto: TokenDto) {
         console.log("OAUTH2 TOKEN CALLED");
-        await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret, actor);
+        await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret);
 
         const stored = await this.sessionStore.get<CodeSession>(`code:${dto.code}`);
         if (!stored || stored.developerClientId !== dto.clientId) {

@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class FilterLogsDto {
     @ApiProperty({ example: 'login', description: 'Search term used to filter logs by relevant text or content' })
@@ -14,7 +15,7 @@ export class FilterLogsDto {
     
     @ApiProperty({ example: 'LOGIN', description: 'Filter logs by event type' })
     @IsOptional()
-    @IsIn(['API_OPERATION', 'AUTH', 'SYSTEM'])
+    @IsIn(['API_OPERATION', 'AUTH', 'SYSTEM', 'SECURITY'])
     @IsString()
     type?: string;
 
@@ -55,14 +56,14 @@ export class FilterLogsDto {
 
     @ApiProperty({ example: 1, default: 1, description: 'Page number for paginated results', minimum: 1 })
     @IsOptional()
-    @IsInt()
+    @Type(() => Number)
     @Min(1)
     page: number = 1;
 
-    @ApiProperty({ example: 10, default: 10, description: 'Number of logs to return per page', minimum: 1 })
+    @ApiProperty({ example: 10, default: 10, description: 'Number of logs to return per page', minimum: 10 })
     @IsOptional()
-    @IsInt()
-    @Min(1)
+    @Type(() => Number)
+    @Min(10)
     limit: number = 10;
 
     @ApiProperty({ example: '2026-01-01T00:00:00.000Z', description: 'Filter logs created on or after this date' })

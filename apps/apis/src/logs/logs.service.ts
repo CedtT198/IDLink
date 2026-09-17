@@ -24,6 +24,7 @@ export class LogsService {
      */
 
     async record(data: NewLogRow) {
+        console.log(data.description);
         try {
             const [created] = await this.db
                 .insert(logs)

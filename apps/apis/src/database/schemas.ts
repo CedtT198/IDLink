@@ -19,7 +19,7 @@ export * from '../roles/roles.schema';
 export * from '../users/users.schema';
 export * from '../users-application/users-application.schema';
 export * from '../roles/roles-user.schema';
-export * from '../connection/users-connection.schema';
+export * from '../users-connection/users-connection.schema';
 export * from '../credentials/user-credentials.schema';
 // export * from '../sessions.schema';
 

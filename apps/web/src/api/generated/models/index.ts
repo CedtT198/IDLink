@@ -30,6 +30,7 @@ export * from './log';
 export * from './logActorType';
 export * from './loginDto';
 export * from './logMetadata';
+export * from './logsControllerFindAll200';
 export * from './logsControllerFindAllActorType';
 export * from './logsControllerFindAllParams';
 export * from './logsControllerFindAllStatus';
