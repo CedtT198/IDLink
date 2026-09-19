@@ -92,7 +92,7 @@ export class UsersController {
     
     @Patch('developers/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @Roles('owner', 'developer')
+    // @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
     updateDev(
         @Param('id', ParseUUIDPipe) id: string,
@@ -123,7 +123,7 @@ export class UsersController {
 
     @Get('users')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @Roles('owner')
+    // @Roles('owner')
     @ApiOperation({ summary: 'Get list of all users paginated with filter: find by email)' })
     findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string): Promise<PaginatedResult<User>> {
         const results = this.usersService.findAll(
@@ -136,7 +136,7 @@ export class UsersController {
 
     @Get('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @Roles('owner', 'developer')
+    // @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Get one user by his ID' })
     async findById(@Param('id', ParseUUIDPipe) id: string): Promise<User>  {
         console.log('USER BY ID CALLED');
@@ -147,7 +147,7 @@ export class UsersController {
 
     @Patch('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @Roles('owner', 'developer')
+    // @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
     updateUser(
         @Param('id', ParseUUIDPipe) id: string,
@@ -160,7 +160,7 @@ export class UsersController {
 
     @Delete('users/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @Roles('owner', 'developer')
+    // @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
     delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {

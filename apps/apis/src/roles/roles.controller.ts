@@ -10,7 +10,7 @@ import { Role } from './roles.schema';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('Roles')
-// @UseGuards(HydraIntrospectionGuard, RolesGuard)
+@UseGuards(HydraIntrospectionGuard, RolesGuard)
 // @Roles('owner', 'developer')
 @Controller()
 export class RolesController {

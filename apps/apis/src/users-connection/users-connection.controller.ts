@@ -5,9 +5,9 @@ import { UsersConnectionService } from './users-connection.service';
 import { CurrentUser } from './decorator/current-user.decorator';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
+@UseGuards(HydraIntrospectionGuard)
 @ApiTags('Users connections')
 @Controller('me/identities')
-@UseGuards(HydraIntrospectionGuard)
 export class UsersConnectionController {
     constructor(private readonly usersConnectionService: UsersConnectionService) {}
 

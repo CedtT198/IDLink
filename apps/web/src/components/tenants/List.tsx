@@ -1,11 +1,12 @@
 import type { Environment, Tenant } from "@/api/generated/models";
 import { Link, useNavigate } from "react-router-dom";
 import LoadingScreen from "../ui/LoadingScreen";
-import { useTenantsControllerFindAllEnvironments, useTenantsControllerSetCurrentTenant } from "@/api/generated";
+import { getTenantsControllerFindAllDevTenantsQueryKey, useTenantsControllerFindAllEnvironments, useTenantsControllerSetCurrentTenant } from "@/api/generated";
 import { useErrorToast, useToast } from "../providers/ToastProvider";
 import { useTenantStore } from "@/store/tenant-store";
 import { axiosError } from "@/api/axios-instance";
 import { useAuthStore } from "@/store/auth-store";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface Props {
     tenants: Tenant[]
@@ -23,12 +24,17 @@ export function List({tenants}: Props) {
     const { setInfo, setError } = useToast();
     const navigate = useNavigate();
 
+    const queryClient = useQueryClient();
     const { mutate, isPending } = useTenantsControllerSetCurrentTenant({
         mutation: {
-            onSuccess: (data) => {
+            onSuccess: async (data) => {
                 useTenantStore.getState().setCurrentTenant(data);
                 setInfo(`Switched to ${data.friendlyName}, redirecting to dashboard.`);
-                navigate('/dashboard/tenants', { replace: true})
+                navigate('/dashboard/tenants', { replace: true});
+
+                await queryClient.invalidateQueries({
+                    queryKey: getTenantsControllerFindAllDevTenantsQueryKey(currentUser.id),
+                });
             },
             onError: (err) => {
                 const msg = axiosError(err);

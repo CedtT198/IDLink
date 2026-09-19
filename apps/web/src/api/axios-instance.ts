@@ -11,7 +11,7 @@ export function axiosError(err: unknown) {
 
 export const AXIOS_INSTANCE = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
-    withCredentials: true,
+    withCredentials: true
 });
 
 AXIOS_INSTANCE.interceptors.request.use((config) => {

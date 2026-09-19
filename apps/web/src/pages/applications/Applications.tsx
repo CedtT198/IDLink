@@ -2,7 +2,7 @@ import { useApplicationsControllerFindAllTypes, useTenantsControllerFindAllAppli
 import type { Application, ApplicationType } from "@/api/generated/models";
 import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import CreateButton from "@/components/applications/CreateButton";
+import CreateButton from "@/components/application/CreateButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { Link } from "react-router-dom";
