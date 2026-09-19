@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 type CreateRoleFormValues = CreateRoleDto & { idApplication: string };
 
@@ -65,33 +66,50 @@ export default function CreateButton() {
                                         <h5 className="modal-title mb-0" id="modalCenterTitle">Create role</h5>
                                     </div>
                                 </div>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label htmlFor="name" className="form-label">Name *</label>
-                                        <input type="text" id="name" className="form-control" {...register('name')} placeholder="Moderator"/>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label htmlFor="idApplication" className="form-label">For which application *</label>
-                                        <select id="idApplication" className="form-select" {...register('idApplication')}>
-                                            {apps.map((app) => (
-                                                <option key={app.idApplication} value={app.idApplication}>
-                                                    {app.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label htmlFor="description" className="form-label">Short description *</label>
-                                        <input type="text" id="description" className="form-control" {...register('description')} placeholder="Manage users accounts."/>
-                                    </div>
-                                    <input type="hidden" {...register('idTenant')} defaultValue={currentTenant.idTenant}/>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-dark" data-bs-dismiss="modal">Close</button>
-                                    <button type="submit" className="btn btn-primary" disabled={isPending}>
-                                        {isPending ? "Creating role..." : "Save"}
-                                    </button>
-                                </div>
+                                {(apps.length == 0 || !apps) ? (
+                                    <>
+                                        <div className="modal-body text-center my-5 py-5">
+                                            <p className="h1 mb-2">No applications found.</p>
+                                            <p className="text-muted">
+                                                Please <Link to='/dashboard/applications' className="text-danger" data-bs-dismiss="modal"> create an application </Link>
+                                                before trying to create a new user.
+                                            </p>
+                                        </div>
+                                        <div className="modal-footer">
+                                            <button type="button" className="btn btn-dark" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </>
+                                ):(
+                                    <>
+                                        <div className="modal-body">
+                                            <div className="mb-3">
+                                                <label htmlFor="name" className="form-label">Name *</label>
+                                                <input type="text" id="name" className="form-control" {...register('name')} placeholder="Moderator"/>
+                                            </div>
+                                            <div className="mb-3">
+                                                <label htmlFor="idApplication" className="form-label">For which application *</label>
+                                                <select id="idApplication" className="form-select" {...register('idApplication')}>
+                                                    {apps.map((app) => (
+                                                        <option key={app.idApplication} value={app.idApplication}>
+                                                            {app.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            <div className="mb-3">
+                                                <label htmlFor="description" className="form-label">Short description *</label>
+                                                <input type="text" id="description" className="form-control" {...register('description')} placeholder="Manage users accounts."/>
+                                            </div>
+                                            <input type="hidden" {...register('idTenant')} defaultValue={currentTenant.idTenant}/>
+                                        </div>
+                                        <div className="modal-footer">
+                                            <button type="button" className="btn btn-dark" data-bs-dismiss="modal">Close</button>
+                                            <button type="submit" className="btn btn-primary" disabled={isPending}>
+                                                {isPending ? "Creating role..." : "Save"}
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </form>

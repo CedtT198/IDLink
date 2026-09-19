@@ -21,6 +21,8 @@ import { Tenant } from '@/pages/tenants/Tenant'
 import { Feedback } from '@/pages/feedback/Feedback'
 import { MyProfile } from '@/pages/users/MyProfile'
 import { User } from '@/pages/users/User'
+import { LoginOverview } from '@/pages/end-user/LoginOverview'
+import { LoginEditor } from '@/pages/end-user/LoginEditor'
 
 
 export const router = createBrowserRouter([
@@ -55,6 +57,8 @@ export const router = createBrowserRouter([
                     { path: 'users', element: <Users/> },
                     { path: 'user/:id', element: <User/>},
                     { path: 'me', element: <MyProfile/> },
+                    { path: 'end-user-login/overview', element: <LoginOverview/> },
+                    { path: 'end-user-login/edit', element: <LoginEditor/> },
                     { path: 'roles', element: <Roles/> },
                     // { path: 'role/:id', element: <Role/> },
                     { path: 'security', element: <Security/> },

@@ -15,8 +15,8 @@ export function Tenant() {
     const { id: idTenant } = useParams<{ id: string }>();
     const { tenant, loadTenant, updating, onUpdate, register, handleSubmit, submit } = useTenantSettingsForm(idTenant);
 
-    if (!idTenant) return <p>Identifiant de tenant manquant.</p>;
-    if (!tenant) return <p>Tenant introuvable.</p>;
+    // if (!idTenant) return <p>Identifiant de tenant manquant.</p>;
+    // if (!tenant) return <p>Tenant introuvable.</p>;
     if (loadTenant || loadEnv) return <LoadingScreen />;
     return(
         <form  onSubmit={handleSubmit(submit)}>

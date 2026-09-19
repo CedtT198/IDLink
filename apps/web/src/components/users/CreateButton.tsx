@@ -8,6 +8,7 @@ import { getTenantsControllerFindAllUsersQueryKey, useTenantsControllerFindAllAp
 import { useTenantStore } from "@/store/tenant-store";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 type CreateUserFormValues = SignupDto & { idApplication: string };
 
@@ -69,71 +70,88 @@ export default function CreateButton() {
                                         {/* <p className="text-muted mb-0">Select the right application cause the working of idlink depends on that.</p> */}
                                     </div>
                                 </div>
-                                <div className="modal-body">
-                                    <div className="mb-3 row">
-                                        <div className="col-6">
-                                            <label htmlFor="name" className="form-label">Name</label>
-                                            <input type="text" className="form-control" id="name" {...register('name')} placeholder="Enter your name"required/>
+                                {(apps.length == 0 || !apps) ? (
+                                    <>
+                                        <div className="modal-body text-center my-5 py-5">
+                                            <p className="h1 mb-2">No applications found.</p>
+                                            <p className="text-muted">
+                                                Please <Link to='' className="text-danger" data-bs-dismiss="modal"> create an application </Link>
+                                                before trying to create a new user.
+                                            </p>
                                         </div>
+                                        <div className="modal-footer">
+                                            <button type="button" className="btn btn-dark" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </>
+                                ):(
+                                    <>
+                                        <div className="modal-body">
+                                            <div className="mb-3 row">
+                                                <div className="col-6">
+                                                    <label htmlFor="name" className="form-label">Name</label>
+                                                    <input type="text" className="form-control" id="name" {...register('name')} placeholder="Enter your name"required/>
+                                                </div>
 
-                                        <div className="col-6">
-                                            <label htmlFor="firstName" className="form-label">First name</label>
-                                            <input type="text" className="form-control" id="firstName" {...register('firstName')} placeholder="Your first name"required/>
-                                        </div>
-                                    </div>
-                
-                                    <div className="mb-3">
-                                        <label htmlFor="email" className="form-label">Email</label>
-                                        <input type="email" className="form-control" id="email" {...register('email')} placeholder="Enter your email" required/>
-                                    </div>
-                
-                                    <div className="mb-3">
-                                        <label htmlFor="phoneNumber" className="form-label">Phone number</label>
-                                        <input type="text" className="form-control" id="phoneNumber" {...register('phoneNumber')} placeholder="+261 34 786 22"/>
-                                        <div id="floatingInputHelp" className="form-text">
-                                            This field is optional.
-                                        </div>
-                                    </div>
-                
-                                    <Controller
-                                        name="password"
-                                        control={control}
-                                        rules={{
-                                            required: 'Password required.',
-                                            maxLength: 50,
-                                        }}
-                                        render={({ field }) => (
-                                            <PasswordInput
-                                                id="password"
+                                                <div className="col-6">
+                                                    <label htmlFor="firstName" className="form-label">First name</label>
+                                                    <input type="text" className="form-control" id="firstName" {...register('firstName')} placeholder="Your first name"required/>
+                                                </div>
+                                            </div>
+                        
+                                            <div className="mb-3">
+                                                <label htmlFor="email" className="form-label">Email</label>
+                                                <input type="email" className="form-control" id="email" {...register('email')} placeholder="Enter your email" required/>
+                                            </div>
+                        
+                                            <div className="mb-3">
+                                                <label htmlFor="phoneNumber" className="form-label">Phone number</label>
+                                                <input type="text" className="form-control" id="phoneNumber" {...register('phoneNumber')} placeholder="+261 34 786 22"/>
+                                                <div id="floatingInputHelp" className="form-text">
+                                                    This field is optional.
+                                                </div>
+                                            </div>
+                        
+                                            <Controller
                                                 name="password"
-                                                value={field.value ?? ''}
-                                                onChange={field.onChange}
+                                                control={control}
+                                                rules={{
+                                                    required: 'Password required.',
+                                                    maxLength: 50,
+                                                }}
+                                                render={({ field }) => (
+                                                    <PasswordInput
+                                                        id="password"
+                                                        name="password"
+                                                        value={field.value ?? ''}
+                                                        onChange={field.onChange}
+                                                    />
+                                                )}
                                             />
-                                        )}
-                                    />
-                                    
-                                    <div className="mb-3">
-                                        <label htmlFor="phoneNumber" className="form-label">Application *</label>
-                                        <select id="idApplication" className="form-select" {...register('idApplication')}>
-                                            {apps.map((app) => (
-                                                <option key={app.idApplication} value={app.idApplication}>
-                                                    {app.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <div id="floatingInputHelp" className="form-text">
-                                            In which application the user should operate by default?
-                                        </div>
-                                    </div>
+                                            
+                                            <div className="mb-3">
+                                                <label htmlFor="phoneNumber" className="form-label">Application *</label>
+                                                <select id="idApplication" className="form-select" {...register('idApplication')}>
+                                                    {apps.map((app) => (
+                                                        <option key={app.idApplication} value={app.idApplication}>
+                                                            {app.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <div id="floatingInputHelp" className="form-text">
+                                                    In which application the user should operate by default?
+                                                </div>
+                                            </div>
 
-                                    <Warning title="Information" text="By creating user with this UI, the 'user connection' will automatically set local by default."/>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                                    <button type="submit" className="btn btn-primary" disabled={isPending}>
-                                            {isPending ? "Creating user..." : "Save"}
-                                    </button>
-                                </div>
+                                            <Warning title="Information" text="By creating user with this UI, the 'user connection' will automatically set local by default."/>
+                                        </div>
+                                        <div className="modal-footer">
+                                            <button type="button" className="btn btn-dark" data-bs-dismiss="modal">Close</button>
+                                            <button type="submit" className="btn btn-primary" disabled={isPending}>
+                                                    {isPending ? "Creating user..." : "Save"}
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </form>
