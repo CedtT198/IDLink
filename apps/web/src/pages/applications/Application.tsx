@@ -24,7 +24,7 @@ export function Application() {
     const { id: idApp } = useParams();
     const { app, loadApp, updating, onUpdate, register, handleSubmit, control, submit } = useApplicationSettingsForm(idApp);
     
-    if (!app) return <p>Identifiant de application manquant.</p>;
+    // if (!app) return <p>Identifiant de application manquant.</p>;
     if (loadApp || loadTypes) return <LoadingScreen />;
     return(
         <form  onSubmit={handleSubmit(submit)}>

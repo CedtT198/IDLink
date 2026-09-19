@@ -38,11 +38,11 @@ const menuItems: MenuEntry[] = [
         ],
     },
     {
-        label: 'Branding',
+        label: 'End-User Design',
         icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/design.png',
         children: [
-            { label: 'User login page', to: '/user-login-page' },
-            { label: 'Email template', to: '/email-template' },
+            { label: 'Login page', to: 'end-user-login/overview' },
+            { label: 'Email template', to: 'email-template' },
         ],
     },
     {

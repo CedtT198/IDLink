@@ -112,9 +112,10 @@ export default function DashboardLayout() {
                                     </div>
                                 </li>
                                 
-                                <li className="nav-item mx-1">
-                                    <Link to="" className='d-block'>
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/subscription-gold.png' alt="" className="mx-1" height={25} />
+                                <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
+                                    <Link to="" className='d-block text-white fw-semibold'>
+                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/subscription_animated.mp4' alt="" className="mx-1" height={25} />
+                                        My Plan
                                     </Link>
                                 </li>
                                 
@@ -197,9 +198,9 @@ export default function DashboardLayout() {
                             <div className='px-xl-5'>
                                 <div className='px-xl-5'>
                                     <div className='px-xl-5'>
-                                        <div className='px-xl-5'>
-                                            <div className='card-body'>
-                                                <div className='card-body mt-5'>
+                                        <div className='pt-5 px-xl-5'>
+                                            <div className='pt-5 px-xl-5'>
+                                                <div className='px-xl-5 mt-5'>
                                                     <Outlet />
                                                 </div>
                                             </div>
