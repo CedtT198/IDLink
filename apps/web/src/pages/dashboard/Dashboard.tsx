@@ -1,7 +1,7 @@
 export function Dashboard() {
     return(
     <>
-        <h1>Welcome to Dashboard</h1>
+        <h1>Let's get started</h1>
     </>
     )
 }
