@@ -17,7 +17,7 @@ export function List({users}: Props) {
                         <tr className="">
                             <th>Name</th>
                             <th>User ID</th>
-                            <th>Connection</th>
+                            {/* <th>Connection</th> */}
                             <th>Latest login</th>
                         </tr>
                     </thead>
@@ -37,7 +37,7 @@ export function List({users}: Props) {
                                     <span className="badge bg-label-secondary me-2">{u.idUser}</span>
                                     <Copy text={u.idUser}/>
                                 </td>
-                                <td></td>
+                                {/* <td></td> */}
                                 <td>{timeAgo(u.latestLog!)}</td>
                             </tr>
                         ))}

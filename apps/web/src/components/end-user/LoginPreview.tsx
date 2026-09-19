@@ -78,7 +78,7 @@ export function LoginPreview({theme, variant = "login", forcedState = null}: Log
     return (
         <div className={`lp${stateClass}`} style={vars}>
             <div className="app-brand m-0 justify-content-center">
-                <IDLinkLogo height="100" className="mb-2" />
+                {/* <IDLinkLogo height="100" className="mb-2" /> */}
             </div>
 
             <h4 className="lp-title h4 mb-0">{isLogin ? "Welcome to IDLink" : "It starts here"}</h4>

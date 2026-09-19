@@ -8,8 +8,8 @@ interface Props {
 export function List({roles}: Props) {
     return (
         <div>
-            <div className="table-responsive text-nowrap rounded-3">
-                <table className="table border rounded-3">
+            <div className="table-responsive text-nowrap">
+                <table className="table table-hover border rounded align-middle">
                     <thead className="bg-label-secondary">
                         <tr className="">
                             <th>Name</th>

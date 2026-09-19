@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
 import Dropdown from 'bootstrap/js/dist/dropdown';
 // import { useEffect, useRef } from 'react';
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useMatches } from 'react-router-dom'
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -22,6 +22,14 @@ export default function DashboardLayout() {
     //     dropdownRef.current = new Dropdown(toggleRef.current);
     //     return () => dropdownRef.current?.dispose();
     // }, []);
+
+
+    const matches = useMatches();
+    const fullWidth = matches.some((m) => (
+        m.handle as { fullWidth?: boolean } | undefined
+    )?.fullWidth);
+
+    console.log(fullWidth);
     
     if (!currentUser || !currentTenant) return <LoadingScreen />;
     return (
@@ -103,7 +111,7 @@ export default function DashboardLayout() {
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
                                 {/* Place this tag where you want the button to render.  */}
                                 
-                                <li className='nav-item mx-1'>
+                                <li className='nav-item mx-3'>
                                     <div className="align-items-center">
                                         <div className="d-flex align-items-center">
                                             <i className="bx bx-search fs-4 lh-0"></i>
@@ -113,9 +121,9 @@ export default function DashboardLayout() {
                                 </li>
                                 
                                 <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
-                                    <Link to="" className='d-block text-white fw-semibold'>
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/subscription_animated.mp4' alt="" className="mx-1" height={25} />
-                                        My Plan
+                                    <Link to="" className='d-flex align-items-center d-block text-white fw-semibold'>
+                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/crown.png' alt="" className="mx-1" height={25} />
+                                        Subscription
                                     </Link>
                                 </li>
                                 
@@ -132,11 +140,14 @@ export default function DashboardLayout() {
                                 {/* User */}
                                 <li className="nav-item navbar-dropdown dropdown-user dropdown">
                                     <a className="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                                        {/* <div className='d-flex p-1 justify-content-center align-items-center'> */}
+                                        <div className='d-flex p-1 justify-content-center align-items-center'>
+                                            <div className='mx-1'>
+                                                {currentUser.email}
+                                            </div>
                                             <div className="avatar avatar-online mx-1">
                                                 <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
                                             </div>
-                                        {/* </div> */}
+                                        </div>
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end">
                                         <li>
@@ -194,21 +205,39 @@ export default function DashboardLayout() {
                     {/* Content wrapper */}
                     <div className="content-wrapper">
                         {/* Content */}
-                        <div className="container-xxl flex-grow-1 container-p-y">
-                            <div className='px-xl-5'>
+                        {!fullWidth ? (
+                            <div className="container-xxl flex-grow-1">
                                 <div className='px-xl-5'>
                                     <div className='px-xl-5'>
-                                        <div className='pt-5 px-xl-5'>
+                                        <div className='px-xl-5'>
                                             <div className='pt-5 px-xl-5'>
-                                                <div className='px-xl-5 mt-5'>
-                                                    <Outlet />
+                                                <div className='pt-5 px-xl-5'>
+                                                    <div className='px-xl-5 mt-1'>
+                                                        <Outlet />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                            ) : (
+                            <div className="flex-grow-1">
+                                <div className='ps-xl-5'>
+                                    <div className='ps-xl-5'>
+                                        <div className='ps-xl-5'>
+                                            <div className='pt-5 ps-xl-5'>
+                                                <div className='pt-5 ps-xl-5'>
+                                                    <div className='px-xl-5 mt-1'>
+                                                        <Outlet />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>)
+                        }
                         {/* Content */}
 
                         {/* Footer  */}

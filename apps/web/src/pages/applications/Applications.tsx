@@ -60,7 +60,7 @@ export function Applications() {
                         </div>
                         {/* List */}
                         <div className="table-responsive text-nowrap rounded">
-                            <table className="table border">
+                            <table className="table table-hover border rounded align-middle">
                                 <thead className="bg-label-secondary">
                                     <tr className="">
                                         <th>Name</th>

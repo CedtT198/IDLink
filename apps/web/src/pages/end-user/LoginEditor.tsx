@@ -308,7 +308,7 @@ export function LoginEditor() {
                         ))}
                     </nav>
 
-                    {/* Canvas de preview */}
+                    {/* Preview */}
                     <main className="bre-canvas">
                         <div className="bre-stage">
                             <div className="bre-stage-inner" style={{ transform: `scale(${zoom})` }}>
@@ -319,7 +319,7 @@ export function LoginEditor() {
                                     </div>
                                 </div>
                                 <div>
-                                    <p className="bre-stage-caption">Sign up</p>
+                                    <p className="bre-stage-caption">Register</p>
                                     <div style={{ background: draft.colors.pageBackground, padding: 24, borderRadius: 12 }}>
                                         <LoginPreview theme={draft} variant="register" forcedState={forced} />
                                     </div>
@@ -328,7 +328,7 @@ export function LoginEditor() {
                         </div>
 
                         <div className="bre-toolbar">
-                            <span>Example screens for preview.</span>
+                            <span>Preview screens</span>
                             <div className="bre-toolbar-right">
                                 <button type="button" className={`bre-toggle${forced === "focus" ? " is-on" : ""}`} aria-pressed={forced === "focus"} onClick={() => toggleForced("focus")}>
                                     <span className="bre-toggle-box" /> Focus
