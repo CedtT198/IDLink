@@ -9,6 +9,7 @@ export const CurrentActor = createParamDecorator((data: unknown, ctx: ExecutionC
         const raw = request.user;
 
         if (!raw?.idUser || !raw?.identityType) {
+            console.log(raw);
             throw new UnauthorizedException('No authenticated actor found on request.');
         }
 

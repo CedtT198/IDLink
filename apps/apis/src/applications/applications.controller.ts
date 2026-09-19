@@ -14,7 +14,7 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 
 @ApiTags('Applications')
-// @UseGuards(HydraIntrospectionGuard, RolesGuard)
+@UseGuards(HydraIntrospectionGuard, RolesGuard)
 // @Roles('owner', 'developer')
 @Controller('applications')
 export class ApplicationsController{

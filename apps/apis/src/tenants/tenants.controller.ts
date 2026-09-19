@@ -33,7 +33,7 @@ export class SetCurrentTenantDto {
 
 
 @ApiTags('Tenants')
-// @UseGuards(HydraIntrospectionGuard, RolesGuard)
+@UseGuards(HydraIntrospectionGuard, RolesGuard)
 // @Roles('owner', 'developer')
 @Controller('tenants')
 export class TenantsController {
