@@ -2,7 +2,7 @@
 
 # 🔐 IDLink
 
-### Multi-tenant Identity & Access Management (IAM) and Single Sign-On (SSO) platform
+### Multi-tenant IAM/SSO platform
 
 *Give any application secure authentication, role-based access control and full audit trails — without building it from scratch.*
 
@@ -15,7 +15,7 @@
 [![OAuth 2.0](https://img.shields.io/badge/OAuth_2.0-OIDC_·_PKCE-2E7D32)](https://oauth.net/2/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-🇫🇷 [Version française](README.fr.md)
+🇫🇷 [French version](README.fr.md)
 
 [Features](#-key-features) · [Architecture](#-architecture) · [Auth flow](#-authentication-flow) · [Security](#-security-by-design) · [Quick start](#-quick-start) · [API](#-api-overview) · [Roadmap](#-roadmap)
 
@@ -97,8 +97,6 @@ flowchart LR
 
 ## 🔄 Authentication flow
 
-The full journey of a login, from the client application to the issued tokens:
-
 ```mermaid
 sequenceDiagram
     autonumber
@@ -142,8 +140,6 @@ sequenceDiagram
 ---
 
 ## 🛡 Security by design
-
-Security is treated as a core feature, not an afterthought.
 
 | Area | Implementation |
 |---|---|
@@ -308,79 +304,6 @@ idlink-api/
 
 ---
 
-## 🚀 Quick start
-
-### Prerequisites
-
-- **Node.js** 20+ and **npm**
-- **Docker** & **Docker Compose**
-- A **PostgreSQL** database for the application data (separate from Hydra's)
-- *(Optional)* a Google OAuth client, to try social login
-
-### 1 · Install
-
-```bash
-git clone https://github.com/<your-username>/idlink-api.git
-cd idlink-api
-npm install
-```
-
-### 2 · Configure the environment
-
-Create a `.env` file at the project root (see [Configuration](#️-configuration)):
-
-```env
-PORT=3000
-FRONT_URL=http://localhost:5173
-NEST_URL=http://localhost:3000
-DATABASE_URL=postgres://<user>:<password>@localhost:5432/idlink
-HYDRA_ADMIN_URL=http://localhost:4445
-HYDRA_PUBLIC_URL=http://localhost:4444
-HYDRA_INTERNAL_REDIRECT_URI=http://localhost:3000/oauth2/internal-callback
-REDIS_URL=redis://localhost:6379
-GOOGLE_CLIENT_ID=<your-google-client-id>
-GOOGLE_CLIENT_SECRET=<your-google-client-secret>
-GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
-NODE_ENV=dev
-# HYDRA_CLIENT_ID / HYDRA_CLIENT_SECRET are generated in step 5
-```
-
-### 3 · Start the infrastructure
-
-```bash
-docker compose up -d      # Ory Hydra, Hydra's Postgres, Redis
-```
-
-### 4 · Create the database schema
-
-```bash
-npm run db:migrate
-```
-
-### 5 · Seed the system data
-
-```bash
-npm run init:system-data
-```
-
-This inserts the reference data (environments, application types), creates the first **administrator**, an **admin tenant**, and registers IDLink's own OAuth client in Hydra. **Copy the printed `client_id` and `client_secret`** into `HYDRA_CLIENT_ID` and `HYDRA_CLIENT_SECRET` in your `.env`.
-
-### 6 · Run
-
-```bash
-npm run start:dev
-```
-
-| Service | URL |
-|---|---|
-| API | http://localhost:3000 |
-| **Swagger UI** | http://localhost:3000/api-docs |
-| Hydra public / admin | http://localhost:4444 · http://localhost:4445 |
-
-> ⚠️ The Docker Compose file and seed script are **for local development only** (Hydra runs with `--dev`, placeholder secrets, default seed credentials). Change all of them before any real deployment.
-
----
-
 ## ⚙️ Configuration
 
 | Variable | Description |
@@ -399,7 +322,7 @@ npm run start:dev
 
 ---
 
-## 🧪 Testing
+<!-- ## 🧪 Testing
 
 ```bash
 npm run test        # unit tests
@@ -409,7 +332,7 @@ npm run test:cov    # coverage report
 
 The `tests_postman/` folder contains ready-to-import **Postman collections** that replay the complete login flows (local credentials and Google) step by step, including the PKCE exchange — a fast way to see the whole system in action.
 
----
+--- -->
 
 ## 🎯 What this project demonstrates
 
@@ -422,7 +345,7 @@ The `tests_postman/` folder contains ready-to-import **Postman collections** tha
 
 ---
 
-## 🗺 Roadmap
+<!-- ## 🗺 Roadmap
 
 - [ ] Multi-factor authentication (TOTP) — groundwork started with an `mfa_type` model
 - [ ] Rate limiting and account lockout against brute force
@@ -434,18 +357,18 @@ The `tests_postman/` folder contains ready-to-import **Postman collections** tha
 - [ ] Webhooks and log export
 - [ ] Admin dashboard (frontend) — *in progress / planned*
 
----
+--- -->
 
 ## 👤 Author
 
-**\<Your Name\>** — Full-stack / Back-end developer
+**Cedric Tivaina** — Full-stack developer
 
 📍 Antananarivo, Madagascar · 🌍 Open to freelance missions and international opportunities
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-visit-0A66C2?logo=googlechrome&logoColor=white)](https://your-portfolio.example)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-connect-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/your-handle)
-[![Email](https://img.shields.io/badge/Email-contact-EA4335?logo=gmail&logoColor=white)](mailto:you@example.com)
-[![GitHub](https://img.shields.io/badge/GitHub-follow-181717?logo=github&logoColor=white)](https://github.com/your-username)
+<!-- [![Portfolio](https://img.shields.io/badge/Portfolio-visit-0A66C2?logo=googlechrome&logoColor=white)](https://your-portfolio.example) -->
+<!-- [![LinkedIn](https://img.shields.io/badge/LinkedIn-connect-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/your-handle) -->
+[![Email](https://img.shields.io/badge/Email-contact-EA4335?logo=gmail&logoColor=white)](mailto:cedrictiavina426@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-follow-181717?logo=github&logoColor=white)](https://github.com/CedtT198)
 
 ---
 
