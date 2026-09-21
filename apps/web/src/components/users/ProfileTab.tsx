@@ -1,4 +1,3 @@
-import type { User } from "@/api/generated/models";
 import { timeAgo } from "@/util/timeAgo";
 
 interface ProfileUser {
@@ -12,7 +11,7 @@ interface Props {
     user: ProfileUser
 }
 
-export function Profile({user}: Props) {
+export function ProfileTab({user}: Props) {
     console.log(user);
     return(
         <>

@@ -1,7 +1,8 @@
+import { Copy } from "@/components/images/Copy";
 import UserAvatar from "@/components/ui/UserAvatar";
 import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/users/DeleteButton";
-import { Profile } from "@/components/users/Profile";
+import { ProfileTab } from "@/components/users/ProfileTab";
 import { useAuthStore } from "@/store/auth-store";
 
 export function MyProfile() {
@@ -15,20 +16,34 @@ export function MyProfile() {
                 </div>
             </div>
             <p className="text-muted">View and manage personal settings and sessions for this tenant.</p>
-            <hr className="mb-5"/>
+            <hr className="mb-3"/>
+
             <div>
+                { !currentUser.emailVerified && (
+                    <Warning type="warning" title="Email verification message" text="Your email address has not been verified yet. We’ve sent a verification email to your inbox. Please check your email and follow the link to verify your address." />
+                )}
                 {/* Profil */}
                 <div className="mb-4">
                     <div className="p-3 border rounded mb-4">
                         <div className="d-flex align-items-center">
-                            <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
-                            <div className="mx-4">
-                                <p className="h1 fw-semibold mb-0">{currentUser.name} {currentUser.firstName}</p>
-                                <p className="text-muted mb-0">{currentUser.email}</p>
+                            <div className="pt-2">
+                                <UserAvatar email={currentUser?.email} name={currentUser?.name} avatarUrl={currentUser?.avatarUrl} />
+                            </div>
+                            <div className="ms-3">
+                                <h2 className="text-dark mb-1">{currentUser?.name} {currentUser?.firstName}</h2>
+                                <p className="text-muted mb-0">{currentUser?.email}
+                                    <span className={`badge rounded-pill bg-label-${currentUser?.emailVerified ? 'success' : 'danger'} rounded mx-1`}>
+                                        {currentUser?.emailVerified ? 'Verified' : 'Unverified'}
+                                    </span>
+                                </p>
+                                <p className="text-muted">ID:
+                                    <span className="badge bg-label-secondary mx-1">{currentUser?.id}</span>
+                                    <Copy text={currentUser?.id} />
+                                </p>
                             </div>
                         </div>
                     </div>
-                    <Profile user={currentUser} />
+                    <ProfileTab user={currentUser} />
                 </div>
                 {/* Preferences */}
                 <p className="h3">Preferences</p>

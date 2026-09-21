@@ -1,4 +1,3 @@
-
 interface Item {
     icon: string;
     alt: string;

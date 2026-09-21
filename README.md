@@ -283,18 +283,19 @@ Interactive documentation is served by Swagger at **`/api-docs`** once the serve
 ```
 idlink-api/
 ├── src/
-│   ├── auth/              # Login, consent, OAuth2 flow, guards, strategies, Redis session store
-│   ├── hydra/             # Typed client for Ory Hydra's admin & public APIs
-│   ├── tenants/           # Multi-tenancy & environments
 │   ├── applications/      # OAuth client lifecycle (create, secrets, redirect URIs)
-│   ├── users/             # End-users and developers
-│   ├── roles/             # Per-application RBAC
+│   ├── auth/              # Login, consent, OAuth2 flow, guards, strategies, Redis session store
+│   ├── connections/              # External provider to set for applications in tenant
 │   ├── credentials/       # Password hashing & validation
-│   ├── users-connection/  # Social identities & account linking
-│   ├── logs/              # Audit trail with advanced filtering
-│   ├── feedbacks/         # User feedback
 │   ├── database/          # Drizzle connection & schema barrel
+│   ├── feedbacks/         # User feedback
+│   ├── hydra/             # Typed client for Ory Hydra's admin & public APIs
 │   ├── init/              # System seed script
+│   ├── logs/              # Audit trail with advanced filtering
+│   ├── roles/             # Per-application RBAC
+│   ├── tenants/           # Multi-tenancy & environments
+│   ├── users/             # End-users and developers
+│   ├── users-connection/  # Social identities & account linking
 │   └── utils/             # PKCE, password hashing, pagination, helpers
 ├── drizzle/               # Versioned SQL migrations
 ├── tests_postman/         # End-to-end flow collections (local & Google login)

@@ -65,7 +65,7 @@ export function SettingsTab({ tenant, env, register, updating }: Props) {
             <hr className="my-5" />
             {/* Delete */}
             {!tenant.isCurrent &&
-                <div className="bg-label-danger row p-3 rounded">
+                <div className="bg-label-danger row rounded">
                     <Warning className="col-12 col-xl-10" type="danger" title="Delete the tenant" text="Deleting this tenant is irreversible. And all your apps & roles inside this tenant will be instantly deleted as well."/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
                         <DeleteButton id={tenant.idTenant} name={tenant.friendlyName}/>

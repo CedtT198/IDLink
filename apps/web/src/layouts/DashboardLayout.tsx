@@ -8,10 +8,14 @@ import { useTenantStore } from '@/store/tenant-store';
 import Dropdown from 'bootstrap/js/dist/dropdown';
 // import { useEffect, useRef } from 'react';
 import { Link, Outlet, useMatches } from 'react-router-dom'
+import { Tenants } from '@/pages/tenants/Tenants';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
     const currentTenant = useTenantStore((state) => state.tenant);
+
+    const loadUser = useAuthStore((state) => state.isLoading);
+    const loadTenant = useTenantStore((state) => state.isLoading);
     
     console.log('from dash '+currentTenant);
 
@@ -31,7 +35,27 @@ export default function DashboardLayout() {
 
     console.log(fullWidth);
     
-    if (!currentUser || !currentTenant) return <LoadingScreen />;
+    if (!currentUser) return <p>Missing user</p>;
+    if (loadUser || loadTenant) return <LoadingScreen />;
+    if (!currentTenant) return (
+        <div className="container-xxl flex-grow-1 mb-5 mt-5">
+            <div className='px-xl-5'>
+                <div className='px-xl-5'>
+                    <div className='px-xl-5'>
+                        <div className='px-xl-5'>
+                            <div className='px-xl-5'>
+                                <div className='alert alert-danger' role='alert'>
+                                    In case you are new to IDLink, you can create your first tenant by clicking on the "Create" button. Then click on "Go to dashboard".
+                                    Otherwise, please select a tenant from the list below to start the experience.
+                                </div>
+                                <Tenants firstTime={true}/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
     return (
         <div className="layout-wrapper layout-content-navbar">
             <div className="layout-container">
@@ -121,7 +145,7 @@ export default function DashboardLayout() {
                                 </li>
                                 
                                 <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
-                                    <Link to="" className='d-flex align-items-center d-block text-white fw-semibold'>
+                                    <Link to="/dashboard/subscription" className='d-flex align-items-center d-block text-white fw-semibold'>
                                         <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/crown.png' alt="" className="mx-1" height={25} />
                                         Subscription
                                     </Link>
@@ -206,7 +230,7 @@ export default function DashboardLayout() {
                     <div className="content-wrapper">
                         {/* Content */}
                         {!fullWidth ? (
-                            <div className="container-xxl flex-grow-1">
+                            <div className="container-xxl flex-grow-1 mb-5">
                                 <div className='px-xl-5'>
                                     <div className='px-xl-5'>
                                         <div className='px-xl-5'>
@@ -222,7 +246,7 @@ export default function DashboardLayout() {
                                 </div>
                             </div>
                             ) : (
-                            <div className="flex-grow-1">
+                            <div className="flex-grow-1 mb-5">
                                 <div className='ps-xl-5'>
                                     <div className='ps-xl-5'>
                                         <div className='ps-xl-5'>

@@ -104,6 +104,7 @@ export class UsersController {
     }
 
 
+
     //USER
     @Post('applications/:idApplication/user')
     @ApiOperation({ summary: 'Create new user from UI' })

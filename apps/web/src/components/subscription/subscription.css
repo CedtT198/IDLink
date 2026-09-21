@@ -1,0 +1,76 @@
+/* ============================================================
+   Page Subscription
+   ============================================================ */
+
+/* ---------- Cartes ---------- */
+.sub-card {
+    position: relative; display: flex; flex-direction: column; height: 100%;
+    padding: 28px 24px 24px;
+    background: #fff; border: 1px solid #e4e6ee; border-radius: 16px;
+    transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease, border-color .3s ease;
+}
+.sub-card:hover,
+.sub-card:focus-within {
+    transform: translateY(-8px);
+    border-color: var(--bs-primary, #696cff);
+    box-shadow: 0 18px 40px rgba(105, 108, 255, .2);
+}
+.sub-card.is-current { background: #f8f8ff; border-color: rgba(105, 108, 255, .5); }
+
+.sub-badge {
+    position: absolute; top: 16px; right: 16px; padding: 3px 10px;
+    font-size: 12px; font-weight: 600; color: #fff; background: var(--bs-primary, #696cff); border-radius: 999px;
+}
+.sub-name { margin: 0 0 8px; font-size: 22px; font-weight: 600; color: #1e212a; }
+.sub-price { font-size: 40px; font-weight: 500; line-height: 1.1; color: #1e212a; font-variant-numeric: tabular-nums; }
+.sub-per { margin-left: 4px; font-size: 15px; color: #8592a3; }
+.sub-audience { margin: 12px 0 0; min-height: 44px; font-size: 14px; color: #6b7280; }
+.sub-rule { margin: 18px 0; border: 0; border-top: 1px solid #ebedf2; opacity: 1; }
+.sub-includes { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #1e212a; }
+
+.sub-list { margin: 0 0 28px; padding: 0; list-style: none; flex: 1; }
+.sub-list li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 14px; color: #566a7f; }
+.sub-list i { flex: none; margin-top: 1px; font-size: 18px; color: #6b7280; transition: transform .3s ease, color .3s ease; }
+.sub-card:hover .sub-list i { color: var(--bs-primary, #696cff); transform: scale(1.25); }
+.sub-card:hover .sub-list li:nth-child(2) i { transition-delay: .03s; }
+.sub-card:hover .sub-list li:nth-child(3) i { transition-delay: .06s; }
+.sub-card:hover .sub-list li:nth-child(4) i { transition-delay: .09s; }
+.sub-card:hover .sub-list li:nth-child(5) i { transition-delay: .12s; }
+.sub-card:hover .sub-list li:nth-child(6) i { transition-delay: .15s; }
+.sub-card:hover .sub-list li:nth-child(7) i { transition-delay: .18s; }
+.sub-card:hover .sub-list li:nth-child(8) i { transition-delay: .21s; }
+.sub-card:hover .sub-list li:nth-child(9) i { transition-delay: .24s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sub-card, .sub-list i { transition: none; }
+    .sub-card:hover, .sub-card:focus-within { transform: none; }
+    .sub-card:hover .sub-list i { transform: none; }
+}
+
+/* ---------- Tableau comparatif ---------- */
+.sub-compare { overflow-x: auto; }
+.sub-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; }
+.sub-table th, .sub-table td { border-bottom: 1px solid #ebedf2; text-align: center; vertical-align: middle; }
+.sub-table td { padding: 18px 12px; font-size: 14px; color: #1e212a; }
+.sub-table .sub-col-label { width: 34%; text-align: left; padding-left: 16px; color: #566a7f; }
+.sub-table .is-current { background: #eef0ff; }
+
+.sub-table thead th { border-bottom: 1px solid #ebedf2; padding: 0; font-weight: 500; }
+.sub-th { padding: 20px 8px 16px; font-size: 16px; color: #1e212a; }
+.sub-th small { display: block; margin-top: 4px; font-size: 13px; color: #8592a3; }
+.sub-current-tab { padding: 3px 0; font-size: 12px; font-weight: 600; color: #fff; background: var(--bs-primary, #696cff); border-radius: 6px 6px 0 0; }
+
+.sub-section-btn {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    padding: 20px 16px; border: 0; background: transparent; cursor: pointer;
+    font-size: 17px; font-weight: 600; color: #1e212a; text-align: left;
+}
+.sub-section-btn i { font-size: 20px; color: #8592a3; transition: transform .2s ease; }
+.sub-section-btn[aria-expanded="false"] i { transform: rotate(180deg); }
+.sub-section-btn:focus-visible { outline: 2px solid var(--bs-primary, #696cff); outline-offset: -2px; }
+
+.sub-yes {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%; background: #13a688; color: #fff; font-size: 16px;
+}
+.sub-no { color: #8592a3; font-weight: 600; }

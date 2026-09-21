@@ -1,8 +1,8 @@
 import { useEffect, type CSSProperties } from "react";
 import "@/components/end-user/branding.css";
 import type { BrandingTheme } from "./branding-theme";
-import { IDLinkLogo } from "../images/IDLinkLogo";
-import { GoogleSignin } from "../identity-provider/GoogleSignin";
+import { IDLinkLogo } from "../../images/IDLinkLogo";
+import { GoogleSignin } from "../../identity-provider/GoogleSignin";
 
 export type PreviewVariant = "login" | "register";
 export type PreviewForcedState = "focus" | "hover" | null;

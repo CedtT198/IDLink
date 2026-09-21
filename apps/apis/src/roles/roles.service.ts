@@ -20,6 +20,19 @@ export class RolesService {
         private readonly logsService: LogsService,
     ) {}
 
+    async findUserRoles(idUser: string): Promise<RoleRow[]> {
+        return this.db
+            .select({
+                idRole: roles.idRole,
+                idApplication: roles.idApplication,
+                name: roles.name,
+                description: roles.description,
+            })
+            .from(roles)
+            .innerJoin(rolesUser, eq(roles.idRole, rolesUser.idRole))
+            .where(eq(rolesUser.idUser, idUser));
+    }
+
     async createRole(idApp: string, dto: CreateRoleDto, actor: AuthenticatedActor): Promise<RoleRow> {
         await this.assertOwnership(idApp, dto.idTenant);
 
@@ -181,9 +194,7 @@ export class RolesService {
                 eq(roles.idRole, rolesUser.idRole),
             )
             .innerJoin(applications, eq(applications.idApplication, roles.idApplication))
-            .where(
-                and(eq(rolesUser.idUser, idUser), eq(applications.clientId, clientId)),
-            );
+            .where(and(eq(rolesUser.idUser, idUser), eq(applications.clientId, clientId)),);
 
         return rows.map((r) => r.name);
     }
