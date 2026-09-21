@@ -16,6 +16,12 @@ import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current
 export class RolesController {
     constructor(private readonly rolesService: RolesService) {}
 
+    @Get('user/:idUser/roles')
+    @ApiOperation({ summary: "Get all roles in of an user" })
+    findUserRoles(@Param('idUser', ParseUUIDPipe) idUser: string): Promise<Role[]> {
+        return this.rolesService.findUserRoles(idUser);
+    }
+
     @Post('applications/:idApplication/roles')
     @ApiOperation({ summary: 'Create role for an application' })
     create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Body() dto: CreateRoleDto, @CurrentActor() actor: AuthenticatedActor): Promise<Role> {

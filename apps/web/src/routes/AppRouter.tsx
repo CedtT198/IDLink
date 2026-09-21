@@ -21,8 +21,10 @@ import { Tenant } from '@/pages/tenants/Tenant'
 import { Feedback } from '@/pages/feedback/Feedback'
 import { MyProfile } from '@/pages/users/MyProfile'
 import { User } from '@/pages/users/User'
-import { LoginOverview } from '@/pages/end-user/LoginOverview'
-import { LoginEditor } from '@/pages/end-user/LoginEditor'
+import { LoginOverview } from '@/pages/end-user/login/LoginOverview'
+import { LoginEditor } from '@/pages/end-user/login/LoginEditor'
+import { EmailTemplate } from '@/pages/end-user/email-template/EmailTemplate'
+import { Subscription } from '@/pages/subscription/Subscription'
 
 
 export const router = createBrowserRouter([
@@ -59,7 +61,9 @@ export const router = createBrowserRouter([
                     { path: 'me', element: <MyProfile/> },
                     { path: 'end-user-login/overview', element: <LoginOverview/> },
                     { path: 'end-user-login/edit', element: <LoginEditor/>, handle: { fullWidth: true } },
+                    { path: 'email-template', element: <EmailTemplate/>, handle: { fullWidth: true } },
                     { path: 'roles', element: <Roles/> },
+                    { path: 'subscription', element: <Subscription/> },
                     // { path: 'role/:id', element: <Role/> },
                     { path: 'security', element: <Security/> },
                     { path: 'logs', element: <Logs/>, handle: { fullWidth: true } },

@@ -73,17 +73,17 @@ export function Application() {
 
                 <hr className="my-0"/>
 
-                <div className="tab-content mt-3">
+                <div className="tab-content mt-3 p-0">
                     {/* Settings */}
-                    <div className="tab-pane fade show active" id="navs-justified-settings" role="tabpanel">
+                    <div className="tab-pane fade show active mt-4" id="navs-justified-settings" role="tabpanel">
                         <SettingsTab app={app} typeById={typeById} register={register} control={control} updating={updating} />
                     </div>
                     {/* Connections */}
-                    <div className="tab-pane fade" id="navs-justified-connections" role="tabpanel">
+                    <div className="tab-pane fade mt-4" id="navs-justified-connections" role="tabpanel">
                         <ConnectionsTab/>
                     </div>
                     {/* Roles */}
-                    <div className="tab-pane face" id="navs-justified-roles" role="tabpanel">
+                    <div className="tab-pane face mt-4" id="navs-justified-roles" role="tabpanel">
                         <RolesTab app={app}/>
                     </div>
                 </div>
@@ -91,13 +91,13 @@ export function Application() {
             
             {/* Danger zone */}
             <div>
-                <div className="bg-label-danger row p-3 mb-2 rounded">
+                <div className="bg-label-danger row mb-2 rounded">
                     <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Warning! Deleting this application is irreversible. And all your apps using this client ID will stop working instantly. "/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
                         <DeleteButton id={app.idApplication} name={app.name}/>
                     </div>
                 </div>
-                <div className="bg-label-danger row p-3 rounded">
+                <div className="bg-label-danger row rounded">
                     <Warning className="col-12 col-xl-10" type="danger" title="Generate new token" text="Be aware! The previous Client Secret won't be valid anymore. You will need to update your code. "/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
                         <RotateTokenButton id={app.idApplication} name={app.name}/>

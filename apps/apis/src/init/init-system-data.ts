@@ -13,6 +13,7 @@ import { CreateUserDto } from '../users/dto/create-user.dto';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { DevelopersService } from '../users/developers/developers.service';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { externalProviders } from '../database/schemas';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
@@ -29,6 +30,12 @@ async function bootstrap() {
     await db.insert(applicationTypes).values({name: 'Regular web application'}).onConflictDoNothing();
     await db.insert(applicationTypes).values({name: 'Single page application'}).onConflictDoNothing();
     await db.insert(applicationTypes).values({name: 'Machine to machine'}).onConflictDoNothing();
+    console.log('Done.\n');
+
+    console.log('Insert external provider data in db...');
+    await db.insert(externalProviders).values({name: 'Google', description: 'Let users sign in securely using their Google account.'}).onConflictDoNothing();
+    await db.insert(externalProviders).values({name: 'Facebook', description: 'Allow users to sign in securely using their Facebook account.'}).onConflictDoNothing();
+    console.log('Done.\n');
     
     // check if  admin already exists
     console.log('Checking existing  Admin profile....');

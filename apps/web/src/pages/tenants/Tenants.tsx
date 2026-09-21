@@ -6,7 +6,7 @@ import { List } from "@/components/tenants/List";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
 
-export function Tenants() {
+export function Tenants({ firstTime }: { firstTime?: boolean }) {
     const currentUser = useAuthStore.getState().user!;
     
     // fetch data
@@ -20,7 +20,7 @@ export function Tenants() {
                 <div>
                     <h1 className="text-dark mb-1">Tenants</h1>
                 </div>
-                <CreateButton/>
+                <CreateButton firstTime={firstTime} />
             </div>
             <p className="text-muted">View and manage tenants associated with your Team.</p>
             <hr />

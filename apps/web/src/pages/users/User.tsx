@@ -5,7 +5,8 @@ import LoadingScreen from "@/components/ui/LoadingScreen";
 import UserAvatar from "@/components/ui/UserAvatar";
 import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/users/DeleteButton";
-import { Profile } from "@/components/users/Profile";
+import { ProfileTab } from "@/components/users/ProfileTab";
+import { RolesTab } from "@/components/users/RolesTab";
 import { useAuthStore } from "@/store/auth-store";
 import { Link, useParams } from "react-router-dom";
 
@@ -22,14 +23,14 @@ export function User() {
             <div className="d-xl-flex justify-content-between align-items-center">
                 <div className="d-flex">
                     <div className="pt-2">
-                        <UserAvatar email="" name="" avatarUrl="" />
+                        <UserAvatar email={user?.email} name={user?.name} avatarUrl={user?.avatarUrl} />
                     </div>
                     <div className="ms-3">
                         <h2 className="text-dark mb-1">{user?.name} {user?.firstName}</h2>
                         <p className="text-muted mb-0">{user?.email}
-                            <span className="badge rounded-pill bg-label-success rounded mx-1">{}</span>
-
-                            <span className="badge rounded-pill bg-label-danger rounded mx-1">Unverified</span>
+                            <span className={`badge rounded-pill bg-label-${user?.emailVerified ? 'success' : 'danger'} rounded mx-1`}>
+                                {user?.emailVerified ? 'Verified' : 'Unverified'}
+                            </span>
                         </p>
                         <p className="text-muted">ID:
                             <span className="badge bg-label-secondary mx-1">{user?.idUser}</span>
@@ -65,58 +66,34 @@ export function User() {
                     </li>
                 </ul>
                 <hr className="my-0"/>
-                <div className="tab-content">
+
+                <div className="tab-content mt-3 p-0">
                     {/* Activity */}
                     <div className="tab-pane fade show active" id="navs-justified-activity" role="tabpanel">
                         {/* <ListLogs /> */}
                     </div>
                     {/* Settings */}
                     <div className="tab-pane fade" id="navs-justified-settings" role="tabpanel">
-                        <Profile user={user} />
+                        <ProfileTab user={user} />
                     </div>
                     {/* Roles */}
                     <div className="tab-pane fade" id="navs-justified-roles" role="tabpanel">
-                        <div className="table-responsive text-nowrap rounded-3">
-                            <table className="table border rounded-3">
-                                <thead className="bg-label-secondary">
-                                    <tr className="">
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody className="table-border-bottom-0">
-                                    <tr>
-                                        <td>
-                                            <Link to="/dashboard/application/56e273yui32" className="text-primary d-block fw-semibold">Role name</Link>
-                                        </td>
-                                        <td>
-                                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Placeat ratione quidem labore
-                                        </td>
-                                        <td>
-                                            <Link to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/delete.png' alt="" className="" height={14} />
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <RolesTab />
                     </div>
                 </div>
             </div>
 
             {/* Danger zone */}
             <div>
-                <div className="bg-label-danger row p-3 rounded mb-2">
-                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Please be aware that deleting this user is irreversible."/>
+                <div className="bg-label-danger row rounded mb-2">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the user" text="Please be aware that deleting this user is irreversible."/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
                         <DeleteButton id={user.idUser} name={user.name ?? ''}/>
                     </div>
                 </div>
-                <div className="bg-label-danger row p-3 rounded">
-                    <Warning text="Blocking user blocks their possibility to use the app temporarely"/>
-                    <div className="col-12 col-xl-2">
+                <div className="bg-label-danger row rounded">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Block this user" text="Blocking user blocks their possibility to use the app temporarely"/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
                         <button className="btn btn-danger">Block</button>
                     </div>
                 </div>

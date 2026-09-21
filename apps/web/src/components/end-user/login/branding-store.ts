@@ -2,9 +2,7 @@ import { create } from "zustand";
 import { DEFAULT_THEME, type BrandingTheme } from "./branding-theme";
 
 interface BrandingState {
-    /** Thème actuellement publié (celui que voient les utilisateurs finaux) */
     saved: BrandingTheme;
-    /** Thème en cours d'édition */
     draft: BrandingTheme;
 
     updateDraft: <S extends keyof BrandingTheme, K extends keyof BrandingTheme[S]>(
@@ -17,7 +15,7 @@ interface BrandingState {
     publishDraft: () => void;
 }
 
-// TODO: remplacer `saved` par les données de ton API (GET /branding)
+// TODO: remplacer `saved` par les données de ton API (GET /branding)   
 // et brancher `publishDraft` sur un PUT /branding.
 export const useBrandingStore = create<BrandingState>((set, get) => ({
     saved: DEFAULT_THEME,

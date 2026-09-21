@@ -12,7 +12,7 @@ export function List({users}: Props) {
     return (
         <div>
             <div className="table-responsive text-nowrap rounded-3">
-                <table className="table border rounded-3">
+                <table className="table table-hover border rounded align-middle">
                     <thead className="bg-label-secondary">
                         <tr className="">
                             <th>Name</th>

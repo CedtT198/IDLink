@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1789474339163,
-      "tag": "0000_old_mojo",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1789514021978,
-      "tag": "0001_opposite_taskmaster",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1789576503330,
-      "tag": "0002_easy_smiling_tiger",
+      "when": 1790018015000,
+      "tag": "0000_mushy_misty_knight",
       "breakpoints": true
     }
   ]

@@ -14,7 +14,7 @@ type Props = {
 
 export function SettingsTab({ app, typeById, register, control, updating }: Props) {
     return (
-        <div>
+        <div className="mb-5">
             <div className="container row">
                 <div className="col-12 col-xl-5">
                     <p className="fw-semibold">Basic information</p>

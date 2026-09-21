@@ -51,6 +51,98 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * @summary Get all roles in of an user
+ */
+export const rolesControllerFindUserRoles = (
+    idUser: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Role[]>(
+      {url: `/user/${idUser}/roles`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getRolesControllerFindUserRolesQueryKey = (idUser: string,) => {
+    return [
+    `/user/${idUser}/roles`
+    ] as const;
+    }
+
+
+export const getRolesControllerFindUserRolesQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(idUser: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindUserRolesQueryKey(idUser);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>> = ({ signal }) => rolesControllerFindUserRoles(idUser, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: idUser !== null && idUser !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RolesControllerFindUserRolesQueryResult = NonNullable<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>>
+export type RolesControllerFindUserRolesQueryError = unknown
+
+
+export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(
+ idUser: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof rolesControllerFindUserRoles>>,
+          TError,
+          Awaited<ReturnType<typeof rolesControllerFindUserRoles>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(
+ idUser: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof rolesControllerFindUserRoles>>,
+          TError,
+          Awaited<ReturnType<typeof rolesControllerFindUserRoles>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(
+ idUser: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all roles in of an user
+ */
+
+export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(
+ idUser: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRolesControllerFindUserRolesQueryOptions(idUser,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * @summary Create role for an application
  */
 export const rolesControllerCreate = (

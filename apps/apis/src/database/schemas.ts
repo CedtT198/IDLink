@@ -8,12 +8,21 @@ export * from '../tenants/tenants.schema';
 export * from '../tenant-developers/developers-tenant.schema';
 export * from '../credentials/dev-credentials.schema';
 export * from '../feedbacks/feedbacks.schema'
+export * from '../connections/provider/external-providers.schema'
+export * from '../applications/connections/application-connections.schema'
 // export * from '../developer-sessions.schema';
 // export * from '../developers-connection.schema';
 
 // Application layer
 export * from '../applications/applications.schema';
 export * from '../roles/roles.schema';
+
+// Design
+export * from '../design/email-template/email-template.schema';
+export * from '../design/login/login-design.schema';
+
+// Sub
+export * from '../subscription/subscription.schema';
 
 // End-user side — users of the developers' client applications
 export * from '../users/users.schema';

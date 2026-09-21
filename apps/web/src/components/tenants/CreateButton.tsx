@@ -36,7 +36,7 @@ export function getEnvPresentation(name: string): EnvPresentation {
 }
 
 
-export default function CreateButton({className="btn btn-primary d-flex align-items-center", active=false}) {
+export default function CreateButton({className="btn btn-primary d-flex align-items-center", active=false, firstTime=false}) {
     const currentUser = useAuthStore.getState().user!;
 
     const { register, handleSubmit, setValue, reset } = useForm<CreateTenantDto>();
@@ -75,11 +75,17 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
     const { mutate, isPending } = useTenantsControllerCreate({
         mutation: {
             onSuccess: async () => {
-                await queryClient.invalidateQueries({
-                    queryKey: getTenantsControllerFindAllDevTenantsQueryKey(currentUser.id),
-                });
-                setSuccess("Tenant create successfuly");
-                reset();
+                if (!firstTime) {
+                    await queryClient.invalidateQueries({
+                        queryKey: getTenantsControllerFindAllDevTenantsQueryKey(currentUser.id),
+                    });
+                    setSuccess("Tenant create successfuly");
+                    reset();
+                }
+                else {
+                    setSuccess("Redirecting you to dashboard...");
+                    window.location.reload();
+                }
             },
             onError: (err) => {
                 const msg = axiosError(err);

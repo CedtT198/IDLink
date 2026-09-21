@@ -15,8 +15,17 @@ export function RolesTab({app}: Props) {
 
     if (loadRole) return <LoadingScreen />;
     return (
-        <div>
-            <List roles={roles}/>
-        </div>
+        <>
+            {(!roles || roles.length===0) ? (
+                <div className="text-center my-4 py-4">
+                    <p className="h1 mb-1">No roles found.</p>
+                    <p className="text-muted">Try to<span className="text-primary"> create.</span></p>
+                </div>
+            ) : (
+                <div className="mb-5">
+                    <List roles={roles}/>
+                </div>
+            )}
+        </>
     )
 }

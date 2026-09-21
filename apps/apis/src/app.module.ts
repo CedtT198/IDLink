@@ -10,6 +10,8 @@ import { HydraModule } from './hydra/hydra.module';
 import { RolesModule } from './roles/roles.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { LogsModule } from './logs/logs.module';
+import { ExternalProviderModule } from './connections/provider/external-provider.module';
+import { DesignModule } from './design/design.module';
 
 @Module({
     imports: [
@@ -25,7 +27,9 @@ import { LogsModule } from './logs/logs.module';
         FeedbacksModule,
         LogsModule,
         RolesModule,
-        AuthModule
+        DesignModule,
+        AuthModule,
+        ExternalProviderModule,
     ]
 })
 export class AppModule {}

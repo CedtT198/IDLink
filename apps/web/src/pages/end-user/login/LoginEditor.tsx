@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/providers/ToastProvider";
 import "@/components/end-user/branding.css";
-import { FONT_OPTIONS, type BrandingBorders, type BrandingColors, type BrandingFonts } from "@/components/end-user/branding-theme";
-import { isThemeDirty, useBrandingStore } from "@/components/end-user/branding-store";
-import { LoginPreview, type PreviewForcedState } from "@/components/end-user/LoginPreview";
+import { FONT_OPTIONS, type BrandingBorders, type BrandingColors, type BrandingFonts } from "@/components/end-user/login/branding-theme";
+import { isThemeDirty, useBrandingStore } from "@/components/end-user/login/branding-store";
+import { LoginPreview, type PreviewForcedState } from "@/components/end-user/login/LoginPreview";
+import { ColorField, Group, RangeField } from "@/components/end-user/EditorControls";
+import { useLoginDesign, useSaveLoginDesign } from "@/components/end-user/login/use-login-design";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 type TabId = "colors" | "fonts" | "borders";
 
@@ -14,78 +17,17 @@ const TABS: { id: TabId; label: string; icon: string }[] = [
     { id: "borders", label: "Borders", icon: "bx-border-all" },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Petits contrôles réutilisables                                      */
-/* ------------------------------------------------------------------ */
-
-const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-
-function ColorField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
-    // On garde le texte saisi localement pour laisser taper une valeur incomplète
-    const [text, setText] = useState(value);
-    useEffect(() => setText(value), [value]);
-    const valid = HEX_RE.test(text);
-
-    return (
-        <div className="bre-field">
-            <label htmlFor={id}>{label}</label>
-            <div className={`bre-color${valid ? "" : " is-invalid"}`}>
-                <input
-                    type="color"
-                    aria-label={`${label} color picker`}
-                    value={HEX_RE.test(value) && value.length === 7 ? value : "#000000"}
-                    onChange={(e) => onChange(e.target.value)}
-                />
-                <input
-                    id={id}
-                    type="text"
-                    value={text}
-                    maxLength={7}
-                    spellCheck={false}
-                    onChange={(e) => {
-                        const v = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
-                        setText(v);
-                        if (HEX_RE.test(v)) onChange(v);
-                    }}
-                    onBlur={() => setText(value)}
-                />
-            </div>
-        </div>
-    );
-}
-
-function RangeField({ id, label, value, min, max, onChange }: { id: string; label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
-    return (
-        <div className="bre-field">
-            <label htmlFor={id}>{label}</label>
-            <div className="bre-range">
-                <input id={id} type="range" min={min} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-                <output htmlFor={id}>{value}px</output>
-            </div>
-        </div>
-    );
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="bre-group">
-            <h3 className="bre-group-title">{title}</h3>
-            {children}
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/* Panneaux de droite                                                  */
-/* ------------------------------------------------------------------ */
-
 function ColorsPanel() {
     const colors = useBrandingStore((s) => s.draft.colors);
     const update = useBrandingStore((s) => s.updateDraft);
 
-    const field = (key: keyof BrandingColors, label: string) => (
-        <ColorField id={`c-${key}`} label={label} value={colors[key]} onChange={(v) => update("colors", key, v)} />
-    );
+    const field = (key: keyof BrandingColors, label: string) => {
+        let isDisable = false;
+        if (key === "secondaryButtonBorder" || key === "secondaryButtonLabel" || key === "error" || key === "success") {
+            isDisable = true;
+        }
+        return <ColorField id={`c-${key}`} label={label} value={colors[key]} disabled={isDisable} onChange={(v) => update("colors", key, v)} />;
+    };
 
     return (
         <>
@@ -201,9 +143,6 @@ function BordersPanel() {
     );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 
 export function LoginEditor() {
     const navigate = useNavigate();
@@ -215,6 +154,10 @@ export function LoginEditor() {
     const resetDraftToDefaults = useBrandingStore((s) => s.resetDraftToDefaults);
     const publishDraft = useBrandingStore((s) => s.publishDraft);
 
+    // Charge le design depuis l'API (utile aussi si on arrive directement sur /edit) et gère l'enregistrement
+    const { isLoading, isError, refetch } = useLoginDesign();
+    const { save, isSaving } = useSaveLoginDesign();
+    
     const [tab, setTab] = useState<TabId>("colors");
     const [forced, setForced] = useState<PreviewForcedState>(null);
     const [zoom, setZoom] = useState(1);
@@ -239,20 +182,25 @@ export function LoginEditor() {
     }, []);
 
     const handlePublish = async () => {
-        setIsPublishing(true);
-        try {
-            // TODO: await brandingApi.update(draft)
+        save(draft, () => {
             publishDraft();
-            setSuccess("Branding published.");
-            navigate("/branding");
-        } finally {
-            setIsPublishing(false);
-        }
+            setSuccess("Login design published.");
+            navigate("/dashboard/end-user-login/overview");
+        });
     };
 
     const toggleForced = (s: Exclude<PreviewForcedState, null>) => setForced((cur) => (cur === s ? null : s));
     const clampZoom = (z: number) => Math.min(1.5, Math.max(0.5, Math.round(z * 100) / 100));
 
+    if (isLoading || isSaving) return <LoadingScreen />;
+    if (isError) {
+        return (
+            <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                <span>Couldn't load your login design, so editing is disabled to avoid overwriting it.</span>
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => refetch()}>Retry</button>
+            </div>
+        );
+    }
     return (
         <div>
             <div className="d-xl-flex justify-content-between align-items-center">
@@ -261,12 +209,12 @@ export function LoginEditor() {
                 </div>
                 <div className="my-3">
                     <div className="d-flex">
-                        <button type="button" className="btn btn-outline-dark mx-1" onClick={() => window.open("/login", "_blank")}>
+                        {/* <button type="button" className="btn btn-outline-dark mx-1" onClick={() => window.open("/login", "_blank")}>
                             ▷ Try
-                        </button>
+                        </button> */}
 
                         <div ref={menuRef} style={{ position: "relative" }}>
-                            <button type="button" className="btn btn-outline-dark mx-1" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+                            <button type="button" className="btn btn-dark mx-1" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
                                 Discard ▾
                             </button>
                             {menuOpen && (

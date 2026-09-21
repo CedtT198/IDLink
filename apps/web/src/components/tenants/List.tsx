@@ -47,7 +47,7 @@ export function List({tenants}: Props) {
     return (
         <div>
             <div className="table-responsive text-nowrap rounded">
-                <table className="table border rounded-3">
+                <table className="table table-hover border rounded align-middle">
                     <thead className="bg-label-secondary">
                         <tr className="">
                             <th>Friendly Name</th>
