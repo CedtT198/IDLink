@@ -15,7 +15,7 @@
 [![OAuth 2.0](https://img.shields.io/badge/OAuth_2.0-OIDC_·_PKCE-2E7D32)](https://oauth.net/2/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-🇫🇷 [French version](README.fr.md)
+<!-- 🇫🇷 [French version](README.fr.md) -->
 
 [Features](#-key-features) · [Architecture](#-architecture) · [Auth flow](#-authentication-flow) · [Security](#-security-by-design) · [Quick start](#-quick-start) · [API](#-api-overview) · [Roadmap](#-roadmap)
 

@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-/* ------------------------------------------------------------------ */
-/* Modèle du template d'email (miroir de celui du frontend)            */
-/* ------------------------------------------------------------------ */
+// ITS JUST THE DEFAULT EMAIL TEMPLATE FRONT CODE
 
-/** Types de templates gérés (un seul pour l'instant) */
 export const EMAIL_TEMPLATE_TYPE_DEVELOPER_SIGNUP = 'developer_signup';
 
 export const EMAIL_FONTS = {
@@ -25,10 +22,8 @@ const hexColor = z.string().regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i, 'Must be a he
 
 export const emailTemplateConfigSchema = z.strictObject({
     content: z.strictObject({
-        // pas de saut de ligne dans l'objet (header injection)
         subject: z.string().min(1).max(200).regex(/^[^\r\n]+$/, 'Must be a single line.'),
         preheader: z.string().max(200),
-        // vide = pas de logo, sinon URL https uniquement
         logoUrl: z
             .string()
             .max(500)
@@ -98,12 +93,24 @@ export const DEFAULT_EMAIL_TEMPLATE: EmailTemplateConfig = {
     },
 };
 
-/** Variables remplaçables dans les textes : {{firstName}}, {{email}}... */
-export type EmailVars = Record<string, string>;
+export const DEFAULT_PASSWORD_RESET_EMAIL_TEMPLATE: EmailTemplateConfig = {
+    content: {
+        subject: 'Reset your IDLink password',
+        preheader: 'Use this link to choose a new password for your developer account.',
+        logoUrl: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/logo/logo-light.png',
+        title: 'Reset your password',
+        body:
+            'We received a request to reset the password for your IDLink account ({{email}}). Click the button below to choose a new one.\n\n' +
+            'This link will expire in 3 minutes. If you did not request this, you can safely ignore this email.',
+        buttonLabel: 'Reset my password',
+        footer: "If you didn't request a password reset, just ignored this email.",
+    },
+    colors: { ...DEFAULT_EMAIL_TEMPLATE.colors },
+    style: { ...DEFAULT_EMAIL_TEMPLATE.style },
+};
 
-/* ------------------------------------------------------------------ */
-/* Rendu                                                               */
-/* ------------------------------------------------------------------ */
+
+export type EmailVars = Record<string, string>;
 
 const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -111,19 +118,16 @@ const esc = (s: string) =>
 const VAR_RE = /\{\{\s*(\w+)\s*\}\}/g;
 const hasOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
-/** Remplace les {{variables}} connues dans un texte brut (objet, version texte). */
 export function interpolate(text: string, vars: EmailVars): string {
     return text.replace(VAR_RE, (match, key: string) => (hasOwn(vars, key) ? vars[key] : match));
 }
 
-/** Échappe le texte pour le HTML puis remplace les {{variables}} (valeurs échappées aussi). */
 function fill(text: string, vars: EmailVars): string {
     return esc(text).replace(VAR_RE, (match, key: string) => (hasOwn(vars, key) ? esc(vars[key]) : match));
 }
 
 const safeUrl = (u: string) => (/^https:\/\/[^\s"'<>]+$/i.test(u.trim()) ? u.trim() : '');
 
-/** HTML complet de l'email (tables + styles inline pour la compatibilité des clients mail). */
 export function renderEmailHtml(t: EmailTemplateConfig, vars: EmailVars): string {
     const { content: ct, colors: c, style: s } = t;
     const font = EMAIL_FONTS[s.family] ?? EMAIL_FONTS.Arial;
@@ -184,7 +188,6 @@ ${footerRow}
 </html>`;
 }
 
-/** Version texte brut de l'email (pour les clients qui n'affichent pas le HTML). */
 export function renderEmailText(t: EmailTemplateConfig, vars: EmailVars): string {
     const { content: ct } = t;
     return [

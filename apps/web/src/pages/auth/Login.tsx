@@ -115,9 +115,9 @@ export function Login() {
                             <label className="form-check-label" htmlFor="remember-me"> Remember Me </label>
                         </div>
                         
-                        <a href="auth-forgot-password-basic.html">
+                        <Link to="/forgot-password">
                             <small>Forgot Password?</small>
-                        </a>
+                        </Link>
                     </div>
                 </div>
 

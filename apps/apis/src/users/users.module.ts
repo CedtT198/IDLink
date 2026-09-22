@@ -12,12 +12,13 @@ import { UsersApplicationService } from '../users-application/users-application.
 import { LogsModule } from '../logs/logs.module';
 import { LogsService } from '../logs/logs.service';
 import { MailModule } from '../mail/mail.module';
-import { EmailVerificationService } from './developers/email-verification.service';
+import { EmailVerificationService } from './developers/mail-verification/email-verification.service';
+import { PasswordResetService } from './developers/password-reset/password-reset.service';
 
 @Module({
     imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule, LogsModule, MailModule],
     controllers: [UsersController, UsersConnectionController],
-    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService, LogsService, EmailVerificationService],
+    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService, LogsService, EmailVerificationService, PasswordResetService],
     exports: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService],
 })
 export class UsersModule {}

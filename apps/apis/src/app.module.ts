@@ -12,6 +12,7 @@ import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { LogsModule } from './logs/logs.module';
 import { ExternalProviderModule } from './connections/provider/external-provider.module';
 import { DesignModule } from './design/design.module';
+import { OTPConfigModule } from './otp/otp-config.module';
 
 @Module({
     imports: [
@@ -25,6 +26,7 @@ import { DesignModule } from './design/design.module';
         TenantsModule,
         ApplicationModule,
         FeedbacksModule,
+        OTPConfigModule,
         LogsModule,
         RolesModule,
         DesignModule,

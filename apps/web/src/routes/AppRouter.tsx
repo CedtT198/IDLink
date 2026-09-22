@@ -25,6 +25,8 @@ import { LoginOverview } from '@/pages/end-user/login/LoginOverview'
 import { LoginEditor } from '@/pages/end-user/login/LoginEditor'
 import { EmailTemplate } from '@/pages/end-user/email-template/EmailTemplate'
 import { Subscription } from '@/pages/subscription/Subscription'
+import { ForgotPassword } from '@/pages/auth/ForgotPassword'
+import { ResetPassword } from '@/pages/auth/ResetPassword'
 
 
 export const router = createBrowserRouter([
@@ -43,6 +45,8 @@ export const router = createBrowserRouter([
                 </RequireSearchParams>
             )},
             { path: '/register', element: <Register/> },
+            { path: '/forgot-password', element: <ForgotPassword/> },
+            { path: '/reset-password', element: <ResetPassword/> },
         ],
     },
     {

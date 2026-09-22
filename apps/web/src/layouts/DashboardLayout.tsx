@@ -231,12 +231,12 @@ export default function DashboardLayout() {
                     <div className="content-wrapper">
                         {/* Content */}
                         <div className={`${!fullWidth ? 'container-xxl' : ''} flex-grow-1 mb-5`}>
-                            <div className='px-xl-5'>
-                                <div className='px-xl-5'>
-                                    <div className='px-xl-5'>
-                                        <div className='pt-5 px-xl-5'>
-                                            <div className='pt-5 px-xl-5'>
-                                                <div className='px-xl-5 mt-1'>
+                            <div className='ps-xl-5'>
+                                <div className='ps-xl-5'>
+                                    <div className='ps-xl-5'>
+                                        <div className='pt-5 ps-xl-5'>
+                                            <div className='pt-5 ps-xl-5'>
+                                                <div className='px-3 px-xl-5 mt-1'>
                                                     { !currentUser.emailVerified && (
                                                         <Warning
                                                             type="warning"

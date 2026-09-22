@@ -15,7 +15,10 @@ import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
-import { EmailVerificationService } from './developers/email-verification.service';
+import { EmailVerificationService } from './developers/mail-verification/email-verification.service';
+import { PasswordResetService } from './developers/password-reset/password-reset.service';
+import { RequestResetPasswordDto } from './dto/request-reset-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @ApiTags('User & dev')
 @Controller()
@@ -27,6 +30,7 @@ export class UsersController {
         private readonly rolesService: RolesService,
         private readonly usersAppService: UsersApplicationService,
         private readonly emailVerificationService: EmailVerificationService,
+        private readonly passwordResetService: PasswordResetService,
     ) {}
 
     @Get('users/me')
@@ -81,8 +85,23 @@ export class UsersController {
     
 
     // DEVELOPER
+    @Post('developers/request-reset-password')
+    @ApiOperation({summary:"Request password reset by sending mail",})
+    async requestReset(@Body() dto: RequestResetPasswordDto) {
+        await this.passwordResetService.requestReset(dto.email);
+    }
+    
+    @Post('developers/reset-password')
+    @ApiOperation({summary:"Reset password",})
+    async resetPassword(@Body() dto: ResetPasswordDto) {
+        console.log('RESET PASSWORD CALLED');
+        await this.passwordResetService.resetPassword(dto.token, dto.password);
+        return {
+            message: 'Password reset successful',
+        };
+    }
+
     @Get('developers/verify-email')
-    @Redirect()
     @ApiOperation({ summary: 'Confirm a developer email from the link sent by email, then redirect to the front' })
     async verifyEmail(@Query('token') token: string) {
         const url = await this.emailVerificationService.confirmAndGetRedirectUrl(token);
@@ -120,7 +139,7 @@ export class UsersController {
     //USER
     @Post('applications/:idApplication/user')
     @ApiOperation({ summary: 'Create new user from UI' })
-    async createUser(
+    async createUserFromUI(
         @Param('idApplication', ParseUUIDPipe) id: string,
         @Body() dto: SignupDto,
         @CurrentActor() actor: AuthenticatedActor
