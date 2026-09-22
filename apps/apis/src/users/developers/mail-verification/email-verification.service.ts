@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { MailService } from '../../mail/mail.service';
-import { LogsService } from '../../logs/logs.service';
-import { DevelopersService } from './developers.service';
-import type { DeveloperRow } from './developers.schema'; 
-import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../../design/email-template/email-template.model';
-import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
-
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 h (annoncé dans le template par défaut)
+import { MailService } from '../../../mail/mail.service';
+import { LogsService } from '../../../logs/logs.service';
+import { DevelopersService } from '../developers.service';
+import type { DeveloperRow } from '../developers.schema'; 
+import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../../../design/email-template/email-template.model';
+import { AuthenticatedActor } from '../../../auth/decorator/current-actor.decorator';
 
 interface VerificationPayload {
     sub: string; // idDeveloper
@@ -18,6 +16,8 @@ interface VerificationPayload {
 
 @Injectable()
 export class EmailVerificationService {
+    private readonly TOKEN_TTL_MS = process.env.EMAIL_VERIFICATION_TOKEN_TTL ? parseInt(process.env.EMAIL_VERIFICATION_TOKEN_TTL) * 60 * 1000 : 24 * 60 * 60 * 1000;
+
     constructor(
         private readonly config: ConfigService,
         private readonly mailService: MailService,
@@ -33,7 +33,7 @@ export class EmailVerificationService {
     async sendConfirmationEmail(dev: DeveloperRow): Promise<void> {
         try {
             const nestUrl = this.config.get<string>('NEST_URL') ?? 'http://localhost:3000';
-            const token = this.sign({ sub: dev.idDeveloper, email: dev.email, exp: Date.now() + TOKEN_TTL_MS });
+            const token = this.sign({ sub: dev.idDeveloper, email: dev.email, exp: Date.now() + this.TOKEN_TTL_MS });
 
             const vars = {
                 firstName: dev.firstName ?? '',
@@ -75,10 +75,6 @@ export class EmailVerificationService {
         }
     }
 
-    /**
-     * Vérifie le token du lien de confirmation, marque l'email comme vérifié,
-     * et renvoie l'URL du frontend vers laquelle rediriger le développeur.
-     */
     async confirmAndGetRedirectUrl(token: string | undefined): Promise<string> {
         const frontUrl = this.config.get<string>('FRONT_URL') ?? 'http://localhost:5173';
         try {
@@ -92,7 +88,7 @@ export class EmailVerificationService {
         }
     }
 
-    /* ---------------- token signé (HMAC-SHA256), sans stockage ---------------- */
+
 
     private secret(): string {
         return this.config.getOrThrow<string>('EMAIL_VERIFICATION_SECRET');

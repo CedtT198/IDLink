@@ -26,11 +26,14 @@ import type {
 
 import type {
   Developer,
+  RequestResetPasswordDto,
+  ResetPasswordDto,
   SignupDto,
   UpdateUserDto,
   User,
   UsersControllerFindAllParams,
-  UsersControllerGetCurrentIdentity200
+  UsersControllerGetCurrentIdentity200,
+  UsersControllerVerifyEmailParams
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -134,6 +137,233 @@ export function useUsersControllerGetCurrentIdentity<TData = Awaited<ReturnType<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getUsersControllerGetCurrentIdentityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Request password reset by sending mail
+ */
+export const usersControllerRequestReset = (
+    requestResetPasswordDto: RequestResetPasswordDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/developers/request-reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: requestResetPasswordDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getUsersControllerRequestResetMutationKey = () => ['usersControllerRequestReset'] as const;
+
+export const getUsersControllerRequestResetMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerRequestReset>>, TError,UsersControllerRequestResetMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerRequestReset>>, TError,UsersControllerRequestResetMutationVariables, TContext> => {
+
+const mutationKey = getUsersControllerRequestResetMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerRequestReset>>, UsersControllerRequestResetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  usersControllerRequestReset(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersControllerRequestResetMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerRequestReset>>>
+    export type UsersControllerRequestResetMutationBody = RequestResetPasswordDto
+    export type UsersControllerRequestResetMutationError = unknown
+    export type UsersControllerRequestResetMutationVariables = {data: RequestResetPasswordDto}
+
+    /**
+ * @summary Request password reset by sending mail
+ */
+export const useUsersControllerRequestReset = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerRequestReset>>, TError,UsersControllerRequestResetMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersControllerRequestReset>>,
+        TError,
+        UsersControllerRequestResetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUsersControllerRequestResetMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Reset password
+ */
+export const usersControllerResetPassword = (
+    resetPasswordDto: ResetPasswordDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/developers/reset-password`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: resetPasswordDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getUsersControllerResetPasswordMutationKey = () => ['usersControllerResetPassword'] as const;
+
+export const getUsersControllerResetPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerResetPassword>>, TError,UsersControllerResetPasswordMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerResetPassword>>, TError,UsersControllerResetPasswordMutationVariables, TContext> => {
+
+const mutationKey = getUsersControllerResetPasswordMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerResetPassword>>, UsersControllerResetPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  usersControllerResetPassword(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersControllerResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerResetPassword>>>
+    export type UsersControllerResetPasswordMutationBody = ResetPasswordDto
+    export type UsersControllerResetPasswordMutationError = unknown
+    export type UsersControllerResetPasswordMutationVariables = {data: ResetPasswordDto}
+
+    /**
+ * @summary Reset password
+ */
+export const useUsersControllerResetPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerResetPassword>>, TError,UsersControllerResetPasswordMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersControllerResetPassword>>,
+        TError,
+        UsersControllerResetPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUsersControllerResetPasswordMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Confirm a developer email from the link sent by email, then redirect to the front
+ */
+export const usersControllerVerifyEmail = (
+    params: UsersControllerVerifyEmailParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/developers/verify-email`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getUsersControllerVerifyEmailQueryKey = (params?: UsersControllerVerifyEmailParams,) => {
+    return [
+    `/developers/verify-email`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getUsersControllerVerifyEmailQueryOptions = <TData = Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError = unknown>(params: UsersControllerVerifyEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUsersControllerVerifyEmailQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersControllerVerifyEmail>>> = ({ signal }) => usersControllerVerifyEmail(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UsersControllerVerifyEmailQueryResult = NonNullable<Awaited<ReturnType<typeof usersControllerVerifyEmail>>>
+export type UsersControllerVerifyEmailQueryError = unknown
+
+
+export function useUsersControllerVerifyEmail<TData = Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError = unknown>(
+ params: UsersControllerVerifyEmailParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerVerifyEmail>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerVerifyEmail>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerVerifyEmail<TData = Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError = unknown>(
+ params: UsersControllerVerifyEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usersControllerVerifyEmail>>,
+          TError,
+          Awaited<ReturnType<typeof usersControllerVerifyEmail>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsersControllerVerifyEmail<TData = Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError = unknown>(
+ params: UsersControllerVerifyEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Confirm a developer email from the link sent by email, then redirect to the front
+ */
+
+export function useUsersControllerVerifyEmail<TData = Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError = unknown>(
+ params: UsersControllerVerifyEmailParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersControllerVerifyEmail>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUsersControllerVerifyEmailQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -283,7 +513,7 @@ export const useUsersControllerUpdateDev = <TError = unknown,
     /**
  * @summary Create new user from UI
  */
-export const usersControllerCreateUser = (
+export const usersControllerCreateUserFromUI = (
     idApplication: string,
     signupDto: SignupDto,
  signal?: AbortSignal
@@ -301,13 +531,13 @@ export const usersControllerCreateUser = (
 
 
 
-export const getUsersControllerCreateUserMutationKey = () => ['usersControllerCreateUser'] as const;
+export const getUsersControllerCreateUserFromUIMutationKey = () => ['usersControllerCreateUserFromUI'] as const;
 
-export const getUsersControllerCreateUserMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUser>>, TError,UsersControllerCreateUserMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUser>>, TError,UsersControllerCreateUserMutationVariables, TContext> => {
+export const getUsersControllerCreateUserFromUIMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>, TError,UsersControllerCreateUserFromUIMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>, TError,UsersControllerCreateUserFromUIMutationVariables, TContext> => {
 
-const mutationKey = getUsersControllerCreateUserMutationKey();
+const mutationKey = getUsersControllerCreateUserFromUIMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -317,10 +547,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerCreateUser>>, UsersControllerCreateUserMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>, UsersControllerCreateUserFromUIMutationVariables> = (props) => {
           const {idApplication,data} = props ?? {};
 
-          return  usersControllerCreateUser(idApplication,data,)
+          return  usersControllerCreateUserFromUI(idApplication,data,)
         }
 
 
@@ -330,23 +560,23 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UsersControllerCreateUserMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerCreateUser>>>
-    export type UsersControllerCreateUserMutationBody = SignupDto
-    export type UsersControllerCreateUserMutationError = unknown
-    export type UsersControllerCreateUserMutationVariables = {idApplication: string;data: SignupDto}
+    export type UsersControllerCreateUserFromUIMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>>
+    export type UsersControllerCreateUserFromUIMutationBody = SignupDto
+    export type UsersControllerCreateUserFromUIMutationError = unknown
+    export type UsersControllerCreateUserFromUIMutationVariables = {idApplication: string;data: SignupDto}
 
     /**
  * @summary Create new user from UI
  */
-export const useUsersControllerCreateUser = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUser>>, TError,UsersControllerCreateUserMutationVariables, TContext>, }
+export const useUsersControllerCreateUserFromUI = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>, TError,UsersControllerCreateUserFromUIMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof usersControllerCreateUser>>,
+        Awaited<ReturnType<typeof usersControllerCreateUserFromUI>>,
         TError,
-        UsersControllerCreateUserMutationVariables,
+        UsersControllerCreateUserFromUIMutationVariables,
         TContext
       > => {
-      return useMutation(getUsersControllerCreateUserMutationOptions(options), queryClient);
+      return useMutation(getUsersControllerCreateUserFromUIMutationOptions(options), queryClient);
     }
     /**
  * @summary Get list of all users paginated with filter: find by email)

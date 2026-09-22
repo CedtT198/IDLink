@@ -32,7 +32,7 @@ export function SettingsTab({ app, typeById, register, control, updating }: Prop
                         </label>
                         <input type="text" className="form-control" id="domain"  defaultValue={app.domain} disabled/>   
                         <div id="redirectUrls" className="form-text">
-                            Lorem ipsum dolor, sit amet consectetur adipisicing elit.
+                            {/* Lorem ipsum dolor, sit amet consectetur adipisicing elit. */}
                         </div>
                     </div>
                     <div className="mb-3">
@@ -41,7 +41,7 @@ export function SettingsTab({ app, typeById, register, control, updating }: Prop
                         </label>
                         <input type="text" className="form-control" id="clientID"  defaultValue={app.clientId} disabled/>   
                         <div id="redirectUrls" className="form-text">
-                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis eius culpa dolorum
+                            {/* Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis eius culpa dolorum */}
                         </div>
                     </div>
                     <div className="mb-3">
@@ -51,7 +51,7 @@ export function SettingsTab({ app, typeById, register, control, updating }: Prop
                         <input type="text" className="form-control" id="clientSecret"  defaultValue={app.clientSecret} disabled/>   
                         <div id="redirectUrls" className="form-text">
                             Cannot be seen anymore, if you don't remember your Client Secret, you need
-                            <Link to="" className="text-primary">to generate a new one.</Link>
+                            <Link to="" className="text-primary"> to generate a new one.</Link>
                         </div>
                     </div>
                     <div className="mb-3">

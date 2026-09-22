@@ -4,7 +4,7 @@ import LoadingScreen from '../ui/LoadingScreen';
 import { AXIOS_INSTANCE } from '@/api/axios-instance';
 
 // those path manage the auth system themselves so no need to call the refresh token
-const PUBLIC_AUTH_PATHS = ['/login', '/auth', '/login-callback', '/register'];
+const PUBLIC_AUTH_PATHS = ['/login', '/auth', '/login-callback', '/register', '/forgot-password', '/reset-password'];
 
 interface AuthProviderProps {
     children: ReactNode;

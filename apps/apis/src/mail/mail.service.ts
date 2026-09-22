@@ -9,11 +9,6 @@ export interface SendMailOptions {
     text?: string;
 }
 
-/**
- * Envoi d'emails via SMTP. Configuration par variables d'environnement :
- * SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM.
- * En local, Mailpit (docker-compose) reçoit les emails sur le port 1025 (UI : http://localhost:8025).
- */
 @Injectable()
 export class MailService {
     private readonly logger = new Logger(MailService.name);
@@ -33,13 +28,12 @@ export class MailService {
         const user = config.get<string>('SMTP_USER');
         this.transporter = createTransport({
             host,
-            port: Number(config.get<string>('SMTP_PORT') ?? 587),
+            port: Number(config.get<string>('SMTP_PORT') ?? 587), // 587 is for mailpit by default, change later cause not the case anymore
             secure: config.get<string>('SMTP_SECURE') === 'true',
             auth: user ? { user, pass: config.get<string>('SMTP_PASS') } : undefined,
         });
     }
 
-    /** Envoie un email. Lève une erreur si l'envoi échoue ou si le SMTP n'est pas configuré. */
     async send({ to, subject, html, text }: SendMailOptions): Promise<void> {
         if (!this.transporter) {
             throw new Error('SMTP is not configured (missing SMTP_HOST).');

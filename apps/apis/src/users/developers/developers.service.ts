@@ -15,6 +15,15 @@ export class DevelopersService {
     ) {}
 
 
+    async findByEmail(email: string): Promise<DeveloperRow> {
+        const [dev] = await this.db
+            .select()
+            .from(developers)
+            .where(eq(developers.email, email));
+
+        return dev ?? null;
+    }
+
     async findById(idDev: string): Promise<DeveloperRow> {
         const [dev] = await this.db
             .select()

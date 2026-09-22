@@ -8,6 +8,7 @@ export * from './hydra-consent/hydra-consent';
 export * from './login-design/login-design';
 export * from './logs/logs';
 export * from './oauth2/oauth2';
+export * from './otp-config/otp-config';
 export * from './roles/roles';
 export * from './tenants/tenants';
 export * from './user-dev/user-dev';

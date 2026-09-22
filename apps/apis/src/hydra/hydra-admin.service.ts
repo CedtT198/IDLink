@@ -230,7 +230,7 @@ export class HydraAdminService {
             console.log(error);
             throw new GoneException({
                 error: 'login_challenge_expired',
-                message: 'Login session expired, please try again',
+                message: 'Login session expired, please refresh the page and try again.',
             });
         }
     }

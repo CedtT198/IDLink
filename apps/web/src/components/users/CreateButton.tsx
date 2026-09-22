@@ -4,7 +4,7 @@ import Warning from "../ui/Warning";
 import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import type { Application, SignupDto } from "@/api/generated/models";
 import { axiosError } from "@/api/axios-instance";
-import { getTenantsControllerFindAllUsersQueryKey, useTenantsControllerFindAllApplications, useUsersControllerCreateUser } from "@/api/generated";
+import { getTenantsControllerFindAllUsersQueryKey, useTenantsControllerFindAllApplications, useUsersControllerCreateUserFromUI } from "@/api/generated";
 import { useTenantStore } from "@/store/tenant-store";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,7 +25,7 @@ export default function CreateButton() {
     const { setSuccess, setError } = useToast();
 
     const queryClient = useQueryClient();
-    const { mutate, isPending } = useUsersControllerCreateUser({
+    const { mutate, isPending } = useUsersControllerCreateUserFromUI({
         mutation: {
             onSuccess: async () => {
                 await queryClient.invalidateQueries({
