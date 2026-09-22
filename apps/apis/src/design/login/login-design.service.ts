@@ -14,14 +14,13 @@ export class LoginDesignService {
     ) {}
 
     async upsert(idTenant: string, data: UpsertLoginDesignDto, actor: AuthenticatedActor): Promise<LoginDesignRow> {
-        const existing = await this.db
+        const [existing] = await this.db
         .select()
         .from(loginDesigns)
-        .where(eq(loginDesigns.idTenant, idTenant))
-        .limit(1);
+        .where(eq(loginDesigns.idTenant, idTenant));
         
         try {
-            if (existing.length > 0) {
+            if (existing) {
                 const [updated] = await this.db
                     .update(loginDesigns)
                     .set({
@@ -39,7 +38,7 @@ export class LoginDesignService {
                     description: `Updating end-user login design`,
                     entityType: 'login-design',
                     idTenant: idTenant,
-                    entityId: existing[0].idLoginDesign,
+                    entityId: existing.idLoginDesign,
                     actorType: actor.type,
                     actorId: actor.id,
                 });
@@ -64,7 +63,7 @@ export class LoginDesignService {
                 description: `New end-user login design`,
                 entityType: 'login-design',
                 idTenant: idTenant,
-                entityId: existing[0].idLoginDesign,
+                entityId: created.idLoginDesign,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -78,7 +77,7 @@ export class LoginDesignService {
                 description: `Failed to create/update login design`,
                 entityType: 'login-design',
                 idTenant: idTenant,
-                entityId: existing[0].idLoginDesign,
+                entityId: existing.idLoginDesign,
                 actorType: actor.type,
                 actorId: actor.id,
                 metadata: { error: err.message },

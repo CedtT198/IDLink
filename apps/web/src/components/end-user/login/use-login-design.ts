@@ -8,8 +8,8 @@ import {
 } from "@/api/generated";
 import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { useTenantStore } from "@/store/tenant-store";
-import { isThemeDirty, useBrandingStore } from "./branding-store";
-import type { BrandingTheme } from "./branding-theme";
+import { isThemeDirty, useBrandingStore } from "./login-design.store";
+import type { BrandingTheme } from "./branding-theme.model";
 import { toTheme, toUpsertDto } from "./login-design-mapper";
 
 /**
@@ -54,6 +54,7 @@ export function useSaveLoginDesign() {
     });
 
     const save = (theme: BrandingTheme, onSuccess?: () => void) => {
+        console.log("Saving login design for tenant: ", idTenant, theme);
         if (!idTenant) return;
         mutate({ id: idTenant, data: toUpsertDto(theme) }, { onSuccess });
     };

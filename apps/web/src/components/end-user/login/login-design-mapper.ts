@@ -1,5 +1,5 @@
 import type { LoginDesign, UpsertLoginDesignDto } from "@/api/generated/models";
-import { DEFAULT_THEME, type BrandingTheme } from "./branding-theme";
+import { DEFAULT_THEME, type BrandingTheme } from "./branding-theme.model";
 
 /*
  * Seul endroit qui connaît la forme des données côté API.

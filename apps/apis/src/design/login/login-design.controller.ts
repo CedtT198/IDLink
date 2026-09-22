@@ -1,4 +1,4 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post, Get, UseGuards } from "@nestjs/common";
+import { Body, Controller, Param, ParseUUIDPipe, Post, Get, UseGuards, UsePipes } from "@nestjs/common";
 import { HydraIntrospectionGuard } from "../../auth/guards/hydra-introspection.guard";
 import { RolesGuard } from "../../auth/guards/roles.guard";
 import { ApiOperation, ApiTags } from '@nestjs/swagger';

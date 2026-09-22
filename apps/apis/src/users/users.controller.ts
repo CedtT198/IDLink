@@ -1,4 +1,4 @@
-import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Redirect, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { SignupDto } from './dto/signup.dto';
@@ -15,6 +15,7 @@ import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { EmailVerificationService } from './developers/email-verification.service';
 
 @ApiTags('User & dev')
 @Controller()
@@ -25,6 +26,7 @@ export class UsersController {
         private readonly devService: DevelopersService,
         private readonly rolesService: RolesService,
         private readonly usersAppService: UsersApplicationService,
+        private readonly emailVerificationService: EmailVerificationService,
     ) {}
 
     @Get('users/me')
@@ -79,6 +81,14 @@ export class UsersController {
     
 
     // DEVELOPER
+    @Get('developers/verify-email')
+    @Redirect()
+    @ApiOperation({ summary: 'Confirm a developer email from the link sent by email, then redirect to the front' })
+    async verifyEmail(@Query('token') token: string) {
+        const url = await this.emailVerificationService.confirmAndGetRedirectUrl(token);
+        return { url };
+    }
+
     @Post('developers')
     @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
     async createDev(@Body() dto: SignupDto): Promise<Developer>  {
@@ -86,6 +96,8 @@ export class UsersController {
         const dev = await this.devService.create(dto);
         await this.credentialsService.setDevPassword(dev.idDeveloper, dto.password);
         
+        this.emailVerificationService.sendConfirmationEmail(dev);
+
         console.log('Developer created successfuly.');
         return toApiResponse<Developer>(dev);
     }

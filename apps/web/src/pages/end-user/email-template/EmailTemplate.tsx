@@ -3,7 +3,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import "@/components/end-user/branding.css";
 import "@/components/end-user/email-template.css";
 import { ColorField, Group, RangeField, TextAreaField, TextField } from "@/components/end-user/EditorControls";
-import { isEmailTemplateDirty, useEmailTemplateStore } from "@/components/end-user/email-template/email-template-store";
+import { isEmailTemplateDirty, useEmailTemplateStore } from "@/components/end-user/email-template/email-template.store";
 import {
     EMAIL_FONT_OPTIONS,
     EMAIL_VARIABLES,
@@ -13,7 +13,9 @@ import {
     type EmailContent,
     type EmailFont,
     type EmailStyle,
-} from "@/components/end-user/email-template/email-template-model";
+} from "@/components/end-user/email-template/email-template.model";
+import { useEmailTemplate, useSaveEmailTemplate } from "@/components/end-user/email-template/use-email-template";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 type TabId = "content" | "colors" | "style";
 type Device = "desktop" | "mobile";
@@ -145,6 +147,9 @@ export function EmailTemplate() {
     const resetDraftToDefaults = useEmailTemplateStore((s) => s.resetDraftToDefaults);
     const publishDraft = useEmailTemplateStore((s) => s.publishDraft);
 
+    const { isLoading, isError, refetch } = useEmailTemplate();
+    const { save, isSaving } = useSaveEmailTemplate();
+    
     const [tab, setTab] = useState<TabId>("content");
     const [device, setDevice] = useState<Device>("desktop");
     const [menuOpen, setMenuOpen] = useState(false);
@@ -154,10 +159,9 @@ export function EmailTemplate() {
     const dirty = isEmailTemplateDirty(saved, draft);
     const html = useMemo(() => renderEmailHtml(draft, SAMPLE_VARS), [draft]);
 
-    // On repart du template publié à chaque ouverture de l'éditeur
-    useEffect(() => {
-        discardDraft();
-    }, [discardDraft]);
+    // useEffect(() => {
+    //     discardDraft();
+    // }, [discardDraft]);
 
     // Ferme le menu Discard au clic extérieur
     useEffect(() => {
@@ -169,17 +173,21 @@ export function EmailTemplate() {
     }, []);
 
     const handlePublish = async () => {
-        setIsPublishing(true);
-        try {
-            // TODO: await emailTemplateApi.update({ ...draft, html: renderEmailHtml(draft) })
-            // renderEmailHtml(draft) (sans variables) garde les {{placeholders}} à remplacer côté serveur.
+        save(draft, () => {
             publishDraft();
             setSuccess("Email template published.");
-        } finally {
-            setIsPublishing(false);
-        }
+        });
     };
 
+    if (isLoading) return <LoadingScreen />;
+    if (isError) {
+        return (
+            <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+                <span>Couldn't load your email template, so editing is disabled to avoid overwriting it.</span>
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => refetch()}>Retry</button>
+            </div>
+        );
+    }
     return (
         <div>
             <div className="d-xl-flex justify-content-between align-items-center">

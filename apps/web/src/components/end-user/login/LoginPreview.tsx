@@ -1,6 +1,6 @@
 import { useEffect, type CSSProperties } from "react";
 import "@/components/end-user/branding.css";
-import type { BrandingTheme } from "./branding-theme";
+import type { BrandingTheme } from "./branding-theme.model";
 import { IDLinkLogo } from "../../images/IDLinkLogo";
 import { GoogleSignin } from "../../identity-provider/GoogleSignin";
 

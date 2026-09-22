@@ -102,8 +102,8 @@ export const EMAIL_VARIABLES: { key: string; description: string }[] = [
 
 /** Valeurs d'exemple utilisées pour l'aperçu */
 export const SAMPLE_VARS: Record<string, string> = {
-    firstName: "Alex",
-    name: "Morgan",
+    firstName: "John",
+    name: "Doe",
     email: "john.doe@mail.com",
     verificationLink: "https://idlink.com/verify-email?token=sample-token",
 };
