@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useToast } from "../providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
 
-export function StartLogin() {
+export function GetAuthorization() {
     const [searchParams] = useSearchParams();
     const error = searchParams.get('error');
     const { setError } = useToast();

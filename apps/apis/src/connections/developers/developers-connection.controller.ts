@@ -1,20 +1,19 @@
 import { Controller, Get, Delete, Param, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
-import { UsersConnectionService } from './users-connection.service';
-import { CurrentUser } from './decorator/current-user.decorator';
-import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { HydraIntrospectionGuard } from '../../auth/guards/hydra-introspection.guard';
+import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/current-actor.decorator';
+import { UsersConnectionService } from '../end-users/users-connection.service';
 
 @UseGuards(HydraIntrospectionGuard)
 @ApiTags('Users connections')
 @Controller('me/identities')
-export class UsersConnectionController {
+export class DevelopersConnectionController {
     constructor(private readonly usersConnectionService: UsersConnectionService) {}
 
     @Get()
     @ApiOperation({ summary: 'Get connections with all provider of an user by his ID' })
-    async getMyIdentities(@CurrentUser() user: { idUser: string }) {
-        const identities = await this.usersConnectionService.findAllByIdUser(user.idUser);
+    async getMyIdentities(@CurrentActor() user: AuthenticatedActor) {
+        const identities = await this.usersConnectionService.findAllByIdUser(user.id);
         return identities.map(({ provider, creationDate, lastUsedAt }) => ({
             provider,
             creationDate,
@@ -25,11 +24,11 @@ export class UsersConnectionController {
     @Delete(':provider')
     @ApiOperation({ summary: 'Create user connection with another provider' })
     async unlinkIdentity(
-        @CurrentUser() user: { idUser: string },
+        @CurrentActor() user: AuthenticatedActor,
         @Param('provider') provider: string,
         @CurrentActor() actor: AuthenticatedActor
     ) {
-        await this.usersConnectionService.unlink(user.idUser, provider, actor);
+        await this.usersConnectionService.unlink(user.id, provider, actor);
         return { success: true };
     }
 }

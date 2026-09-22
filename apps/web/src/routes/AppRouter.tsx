@@ -7,9 +7,8 @@ import { Register } from '@/pages/auth/Register'
 import { Dashboard } from '@/pages/dashboard/Dashboard'
 import { NotFound } from '@/pages/NotFound'
 import { Roles } from '@/pages/roles/Roles'
-import { StartLogin } from '@/components/others/StartLogin'
-import { RequireSearchParams } from '@/components/others/RequireSearchParams'
-import { LoginCallback } from '@/components/others/LoginCallback'
+import { RequireSearchParams } from '@/components/auth/RequireSearchParams'
+import { LoginCallback } from '@/components/auth/LoginCallback'
 import { Applications } from '@/pages/applications/Applications'
 import { Application } from '@/pages/applications/Application'
 import { Tenants } from '@/pages/tenants/Tenants'
@@ -27,24 +26,26 @@ import { EmailTemplate } from '@/pages/end-user/email-template/EmailTemplate'
 import { Subscription } from '@/pages/subscription/Subscription'
 import { ForgotPassword } from '@/pages/auth/ForgotPassword'
 import { ResetPassword } from '@/pages/auth/ResetPassword'
+import { GetAuthorization } from '@/components/auth/GetAuthorization'
+import { RequireLoginChallenge } from '@/components/auth/RequireLoginChallenge'
 
 
 export const router = createBrowserRouter([
     {
         element: <AuthLayout />,
         children: [
-            { path: '/login', element: <StartLogin/> },
+            { path: '/login', element: <GetAuthorization/> },
             { path: '/auth', element:(
-                <RequireSearchParams params={['login_challenge']} route="/register">
-                    <Login/>
-                </RequireSearchParams>
+                <RequireLoginChallenge><Login/></RequireLoginChallenge>
             )},
             { path: '/login-callback', element: (
                 <RequireSearchParams params={['code']} route="/login">
                     <LoginCallback/>
                 </RequireSearchParams>
             )},
-            { path: '/register', element: <Register/> },
+            { path: '/register', element: (
+                <RequireLoginChallenge><Register/></RequireLoginChallenge>
+            )},
             { path: '/forgot-password', element: <ForgotPassword/> },
             { path: '/reset-password', element: <ResetPassword/> },
         ],

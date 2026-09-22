@@ -10,11 +10,19 @@ import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "@/store/auth-store";
 import { useToast } from "@/components/providers/ToastProvider";
+import { consumeReturnTo } from "@/components/others/authRedirect";
 
 export function Login() {
     const [searchParams] = useSearchParams();
     const loginChallenge = searchParams.get('login_challenge') ?? '';
-    // const clientName = searchParams.get('client_name') ?? '';
+
+    useEffect(() => {
+        const target = consumeReturnTo('/auth');
+        if (target !== '/auth') {
+            navigate(`${target}?login_challenge=${loginChallenge}`, { replace: true });
+        }
+    }, [loginChallenge]);
+
 
     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
     console.log(isAuthenticated);
@@ -130,7 +138,7 @@ export function Login() {
 
             <p className="text-center">
                 <span>New on our platform? </span>
-                <Link to="/register">
+                <Link to={`/register?login_challenge=${loginChallenge}`}>
                     <span>Create an account</span>
                 </Link>
             </p>
