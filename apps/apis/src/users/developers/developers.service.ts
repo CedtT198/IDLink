@@ -60,9 +60,27 @@ export class DevelopersService {
             const pgCode = err.code ?? err.cause?.code;
 
             if (pgCode === '23505') {
+                // LOGS
+                await this.logsService.record({
+                    status: 'FAILURE',
+                    type: 'API_OPERATION',
+                    description: `Failed because this email has already an existing account: "${dto.email}".`,
+                    entityType: 'developers',
+                    actorType: 'developer',
+                    metadata: { error: err.message, code: pgCode },
+                });
                 throw new ConflictException('This email has already an existing account.');
             }
 
+            // LOGS
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'API_OPERATION',
+                description: `Failed to create developer "${dto.email}"`,
+                entityType: 'developers',
+                actorType: 'developer',
+                metadata: { error: err.message, code: pgCode },
+            });
             console.error('Failed to create developer', err);
             throw new InternalServerErrorException('Unable to create developer.');
         }

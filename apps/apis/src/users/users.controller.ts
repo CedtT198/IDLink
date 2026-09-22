@@ -139,13 +139,9 @@ export class UsersController {
     //USER
     @Post('applications/:idApplication/user')
     @ApiOperation({ summary: 'Create new user from UI' })
-    async createUserFromUI(
-        @Param('idApplication', ParseUUIDPipe) id: string,
-        @Body() dto: SignupDto,
-        @CurrentActor() actor: AuthenticatedActor
-    ): Promise<User>  {
+    async createUserFromUI(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
         console.log('Create new user');
-        const user = await this.usersService.create(dto, actor);
+        const user = await this.usersService.create(dto);
         await this.credentialsService.setUserPassword(user.idUser, dto.password);
         await this.usersAppService.create({idApplication: id, idUser: user.idUser});
         

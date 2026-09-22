@@ -1,24 +1,14 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
-import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewUserConnectionRow, UserConnectionRow, usersConnection } from './users-connection.schema';
 import { CreateUsersConnectionDto } from './dto/create-users-connection.dto';
-import { RolesService } from '../roles/roles.service';
-import { UsersService } from '../users/users.service';
-import { UserRow } from '../users/users.schema';
-import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
-
-interface ExternalProfile {
-    provider: string;
-    providerId: string;
-    email: string;
-    emailVerified: boolean;
-    firstName?: string;
-    lastName?: string;
-    avatarUrl?: string;
-    rawProfile?: unknown;
-}
+import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
+import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
+import { LogsService } from '../../logs/logs.service';
+import { RolesService } from '../../roles/roles.service';
+import { UserRow } from '../../users/users.schema';
+import { UsersService } from '../../users/users.service';
+import { ExternalProfile } from '../developers/developers-connection.service';
 
 @Injectable()
 export class UsersConnectionService {
@@ -62,7 +52,6 @@ export class UsersConnectionService {
         }
 
         // 3. If user doesnt exist, we create it
-        const selfActor: AuthenticatedActor = { type: 'user', id: user!.idUser, roles: [] };
         const isNewAccount = !user;
         if (!user) {
             user = await this.usersService.create({
@@ -71,10 +60,11 @@ export class UsersConnectionService {
                 name: profile.lastName!,
                 firstName: profile.firstName!,
                 avatarUrl: profile.avatarUrl,
-            }, selfActor);
+            });
         }
 
         // exist or not, we always create the IdP new line
+        const selfActor: AuthenticatedActor = { type: 'user', id: user.idUser, roles: [] };
         await this.link({
             idUser: user.idUser,
             provider: profile.provider,

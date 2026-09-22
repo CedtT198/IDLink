@@ -11,7 +11,7 @@ export * from '../feedbacks/feedbacks.schema'
 export * from '../connections/provider/external-providers.schema'
 export * from '../applications/connections/application-connections.schema'
 // export * from '../developer-sessions.schema';
-// export * from '../developers-connection.schema';
+export * from '../connections/developers/developers-connection.schema';
 
 // Application layer
 export * from '../applications/applications.schema';
@@ -28,7 +28,7 @@ export * from '../subscription/subscription.schema';
 export * from '../users/users.schema';
 export * from '../users-application/users-application.schema';
 export * from '../roles/roles-user.schema';
-export * from '../users-connection/users-connection.schema';
+export * from '../connections/end-users/users-connection.schema';
 export * from '../credentials/user-credentials.schema';
 // export * from '../sessions.schema';
 

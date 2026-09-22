@@ -1,6 +1,6 @@
 import type { SignupDto } from "@/api/generated/models";
 import PasswordInput from "@/components/inputs/PasswordInput";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Controller, useForm } from 'react-hook-form';
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -9,10 +9,14 @@ import { TextDivider } from "@/components/ui/TextDivider";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 import { axiosError } from "@/api/axios-instance";
 import { useUsersControllerCreateDev } from "@/api/generated";
+import { PrivacyPolicy } from "@/components/policy/PrivacyPolicy";
 
 export type SignupFormValues = SignupDto & { confirmPassword: string };
 
 export function Register() {
+    const [params] = useSearchParams();
+    const loginChallenge = params.get('login_challenge') ?? '';
+
     const { register, control, handleSubmit, getValues, watch, formState: { errors },} = useForm<SignupFormValues>({
         defaultValues: {
             email: '',
@@ -145,7 +149,7 @@ export function Register() {
                         <div className="form-check">
                             <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" required/>
                             <label className="form-check-label" htmlFor="terms-conditions">
-                                I agree to <a href="javascript:void(0);">privacy policy & terms</a>
+                                {/* I agree to <PrivacyPolicy /> */}
                             </label>
                         </div>
                     </div>
@@ -160,7 +164,7 @@ export function Register() {
 
                 <p className="text-center">
                     <span>Already have an account ? </span>
-                    <Link to="/login">
+                    <Link to={`/auth?login_challenge=${loginChallenge}`}>
                         <span>Sign in instead</span>
                     </Link>
                 </p>

@@ -45,7 +45,7 @@ export class UsersService {
             .where(conditions.length ? conditions[0] : undefined);
     }
 
-    async create(dto: CreateUserDto, actor: AuthenticatedActor): Promise<UserRow> {
+    async create(dto: CreateUserDto): Promise<UserRow> {
         try {
             const [user] = await this.db
                 .insert(users)
@@ -59,12 +59,25 @@ export class UsersService {
                 description: `New user account "${user.email}"`,
                 entityType: 'users',
                 entityId: user.idUser,
-                actorType: actor.type,
-                actorId: actor.id,
+                actorType: 'user',
+                actorId: user.idUser,
             });
             return user;
         } catch (err: any) {
             const pgCode = err.code ?? err.cause?.code;
+
+            if (pgCode === '23505') {
+                // LOGS
+                await this.logsService.record({
+                    status: 'FAILURE',
+                    type: 'API_OPERATION',
+                    description: `Failed because this email has already an existing account: "${dto.email}".`,
+                    entityType: 'users',
+                    actorType: 'user',
+                    metadata: { error: err.message, code: pgCode },
+                });
+                throw new ConflictException('This email has already an existing account.');
+            }
 
             // LOGS
             await this.logsService.record({
@@ -72,15 +85,9 @@ export class UsersService {
                 type: 'API_OPERATION',
                 description: `Failed to create user "${dto.email}"`,
                 entityType: 'users',
-                actorType: actor.type,
-                actorId: actor.id,
+                actorType: 'user',
                 metadata: { error: err.message, code: pgCode },
             });
-
-            if (pgCode === '23505') {
-                throw new ConflictException('This email has already an existing account.');
-            }
-
             console.error('Failed to create user', err);
             throw new InternalServerErrorException('Unable to create user.');
         }
