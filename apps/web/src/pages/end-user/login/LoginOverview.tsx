@@ -1,4 +1,4 @@
-import { useBrandingStore } from "@/components/end-user/login/branding-store";
+import { useBrandingStore } from "@/components/end-user/login/login-design.store";
 import { LoginPreview, type PreviewVariant } from "@/components/end-user/login/LoginPreview";
 import { useLoginDesign } from "@/components/end-user/login/use-login-design";
 import LoadingScreen from "@/components/ui/LoadingScreen";

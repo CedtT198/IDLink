@@ -14,20 +14,20 @@ export class EmailTemplateService {
     ) {}
 
     async upsert(idTenant: string, data: UpsertEmailTemplateDto, actor: AuthenticatedActor): Promise<EmailTemplateRow> {
-        const existing = await this.db
+        const [existing] = await this.db
         .select()
         .from(emailTemplates)
         .where(eq(emailTemplates.idTenant, idTenant))
         .limit(1);
         
         try {
-            if (existing.length > 0) {
+            if (existing) {
                 const [updated] = await this.db
                     .update(emailTemplates)
                     .set({
+                        content: data.content,
                         colors: data.colors,
-                        fonts: data.fonts,
-                        borders: data.borders,
+                        style: data.style,
                     })
                     .where(eq(emailTemplates.idTenant, idTenant))
                     .returning();
@@ -39,7 +39,7 @@ export class EmailTemplateService {
                     description: `Updating end-user email template design`,
                     entityType: 'email template',
                     idTenant: idTenant,
-                    entityId: existing[0].idEmailTemplate,
+                    entityId: existing.idEmailTemplate,
                     actorType: actor.type,
                     actorId: actor.id,
                 });
@@ -51,9 +51,9 @@ export class EmailTemplateService {
                 .insert(emailTemplates)
                 .values({
                     idTenant,
+                    content: data.content,
                     colors: data.colors,
-                    fonts: data.fonts,
-                    borders: data.borders,
+                    style: data.style,
                 })
                 .returning();
 
@@ -64,7 +64,7 @@ export class EmailTemplateService {
                 description: `New end-user email template`,
                 entityType: 'email-template',
                 idTenant: idTenant,
-                entityId: existing[0].idEmailTemplate,
+                entityId: created.idEmailTemplate,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -78,7 +78,7 @@ export class EmailTemplateService {
                 description: `Failed to create/update email template`,
                 entityType: 'email-template',
                 idTenant: idTenant,
-                entityId: existing[0].idEmailTemplate,
+                entityId: existing.idEmailTemplate,
                 actorType: actor.type,
                 actorId: actor.id,
                 metadata: { error: err.message },
@@ -95,9 +95,9 @@ export class EmailTemplateService {
             .from(emailTemplates)
             .where(eq(emailTemplates.idTenant, idTenant))
 
-        if (!design) {
-            throw new NotFoundException(`Email template for tenant ${idTenant} not found`,);
-        }
+        // if (!design) {
+        //     throw new NotFoundException(`Email template for tenant ${idTenant} not found`,);
+        // }
 
         return design;
     }

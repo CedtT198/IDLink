@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEFAULT_THEME, type BrandingTheme } from "./branding-theme";
+import { DEFAULT_THEME, type BrandingTheme } from "./branding-theme.model";
 
 interface BrandingState {
     saved: BrandingTheme;

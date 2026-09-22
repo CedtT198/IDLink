@@ -9,6 +9,7 @@ import Dropdown from 'bootstrap/js/dist/dropdown';
 // import { useEffect, useRef } from 'react';
 import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
+import Warning from '@/components/ui/Warning';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -229,39 +230,30 @@ export default function DashboardLayout() {
                     {/* Content wrapper */}
                     <div className="content-wrapper">
                         {/* Content */}
-                        {!fullWidth ? (
-                            <div className="container-xxl flex-grow-1 mb-5">
+                        <div className={`${!fullWidth ? 'container-xxl' : ''} flex-grow-1 mb-5`}>
+                            <div className='px-xl-5'>
                                 <div className='px-xl-5'>
                                     <div className='px-xl-5'>
-                                        <div className='px-xl-5'>
+                                        <div className='pt-5 px-xl-5'>
                                             <div className='pt-5 px-xl-5'>
-                                                <div className='pt-5 px-xl-5'>
-                                                    <div className='px-xl-5 mt-1'>
-                                                        <Outlet />
-                                                    </div>
+                                                <div className='px-xl-5 mt-1'>
+                                                    { !currentUser.emailVerified && (
+                                                        <Warning
+                                                            type="warning"
+                                                            title="Email verification message"
+                                                            text="Your email address has not been verified yet. 
+                                                                We’ve sent a verification email to your inbox. Please check your email and follow the link to verify your address.
+                                                                If not visible on the main box, please check your spam."
+                                                        />
+                                                    )}
+                                                    <Outlet />
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            ) : (
-                            <div className="flex-grow-1 mb-5">
-                                <div className='ps-xl-5'>
-                                    <div className='ps-xl-5'>
-                                        <div className='ps-xl-5'>
-                                            <div className='pt-5 ps-xl-5'>
-                                                <div className='pt-5 ps-xl-5'>
-                                                    <div className='px-xl-5 mt-1'>
-                                                        <Outlet />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>)
-                        }
+                        </div>
                         {/* Content */}
 
                         {/* Footer  */}

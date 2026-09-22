@@ -19,9 +19,6 @@ export function MyProfile() {
             <hr className="mb-3"/>
 
             <div>
-                { !currentUser.emailVerified && (
-                    <Warning type="warning" title="Email verification message" text="Your email address has not been verified yet. We’ve sent a verification email to your inbox. Please check your email and follow the link to verify your address." />
-                )}
                 {/* Profil */}
                 <div className="mb-4">
                     <div className="p-3 border rounded mb-4">

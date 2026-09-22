@@ -1,10 +1,8 @@
 import { create } from "zustand";
-import { DEFAULT_EMAIL_TEMPLATE, type EmailTemplate } from "./email-template-model";
+import { DEFAULT_EMAIL_TEMPLATE, type EmailTemplate } from "./email-template.model";
 
 interface EmailTemplateState {
-    /** Template actuellement publié (celui utilisé pour les emails d'inscription) */
     saved: EmailTemplate;
-    /** Template en cours d'édition */
     draft: EmailTemplate;
 
     updateDraft: <S extends keyof EmailTemplate, K extends keyof EmailTemplate[S]>(

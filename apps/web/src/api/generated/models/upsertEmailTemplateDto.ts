@@ -5,12 +5,12 @@
  * Identity an Access Management API
  * OpenAPI spec version: 1.0
  */
-import type { UpsertEmailTemplateDtoBorders } from './upsertEmailTemplateDtoBorders';
 import type { UpsertEmailTemplateDtoColors } from './upsertEmailTemplateDtoColors';
-import type { UpsertEmailTemplateDtoFonts } from './upsertEmailTemplateDtoFonts';
+import type { UpsertEmailTemplateDtoContent } from './upsertEmailTemplateDtoContent';
+import type { UpsertEmailTemplateDtoStyle } from './upsertEmailTemplateDtoStyle';
 
 export interface UpsertEmailTemplateDto {
+  content: UpsertEmailTemplateDtoContent;
   colors: UpsertEmailTemplateDtoColors;
-  fonts: UpsertEmailTemplateDtoFonts;
-  borders: UpsertEmailTemplateDtoBorders;
+  style: UpsertEmailTemplateDtoStyle;
 }

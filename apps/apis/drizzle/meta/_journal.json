@@ -8,6 +8,20 @@
       "when": 1790018015000,
       "tag": "0000_mushy_misty_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790067001958,
+      "tag": "0001_needy_silver_surfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790067287091,
+      "tag": "0002_sudden_maggott",
+      "breakpoints": true
     }
   ]
 }

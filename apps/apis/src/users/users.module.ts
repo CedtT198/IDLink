@@ -11,11 +11,13 @@ import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { LogsModule } from '../logs/logs.module';
 import { LogsService } from '../logs/logs.service';
+import { MailModule } from '../mail/mail.module';
+import { EmailVerificationService } from './developers/email-verification.service';
 
 @Module({
-    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule, LogsModule],
+    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule, LogsModule, MailModule],
     controllers: [UsersController, UsersConnectionController],
-    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService, LogsService],
+    providers: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService, LogsService, EmailVerificationService],
     exports: [UsersService, UsersConnectionService, DevelopersService, UsersApplicationService],
 })
 export class UsersModule {}

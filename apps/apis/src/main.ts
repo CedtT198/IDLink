@@ -7,6 +7,7 @@ import passport from 'passport';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
+import { HybridValidationPipe } from './utils/hydra-validation';
 
 @Catch(NotFoundException)
 class NotFoundExceptionFilter implements ExceptionFilter {
@@ -17,7 +18,7 @@ class NotFoundExceptionFilter implements ExceptionFilter {
 
         response.status(404).json({
             statusCode: 404,
-            message: 'Error: '+exception.initMessage,
+            message: exception.message,
             path: request.url,
         });
     }
@@ -48,13 +49,14 @@ async function bootstrap() {
 
     app.use(passport.initialize());
     app.useGlobalFilters(new NotFoundExceptionFilter());
-    app.useGlobalPipes(
-        new ValidationPipe({
-            whitelist: true,
-            forbidNonWhitelisted: true,
-            transform: true,
-        }),
-    );
+    app.useGlobalPipes(new HybridValidationPipe());
+    // app.useGlobalPipes(
+    //     new ValidationPipe({
+    //         whitelist: true,
+    //         forbidNonWhitelisted: true,
+    //         transform: true,
+    //     }),
+    // );
 
     const configService = app.get(ConfigService);
     const port = configService.get<number>('PORT', 3000);
