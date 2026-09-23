@@ -1,1 +1,0 @@
-ALTER TABLE "email_template" RENAME COLUMN "fonts" TO "colors";

@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1790018015000,
-      "tag": "0000_mushy_misty_knight",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1790067001958,
-      "tag": "0001_needy_silver_surfer",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1790067287091,
-      "tag": "0002_sudden_maggott",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1790110717059,
-      "tag": "0003_milky_hemingway",
+      "when": 1790180884778,
+      "tag": "0000_brief_marauders",
       "breakpoints": true
     }
   ]

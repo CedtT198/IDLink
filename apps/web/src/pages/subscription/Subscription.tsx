@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useToast } from "@/components/providers/ToastProvider";
 import "@/components/subscription/subscription.css";
-import { FEATURE_SECTIONS, PLANS, PLAN_RANK, type FeatureValue, type Plan, type PlanId } from "@/components/subscription/plans";
+import type { FeatureValue } from "@/components/subscription/plans";
+import type { FeatureSectionDto, PlanDto } from "@/api/generated/models";
+import { useGetCurrentSubscription, useGetSubscriptionCatalog } from "@/api/generated";
+
+type PlanId = PlanDto["id"];
 
 function FeatureCell({ value }: { value: FeatureValue }) {
     if (value === true) {
@@ -17,10 +21,7 @@ function FeatureCell({ value }: { value: FeatureValue }) {
     return <span>{value}</span>;
 }
 
-function PlanCard({ plan, currentPlan, onSelect }: { plan: Plan; currentPlan: PlanId; onSelect: (plan: Plan) => void }) {
-    const isCurrent = plan.id === currentPlan;
-    const isUpgrade = PLAN_RANK[plan.id] > PLAN_RANK[currentPlan];
-
+function PlanCard({ plan, isCurrent, isUpgrade, onSelect }: { plan: PlanDto; isCurrent: boolean; isUpgrade: boolean; onSelect: (plan: PlanDto) => void;}) {
     return (
         <article className={`shadow-sm sub-card${isCurrent ? " is-current" : ""}`} aria-labelledby={`plan-${plan.id}`}>
             {isCurrent && <span className="sub-badge">Current plan</span>}
@@ -63,11 +64,19 @@ function PlanCard({ plan, currentPlan, onSelect }: { plan: Plan; currentPlan: Pl
 export function Subscription() {
     const { setInfo } = useToast();
 
+    const catalogQuery = useGetSubscriptionCatalog();
+    const currentQuery = useGetCurrentSubscription();
+
     // get current plan
-    const [currentPlan] = useState<PlanId>("free");
+    const currentPlan: PlanId = currentQuery.data?.plan ?? "free";
     const [closedSections, setClosedSections] = useState<Set<string>>(new Set());
 
-    const handleSelect = (plan: Plan) => {
+    const plans = catalogQuery.data?.plans ?? [];
+    const sections = catalogQuery.data?.sections ?? [];
+
+    const rankOf = (id: PlanId) => plans.findIndex((p) => p.id === id);
+    
+    const handleSelect = (plan: PlanDto) => {
         // checkout
         setInfo(`Checkout for ${plan.name} isn't connected yet.`);
     };
@@ -87,9 +96,9 @@ export function Subscription() {
             <hr />
 
             <div className="row g-4 my-2">
-                {PLANS.map((plan) => (
+                {plans.map((plan) => (
                     <div className="col-12 col-lg-4" key={plan.id}>
-                        <PlanCard plan={plan} currentPlan={currentPlan} onSelect={handleSelect} />
+                        <PlanCard plan={plan} isCurrent={plan.id === currentPlan} isUpgrade={rankOf(plan.id) > rankOf(currentPlan)} onSelect={handleSelect}/>
                     </div>
                 ))}
             </div>
@@ -100,7 +109,7 @@ export function Subscription() {
                     <thead>
                         <tr>
                             <td className="sub-col-label" style={{ borderBottom: "1px solid #ebedf2" }} />
-                            {PLANS.map((plan) => {
+                            {plans.map((plan) => {
                                 const isCurrent = plan.id === currentPlan;
                                 return (
                                     <th key={plan.id} scope="col" className={isCurrent ? "is-current" : ""}>
@@ -116,12 +125,9 @@ export function Subscription() {
                         </tr>
                     </thead>
                     <tbody>
-                        {FEATURE_SECTIONS.map((section) => {
-                            const open = !closedSections.has(section.title);
-                            return (
-                                <SectionRows key={section.title} title={section.title} open={open} onToggle={() => toggleSection(section.title)} currentPlan={currentPlan} rows={section.rows} />
-                            );
-                        })}
+                        {sections.map((section) => (
+                            <SectionRows key={section.title} title={section.title} open={!closedSections.has(section.title)} onToggle={() => toggleSection(section.title)} plans={plans} currentPlan={currentPlan} rows={section.rows}/>
+                        ))}
                     </tbody>
                 </table>
             </div>
@@ -129,12 +135,13 @@ export function Subscription() {
     );
 }
 
-function SectionRows({ title, open, onToggle, currentPlan, rows }: {
+function SectionRows({ title, open, onToggle, plans, currentPlan, rows }: {
     title: string;
     open: boolean;
     onToggle: () => void;
+    plans: PlanDto[];
     currentPlan: PlanId;
-    rows: (typeof FEATURE_SECTIONS)[number]["rows"];
+    rows: FeatureSectionDto["rows"];
 }) {
     return (
         <>
@@ -145,16 +152,16 @@ function SectionRows({ title, open, onToggle, currentPlan, rows }: {
                         <i className="bx bx-chevron-up" aria-hidden />
                     </button>
                 </th>
-                {PLANS.map((plan) => (
+                {plans.map((plan) => (
                     <td key={plan.id} className={plan.id === currentPlan ? "is-current" : ""} />
                 ))}
             </tr>
             {open && rows.map((row) => (
                 <tr key={row.label}>
                     <th scope="row" className="sub-col-label" style={{ fontWeight: 400 }}>{row.label}</th>
-                    {PLANS.map((plan) => (
+                    {plans.map((plan) => (
                         <td key={plan.id} className={plan.id === currentPlan ? "is-current" : ""}>
-                            <FeatureCell value={row.values[plan.id]} />
+                            <FeatureCell value={(row.values[plan.id] ?? false) as FeatureValue} />
                         </td>
                     ))}
                 </tr>

@@ -9,11 +9,13 @@ import { TextDivider } from "@/components/ui/TextDivider";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 import { axiosError } from "@/api/axios-instance";
 import { useUsersControllerCreateDev } from "@/api/generated";
-import { PrivacyPolicy } from "@/components/policy/PrivacyPolicy";
+import { PrivacyTermsModal } from "@/components/policy/PrivacyTermsModal";
 
 export type SignupFormValues = SignupDto & { confirmPassword: string };
 
 export function Register() {
+    const [agreed, setAgreed] = useState(false);
+
     const [params] = useSearchParams();
     const loginChallenge = params.get('login_challenge') ?? '';
 
@@ -146,15 +148,13 @@ export function Register() {
                     )}
 
                     <div className="mb-3">
-                        <div className="form-check">
-                            <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" required/>
-                            <label className="form-check-label" htmlFor="terms-conditions">
-                                {/* I agree to <PrivacyPolicy /> */}
-                            </label>
+                        <div className="">
+                            {/* <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" required/> */}
+                            See <PrivacyTermsModal agreed={agreed} onAgreedChange={setAgreed} />
                         </div>
                     </div>
 
-                    <button type="submit" className="btn btn-primary d-grid w-100" disabled={isPending}>
+                    <button type="submit" className="btn btn-primary d-grid w-100" disabled={isPending && !agreed}>
                         {isPending ? "Creating account..." : "Sign up"}
                     </button>
                     <TextDivider text="or" />

@@ -1,5 +1,5 @@
 import { Copy } from "@/components/images/Copy";
-import UserAvatar from "@/components/ui/UserAvatar";
+import UserAvatar from "@/components/users/UserAvatar";
 import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";

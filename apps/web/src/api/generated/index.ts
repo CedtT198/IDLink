@@ -10,6 +10,7 @@ export * from './logs/logs';
 export * from './oauth2/oauth2';
 export * from './otp-config/otp-config';
 export * from './roles/roles';
+export * from './subscription/subscription';
 export * from './tenants/tenants';
 export * from './user-dev/user-dev';
 export * from './users-connections/users-connections';

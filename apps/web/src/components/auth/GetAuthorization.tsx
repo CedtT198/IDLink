@@ -3,11 +3,11 @@ import LoadingScreen from "../ui/LoadingScreen";
 import { useSearchParams } from "react-router-dom";
 import { useToast } from "../providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
+import { ErrorPage } from "@/pages/ErrorPage";
 
 export function GetAuthorization() {
     const [searchParams] = useSearchParams();
     const error = searchParams.get('error');
-    const { setError } = useToast();
     
     const state = "state";
 
@@ -19,16 +19,19 @@ export function GetAuthorization() {
 
     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
     useEffect(() => {
-        if (error || isAuthenticated) return;
+        if (isAuthenticated) return;
         window.location.href = authorizeUrl;
     }, []);
     
     if (error) {
-        return( 
-        <>
-            {setError(`Error connecting: ${error}`)}
-        </>
-    )}
+        return (
+            <ErrorPage
+                code="500"
+                title="Internal Server Error"
+                message={error}
+            />
+        );
+    }
 
     return <LoadingScreen />
 }

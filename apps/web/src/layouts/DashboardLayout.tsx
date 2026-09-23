@@ -2,7 +2,7 @@ import { IDLinkLogo } from '@/components/images/IDLinkLogo';
 import { LogoutButton } from '@/components/users/LogoutButton';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
-import UserAvatar from '@/components/ui/UserAvatar';
+import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
 import Dropdown from 'bootstrap/js/dist/dropdown';
@@ -10,6 +10,7 @@ import Dropdown from 'bootstrap/js/dist/dropdown';
 import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
+import { ErrorPage } from '@/pages/ErrorPage';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -18,7 +19,8 @@ export default function DashboardLayout() {
     const loadUser = useAuthStore((state) => state.isLoading);
     const loadTenant = useTenantStore((state) => state.isLoading);
     
-    console.log('from dash '+currentTenant);
+    // console.log(`from dash ${currentUser?.avatarUrl}`);
+    // console.log(`from dash ${currentTenant}`);
 
     // const toggleRef = useRef(null);
     // const dropdownRef = useRef(null);
@@ -36,8 +38,16 @@ export default function DashboardLayout() {
 
     console.log(fullWidth);
     
-    if (!currentUser) return <p>Missing user</p>;
     if (loadUser || loadTenant) return <LoadingScreen />;
+    if (!currentUser) {
+        return (
+            <ErrorPage
+                code="401"
+                title="Unauthorized access"
+                message="Please make sure you are logged in to access the dashboard."
+            />
+        );
+    }
     if (!currentTenant) return (
         <div className="container-xxl flex-grow-1 mb-5 mt-5">
             <div className='px-xl-5'>
@@ -255,26 +265,6 @@ export default function DashboardLayout() {
                             </div>
                         </div>
                         {/* Content */}
-
-                        {/* Footer  */}
-                        {/* <footer className="content-footer footer bg-footer-theme">
-                            <div className="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
-                                <div className="mb-2 mb-md-0">
-                                    ©
-                                    <script>
-                                        document.write(new Date().getFullYear());
-                                    </script>
-                                    , made with ❤️
-                                </div>
-                                <div>
-                                    <a href="https://themeselection.com/demo/sneat-bootstrap-html-admin-template/documentation/" target="_blank" className="footer-link me-4">
-                                        Documentation
-                                    </a>
-                                </div>
-                            </div>  
-                        </footer> */}
-                        {/* Footer  */}
-
                         <div className="content-backdrop fade"></div>
                     </div>
                     {/* Content wrapper */}

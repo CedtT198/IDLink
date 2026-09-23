@@ -47,6 +47,7 @@ export class UsersController {
             const foundDev = await this.devService.findById(idUser);
             if (!foundDev) throw new NotFoundException('Developer not found.');
 
+            console.log('foundDev: ', foundDev);
             return {
                 type: 'developer' as const,
                 id: foundDev.idDeveloper,
@@ -55,6 +56,7 @@ export class UsersController {
                 name: foundDev.name,
                 firstName: foundDev.firstName,
                 creationDate: foundDev.creationDate,
+                avatarUrl: foundDev.avatarUrl,
                 updateDate: foundDev.updateDate,
             };
         }
