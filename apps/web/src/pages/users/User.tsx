@@ -8,6 +8,7 @@ import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";
 import { RolesTab } from "@/components/users/RolesTab";
 import { useParams } from "react-router-dom";
+import { ErrorPage } from "../ErrorPage";
 
 export function User() {
     const { id: idUser } = useParams();
@@ -15,8 +16,16 @@ export function User() {
     const { data: user, isLoading: loadUser, error: errUser } = useUsersControllerFindById(idUser ?? "", { query: { enabled: !!idUser } });
     useErrorToast(errUser);
 
-    if (!user) return <p>User manquant.</p>;
     if (loadUser) return <LoadingScreen />;
+    if (!idUser || !user) {
+        return (
+            <ErrorPage
+                code="404"
+                title="User not found"
+                message="The requested user could not be found."
+            />
+        );
+    }
     return(
         <>
             <div className="d-xl-flex justify-content-between align-items-center">

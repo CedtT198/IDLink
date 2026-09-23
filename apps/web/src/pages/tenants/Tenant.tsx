@@ -5,6 +5,7 @@ import { SettingsTab } from "@/components/tenants/SettingsTab";
 import { useTenantSettingsForm } from "@/components/tenants/useTenantSettingsForm";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { Link, useParams } from "react-router-dom";
+import { ErrorPage } from "../ErrorPage";
 
 export function Tenant() {
     // get all environments
@@ -15,9 +16,16 @@ export function Tenant() {
     const { id: idTenant } = useParams<{ id: string }>();
     const { tenant, loadTenant, updating, onUpdate, register, handleSubmit, submit } = useTenantSettingsForm(idTenant);
 
-    // if (!idTenant) return <p>Identifiant de tenant manquant.</p>;
-    // if (!tenant) return <p>Tenant introuvable.</p>;
     if (loadTenant || loadEnv) return <LoadingScreen />;
+    if (!idTenant || !tenant) {
+        return (
+            <ErrorPage
+                code="404"
+                title="Tenant not found"
+                message="The requested tenant could not be found."
+            />
+        );
+    }
     return(
         <form  onSubmit={handleSubmit(submit)}>
             <div className="d-xl-flex justify-content-between align-items-center">
