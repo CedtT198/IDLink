@@ -14,11 +14,16 @@ import { developersTenant } from '../tenant-developers/developers-tenant.schema'
 import { DevelopersService } from '../users/developers/developers.service';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { externalProviders } from '../database/schemas';
+import { seedSubscriptionCatalog } from '../subscription/subscription.seed';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
 
     const db = app.get<DrizzleDB>(DRIZZLE);
+
+    console.log('Insert subscription catalog in db...');
+    await seedSubscriptionCatalog(db);
+    console.log('Done.\n');
 
     console.log('Insert environment data in db...');
     await db.insert(environment).values({name: 'Development'}).onConflictDoNothing();

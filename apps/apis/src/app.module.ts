@@ -13,6 +13,7 @@ import { LogsModule } from './logs/logs.module';
 import { ExternalProviderModule } from './connections/provider/external-provider.module';
 import { DesignModule } from './design/design.module';
 import { OTPConfigModule } from './otp/otp-config.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 @Module({
     imports: [
@@ -27,6 +28,7 @@ import { OTPConfigModule } from './otp/otp-config.module';
         ApplicationModule,
         FeedbacksModule,
         OTPConfigModule,
+        SubscriptionModule,
         LogsModule,
         RolesModule,
         DesignModule,
