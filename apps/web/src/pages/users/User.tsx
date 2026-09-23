@@ -2,7 +2,7 @@ import { useUsersControllerFindById } from "@/api/generated";
 import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
-import UserAvatar from "@/components/ui/UserAvatar";
+import UserAvatar from "@/components/users/UserAvatar";
 import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";

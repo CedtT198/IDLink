@@ -2,7 +2,7 @@ import { IDLinkLogo } from '@/components/images/IDLinkLogo';
 import { LogoutButton } from '@/components/users/LogoutButton';
 import LoadingScreen from '@/components/ui/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
-import UserAvatar from '@/components/ui/UserAvatar';
+import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
 import Dropdown from 'bootstrap/js/dist/dropdown';
@@ -18,7 +18,8 @@ export default function DashboardLayout() {
     const loadUser = useAuthStore((state) => state.isLoading);
     const loadTenant = useTenantStore((state) => state.isLoading);
     
-    console.log('from dash '+currentTenant);
+    // console.log(`from dash ${currentUser?.avatarUrl}`);
+    // console.log(`from dash ${currentTenant}`);
 
     // const toggleRef = useRef(null);
     // const dropdownRef = useRef(null);
