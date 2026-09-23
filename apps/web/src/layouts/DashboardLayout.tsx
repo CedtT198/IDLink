@@ -10,6 +10,7 @@ import Dropdown from 'bootstrap/js/dist/dropdown';
 import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
+import { ErrorPage } from '@/pages/ErrorPage';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -37,8 +38,16 @@ export default function DashboardLayout() {
 
     console.log(fullWidth);
     
-    if (!currentUser) return <p>Missing user</p>;
     if (loadUser || loadTenant) return <LoadingScreen />;
+    if (!currentUser) {
+        return (
+            <ErrorPage
+                code="401"
+                title="Unauthorized access"
+                message="Please make sure you are logged in to access the dashboard."
+            />
+        );
+    }
     if (!currentTenant) return (
         <div className="container-xxl flex-grow-1 mb-5 mt-5">
             <div className='px-xl-5'>

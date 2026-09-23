@@ -12,6 +12,7 @@ import { useApplicationSettingsForm } from "../../components/application/useAppl
 import { RolesTab } from "@/components/application/RolesTab";
 import { ConnectionsTab } from "@/components/application/ConnectionsTab";
 import DeleteButton from "@/components/application/DeleteButton";
+import { ErrorPage } from "../ErrorPage";
 
 export function Application() {
     // get app types
@@ -24,7 +25,15 @@ export function Application() {
     const { id: idApp } = useParams();
     const { app, loadApp, updating, onUpdate, register, handleSubmit, control, submit } = useApplicationSettingsForm(idApp);
     
-    // if (!app) return <p>Identifiant de application manquant.</p>;
+    if (!app) {
+        return (
+            <ErrorPage
+                code="404"
+                title="The ressource doesn't exist"
+                message="Sorry, we couldn't find the resources you're looking for. Please make sure the application ID is correct."
+            />
+        );
+    }
     if (loadApp || loadTypes) return <LoadingScreen />;
     return(
         <form  onSubmit={handleSubmit(submit)}>

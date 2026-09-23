@@ -7,8 +7,7 @@ import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";
 import { RolesTab } from "@/components/users/RolesTab";
-import { useAuthStore } from "@/store/auth-store";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 export function User() {
     const { id: idUser } = useParams();
