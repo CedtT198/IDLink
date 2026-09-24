@@ -31,13 +31,13 @@
 }
 
 .app-type-card:hover {
-  border-color: #696cff;
+  border-color: #009AFF;
 }
 
 .app-type-card-selected {
-  border-color: #696cff !important;
+  border-color: #009AFF !important;
   border-width: 2px !important;
-  box-shadow: 0 0 0 1px #696cff;
+  box-shadow: 0 0 0 1px #009AFF;
   background-color: rgba(105, 108, 255, 0.04);
 }
 

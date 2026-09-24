@@ -77,9 +77,9 @@ export const DEFAULT_EMAIL_TEMPLATE: EmailTemplate = {
         titleText: "#1e212a",
         bodyText: "#3d4048",
         mutedText: "#8592a3",
-        buttonBackground: "#696cff",
+        buttonBackground: "#009AFF",
         buttonLabel: "#ffffff",
-        links: "#696cff",
+        links: "#009AFF",
     },
     style: {
         family: "Public Sans",

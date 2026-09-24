@@ -15,7 +15,7 @@
   --bs-gray-dark: rgba(67, 89, 113, 0.8);
   --bs-gray-25: rgba(67, 89, 113, 0.025);
   --bs-gray-50: rgba(67, 89, 113, 0.05);
-  --bs-primary: #88BDf2;
+  --bs-primary: #009AFF;
   --bs-secondary: #384959;
   --bs-success: #71dd37;
   --bs-info: #03c3ec;
@@ -24,7 +24,7 @@
   --bs-light: #fcfdfd;
   --bs-dark: #233446;
   --bs-gray: rgba(67, 89, 113, 0.1);
-  --bs-primary-rgb: 136, 189, 242;
+  --bs-primary-rgb: 0, 154, 255;
   --bs-secondary-rgb: 56, 73, 89;
   --bs-success-rgb: 113, 221, 55;
   --bs-info-rgb: 3, 195, 236;
