@@ -18,15 +18,15 @@ interface EnvPresentation {
 
 export const ENV_PRESENTATION_MAP: Record<string, EnvPresentation> = {
     Development: {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/tenant/code_empty.png',
+        logo: '/img/tenant/code_empty.png',
         alt: 'HTML tag like picture',
     },
     Staging: {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/tenant/exam.png',
+        logo: '/img/tenant/exam.png',
         alt: 'Paper with checked task picture',
     },
     Production: {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/tenant/rocket.png',
+        logo: '/img/tenant/rocket.png',
         alt: 'Rocket ship picture',
     },
 };
@@ -124,7 +124,7 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
             <div className="my-3">
                 <button type="button" className={className} data-bs-toggle="modal" data-bs-target="#createTenantModal">
                     <div className="me-3 pb-1">
-                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/plus.png' alt="" className="" height={10} />
+                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
                     </div>
                     <div className="">Create Tenant</div>
                 </button>

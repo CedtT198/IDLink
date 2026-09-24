@@ -61,7 +61,7 @@ export const DEFAULT_EMAIL_TEMPLATE: EmailTemplate = {
     content: {
         subject: "Verify your IDLink account",
         preheader: "Confirm your email address to activate your developer account.",
-        logoUrl: "https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/logo/logo-light.png",
+        logoUrl: "/img/logo/logo-light.png",
         title: "Welcome to IDLink, {{firstName}}!",
         body:
             "Thanks for signing up. Please confirm your email address ({{email}}) to activate your developer account and start building your authentication.\n\n" +

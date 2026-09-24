@@ -5,7 +5,7 @@ export function LogoutButton({className=''}) {
 
     return (
         <button className={`dropdown-item text-danger ${className}`} onClick={handleLogout}>
-            <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logout.png' alt="" className="me-3" height={20} />
+            <img src='/img/sidebar/logout.png' alt="" className="me-3" height={20} />
             <span className="align-middle">Log Out</span>
         </button>
     )
