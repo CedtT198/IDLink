@@ -24,18 +24,18 @@ export function MyProfile() {
                     <div className="p-3 border rounded mb-4">
                         <div className="d-flex align-items-center">
                             <div className="pt-2">
-                                <UserAvatar email={currentUser?.email} name={currentUser?.name} avatarUrl={currentUser?.avatarUrl} />
+                                <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
                             </div>
                             <div className="ms-3">
-                                <h2 className="text-dark mb-1">{currentUser?.name} {currentUser?.firstName}</h2>
-                                <p className="text-muted mb-0">{currentUser?.email}
-                                    <span className={`badge rounded-pill bg-label-${currentUser?.emailVerified ? 'success' : 'danger'} rounded mx-1`}>
-                                        {currentUser?.emailVerified ? 'Verified' : 'Unverified'}
+                                <h2 className="text-dark mb-1">{currentUser.firstName} {currentUser.name}</h2>
+                                <p className="text-muted mb-0">{currentUser.email}
+                                    <span className={`badge rounded-pill bg-label-${currentUser.emailVerified ? 'success' : 'danger'} rounded mx-1`}>
+                                        {currentUser.emailVerified ? 'Verified' : 'Unverified'}
                                     </span>
                                 </p>
                                 <p className="text-muted">ID:
-                                    <span className="badge bg-label-secondary mx-1">{currentUser?.id}</span>
-                                    <Copy text={currentUser?.id} />
+                                    <span className="badge bg-label-secondary mx-1">{currentUser.id}</span>
+                                    <Copy text={currentUser.id} />
                                 </p>
                             </div>
                         </div>

@@ -51,7 +51,7 @@ export default function CreateButton() {
             <div className="my-3">
                 <button type="button" className="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createRoleModal">
                     <div className="me-3 pb-1">
-                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/plus.png' alt="" className="" height={10} />
+                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
                     </div>
                     <div>Create role</div>
                 </button>

@@ -20,7 +20,7 @@ export function LoginOverview() {
                 
                 <Link to="/dashboard/end-user-login/edit" type="button" className="btn btn-primary d-flex align-items-center">
                     <div className="me-3 pb-1">
-                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/branding/pencil.png' alt="" className="" height={15} />
+                        <img src='/img/branding/pencil.png' alt="" className="" height={15} />
                     </div>
                     <div>Edit</div>
                 </Link>

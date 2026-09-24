@@ -26,7 +26,7 @@ export function List({roles}: Props) {
                                 <td>{role.description}</td>
                                 {/* <td>
                                     <Link to="">
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="" height={14} />
+                                        <img src='/img/sidebar/setting.png' alt="" className="" height={14} />
                                     </Link>
                                 </td> */}
                             </tr>

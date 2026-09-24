@@ -94,14 +94,14 @@ export default function DashboardLayout() {
                             <ul className="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <Link to="tenants" className="dropdown-item align-items-center">
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/tenants.png' alt="" className="me-3" height={15} />
+                                        <img src='/img/icons/tenants.png' alt="" className="me-3" height={15} />
                                         <span className="align-middle">Tenants</span>
-                                        {/* <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                        {/* <img src='/img/icons/external-link.png' alt="" className="" height={15} /> */}
                                     </Link>
                                 </li>
                                 <li>
                                     <Link to={`/dashboard/tenant/${currentTenant.idTenant}`} className="dropdown-item align-items-center">
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={15} />
+                                        <img src='/img/sidebar/setting.png' alt="" className="me-3" height={15} />
                                         <span className="align-middle">Settings</span>
                                     </Link>
                                 </li>
@@ -113,7 +113,7 @@ export default function DashboardLayout() {
                     
                     <li className="menu-item ps-2 ">
                         <Link to='feedback' className="menu-link py-2">
-                            <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/feedback.png' alt="" className="me-2" height={25} />
+                            <img src='/img/sidebar/feedback.png' alt="" className="me-2" height={25} />
                             <div data-i18n='Give us feedback' className="fw-semibold">Give us feedback</div>
                         </Link>
                     </li>
@@ -137,7 +137,7 @@ export default function DashboardLayout() {
                             <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
                                 <li className="nav-item ps-xl-5">
                                     <Link to="" className="fw-semibold text-white d-flex align-items-center">
-                                        <img src="https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/documentation-white.png" alt="" className="me-1" height={20}/>
+                                        <img src="/img/sidebar/documentation-white.png" alt="" className="me-1" height={20}/>
                                         Documentation
                                     </Link>
                                 </li>
@@ -157,7 +157,7 @@ export default function DashboardLayout() {
                                 
                                 <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
                                     <Link to="/dashboard/subscription" className='d-flex align-items-center d-block text-white fw-semibold'>
-                                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/crown.png' alt="" className="mx-1" height={25} />
+                                        <img src='/img/sidebar/crown.png' alt="" className="mx-1" height={15} />
                                         Subscription
                                     </Link>
                                 </li>
@@ -194,7 +194,7 @@ export default function DashboardLayout() {
                                                         </div>
                                                     </div>
                                                     <div className="flex-grow-1">
-                                                        <span className="fw-semibold d-block">{currentUser.name} {currentUser.firstName}</span>
+                                                        <span className="fw-semibold d-block">{currentUser.firstName} {currentUser.name}</span>
                                                         <div className='small'>
                                                             <small className="badge rounded-pill bg-secondary">{currentUser.roles ?? 'Developer'}</small>
                                                         </div>
@@ -204,13 +204,13 @@ export default function DashboardLayout() {
                                         </li>
                                         {/* <li>
                                             <Link className="dropdown-item" to="">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/user.png' alt="" className="ms-0 me-2" height={30} />
+                                                <img src='/img/sidebar/user.png' alt="" className="ms-0 me-2" height={30} />
                                                 <span className="align-middle">My Profile</span>
                                             </Link>
                                         </li> */}
                                         {/* <li>
                                             <a className="dropdown-item" href="#">
-                                                <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/setting.png' alt="" className="me-3" height={20} />
+                                                <img src='/img/sidebar/setting.png' alt="" className="me-3" height={20} />
                                                 <span className="align-middle">Settings</span>
                                             </a>
                                         </li> */}

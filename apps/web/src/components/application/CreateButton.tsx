@@ -21,17 +21,17 @@ interface AppTypePresentation {
 
 export const App_TYPE_PRESENTATION_MAP: Record<string, AppTypePresentation> = {
     'Machine to machine': {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/native.png',
+        logo: '/img/app_type/native.png',
         alt: 'Phone picture that illustrate nativeness',
         description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i',
     },
     'Single page application': {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/frontend.png',
+        logo: '/img/app_type/frontend.png',
         alt: 'HTML tag like',
         description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular',
     },
     'Regular web application': {
-        logo: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/app_type/web.png',
+        logo: '/img/app_type/web.png',
         alt: 'www inside a globe',
         description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django',
     },
@@ -124,7 +124,7 @@ export default function CreatenButton() {
             <div className="my-3">
                 <button type="button" className="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createAppModal">
                     <div className="me-3 pb-1">
-                        <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/plus.png' alt="" className="" height={10} />
+                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
                     </div>
                     <div>Create application</div>
                 </button>
@@ -243,7 +243,7 @@ export default function CreatenButton() {
                                             </div>
                                             <div className="col-sm-1">
                                                 <button type="button" className="btn p-0 border-0 bg-transparent" onClick={() => navigator.clipboard.writeText(details.application.clientId ?? '')}>
-                                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" height={15} />
+                                                    <img src='/img/icons/copy.png' alt="" height={15} />
                                                 </button>
                                             </div>
                                         </div>
@@ -255,7 +255,7 @@ export default function CreatenButton() {
                                             <div className="col-sm-1">
                                                 <button type="button" className="btn p-0 border-0 bg-transparent"
                                                     onClick={() => navigator.clipboard.writeText(details.clientSecret ?? '')}>
-                                                    <img src='https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/copy.png' alt="" height={15} />
+                                                    <img src='/img/icons/copy.png' alt="" height={15} />
                                                 </button>
                                             </div>
                                         </div>

@@ -54,12 +54,12 @@ export interface BrandingTheme {
 
 export const DEFAULT_THEME: BrandingTheme = {
     colors: {
-        primaryButton: "#696cff",
+        primaryButton: "#009AFF",
         primaryButtonLabel: "#ffffff",
         secondaryButtonBorder: "#c9cace",
         secondaryButtonLabel: "#1e212a",
-        links: "#696cff",
-        baseFocus: "#696cff",
+        links: "#009AFF",
+        baseFocus: "#009AFF",
         baseHover: "#000000",
         headerText: "#1e212a",
         bodyText: "#1e212a",

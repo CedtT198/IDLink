@@ -19,12 +19,12 @@ type MenuEntry = Item | MenuItem;
 const menuItems: MenuEntry[] = [
     {
         label: 'Applications',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/app.png',
+        icon: '/img/sidebar/app.png',
         to: 'applications'
     },
     {
         label: 'User management',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/users.png',
+        icon: '/img/sidebar/users.png',
         children: [
             { label: 'Users', to: 'users' },
             { label: 'Roles', to: 'roles' },
@@ -32,14 +32,14 @@ const menuItems: MenuEntry[] = [
     },
     {
         label: 'Authentication',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/auth.png',
+        icon: '/img/sidebar/auth.png',
         children: [
             { label: 'External provider', to: 'external-providers' },
         ],
     },
     {
         label: 'End-User Design',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/design.png',
+        icon: '/img/sidebar/design.png',
         children: [
             { label: 'Login page', to: 'end-user-login/overview' },
             { label: 'Email template', to: 'email-template' },
@@ -47,17 +47,17 @@ const menuItems: MenuEntry[] = [
     },
     {
         label: 'Security',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/security.png',
+        icon: '/img/sidebar/security.png',
         to: 'security'
     },
     {
         label: 'Logs',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/logs.png',
+        icon: '/img/sidebar/logs.png',
         to: 'logs'
     },
     {
         label: 'Settings',
-        icon: 'https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/sidebar/settings.png',
+        icon: '/img/sidebar/settings.png',
         to: '/dashboard/tenant'
     },
 ];

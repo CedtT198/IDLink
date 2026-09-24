@@ -55,7 +55,7 @@ export function ExternalProviders() {
                             <div className="card h-100 shadow-sm border-0">
                                 <div className="card-body position-relative">
                                     <div className="mb-4">
-                                        <img src={`https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/icons/brands/${item.name.toLowerCase()}.png`} alt={`${item.name} logo`} height="45"/>
+                                        <img src={`/img/icons/brands/${item.name.toLowerCase()}.png`} alt={`${item.name} logo`} height="45"/>
                                     </div>
                                     <hr />
 

@@ -53,7 +53,7 @@ export default function LoadingScreen({
         <video
             ref={videoRef}
             // src={videoSrc}
-            src={`https://cdn.jsdelivr.net/gh/CedtT198/IDLink-front-ressources@master/img/loading/loading.mp4`}
+            src={`/img/loading/loading.mp4`}
             autoPlay
             muted
             playsInline
