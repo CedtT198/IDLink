@@ -157,7 +157,7 @@ export default function DashboardLayout() {
                                 
                                 <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
                                     <Link to="/dashboard/subscription" className='d-flex align-items-center d-block text-white fw-semibold'>
-                                        <img src='/img/sidebar/crown.png' alt="" className="mx-1" height={25} />
+                                        <img src='/img/sidebar/crown.png' alt="" className="mx-1" height={15} />
                                         Subscription
                                     </Link>
                                 </li>
