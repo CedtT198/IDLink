@@ -112,10 +112,12 @@ export class AuthController {
     private resolveIdentityType(clientId: string): IdentityType {
         return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
     }
+
     private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string | undefined> {
         if (identityType === 'developer') return undefined;
         return this.appService.findTenantIdByHydraClientId(clientId);
     }
+
 
 
     @Get()
@@ -164,7 +166,7 @@ export class AuthController {
             }, selfActor);
 
             const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
-                context: { identityType: identityType}, rememberFor: remember
+                context: { identityType: identityType, idTenant }, rememberFor: remember
             });
 
             // LOGS
@@ -183,8 +185,9 @@ export class AuthController {
         // end-user env
         console.log("client log");
         const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password, idTenant);
+
         const selfActor: AuthenticatedActor = { type: 'user', id: user.idUser, roles: [] };
-        await this.userService.update(user.idUser, { latestLog: new Date() }, selfActor);
+        await this.userService.updateForActor(user.idUser, { latestLog: new Date() }, selfActor);
         await this.userConnService.link({
             idUser: user.idUser,
             provider: 'local',
@@ -303,6 +306,8 @@ export class AuthController {
         try {
             const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
             const clientId = loginRequest.client.client_id;
+
+            identityType = this.resolveIdentityType(clientId);
             idTenant = await this.resolveTenantId(clientId, identityType);
 
             const resolved = this.resolveIdentityType(clientId);
@@ -324,11 +329,11 @@ export class AuthController {
     }
 
 
-    private signState(payload: { challenge: string; identityType: IdentityType, idTenant: string}): string {
+    private signState(payload: { challenge: string; identityType: IdentityType, idTenant?: string}): string {
         return jwt.sign(payload, process.env.OAUTH_STATE_SECRET!, { expiresIn: '10m' });
     }
 
-    private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant: string } {
+    private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant?: string } {
         return jwt.verify(state, process.env.OAUTH_STATE_SECRET!) as any;
     }
 

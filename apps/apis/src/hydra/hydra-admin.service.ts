@@ -2,12 +2,13 @@ import { BadRequestException, GoneException, HttpException, Injectable, Internal
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
-import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 export type IdentityType = 'user' | 'developer';
 
 export interface LoginContext {
     identityType: IdentityType;
+    idTenant?: string
 }
 
 interface HydraTokens {

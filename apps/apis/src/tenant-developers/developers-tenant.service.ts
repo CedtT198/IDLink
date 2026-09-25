@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { developersTenant, DeveloperTenantRow, NewDeveloperTenantRow } from './developers-tenant.schema';
 import { LogsService } from '../logs/logs.service';
+import { and, eq } from 'drizzle-orm';
 
 @Injectable()
 export class DevelopersTenantService {
@@ -9,6 +10,26 @@ export class DevelopersTenantService {
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly logsService: LogsService
     ) {}
+
+    async hasAccess(idDeveloper: string, idTenant: string): Promise<boolean> {
+        const [row] = await this.db
+            .select({ idTenant: developersTenant.idTenant })
+            .from(developersTenant)
+            .where(and(eq(developersTenant.idDeveloper, idDeveloper), eq(developersTenant.idTenant, idTenant)))
+            .limit(1);
+ 
+        return !!row;
+    }
+    
+    async findTenantIdsByDeveloper(idDeveloper: string): Promise<string[]> {
+        const rows = await this.db
+            .select({ idTenant: developersTenant.idTenant })
+            .from(developersTenant)
+            .where(eq(developersTenant.idDeveloper, idDeveloper));
+ 
+        return rows.map((r) => r.idTenant);
+    }
+
 
     async create(dto: {idDeveloper: string, idTenant: string}): Promise<DeveloperTenantRow> {
         try {   

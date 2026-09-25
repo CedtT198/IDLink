@@ -1,11 +1,10 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { NewUserConnectionRow, UserConnectionRow, usersConnection } from './users-connection.schema';
 import { CreateUsersConnectionDto } from './dto/create-users-connection.dto';
-import { AuthenticatedActor } from '../../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { LogsService } from '../../logs/logs.service';
-import { RolesService } from '../../roles/roles.service';
 import { UserRow } from '../../users/users.schema';
 import { UsersService } from '../../users/users.service';
 import { ExternalProfile } from '../developers/developers-connection.service';
@@ -15,18 +14,35 @@ export class UsersConnectionService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly usersService: UsersService,
-        private readonly rolesService: RolesService,
         private readonly logsService: LogsService,
     ) {}
 
-    async findOrCreateUserConnection(profile: ExternalProfile): Promise<UserRow> {
+    async findOrCreateUserConnection(profile: ExternalProfile, idTenant?: string): Promise<UserRow> {
+        if (!idTenant) {
+            throw new UnauthorizedException('Missing tenant context.');
+        }
+
         // 1 - check if user got IdP connection ?
         const existingConnection = await this.findByProvider(profile.provider, profile.providerId);
 
         if (existingConnection) {
-            await this.updateLastUsedDate(existingConnection.idConnection);
             const user = await this.usersService.findById(existingConnection.idUser);
+            
+            // the connection has to be in the same tenant as where the user is trying to log in
+            const belongsToTenant = await this.usersService.belongsToTenant(user.idUser, idTenant);
+            if (!belongsToTenant) {
+                await this.logsService.record({
+                    status: 'FAILURE',
+                    type: 'SECURITY',
+                    description: `Connection tenant mismatch for provider "${profile.provider}"`,
+                    entityType: 'users_connection',
+                    entityId: existingConnection.idConnection,
+                    metadata: { expectedTenant: idTenant },
+                });
+                throw new UnauthorizedException('This account does not belong to this tenant.');
+            }
 
+            await this.updateLastUsedDate(existingConnection.idConnection);
             // LOGS
             await this.logsService.record({
                 status: 'SUCCESS',
@@ -45,7 +61,7 @@ export class UsersConnectionService {
         let user: UserRow | undefined;
         if (profile.emailVerified) {
             try {
-                user = await this.usersService.findByEmail(profile.email);
+                user = await this.usersService.findByEmailInTenant(profile.email, idTenant);
             } catch (error) {
                 user = undefined;
             }
@@ -60,6 +76,7 @@ export class UsersConnectionService {
                 name: profile.lastName!,
                 firstName: profile.firstName!,
                 avatarUrl: profile.avatarUrl,
+                // idTenant,
             });
         }
 
@@ -82,6 +99,7 @@ export class UsersConnectionService {
             entityId: user.idUser,
             actorType: 'user',
             actorId: user.idUser,
+            metadata: { idTenant  }
         });
         return user;
     }
@@ -127,17 +145,17 @@ export class UsersConnectionService {
         }
     }
     
-    async unlink(idUser: string, provider: string, actor: AuthenticatedActor): Promise<void> {
-        const identities = await this.findAllByIdUser(idUser);
+    async unlink(actor: AuthenticatedActor, provider: string, ): Promise<void> {
+        const identities = await this.findAllByIdUser(actor.id);
 
         if (identities.length <= 1) {
             // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to delete connection for user ${idUser}: cannot unlink the last connection.`,
+                description: `Failed to delete connection for user ${actor.id}: cannot unlink the last connection.`,
                 entityType: 'users_connection',
-                entityId: idUser,
+                entityId: actor.id,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -150,9 +168,9 @@ export class UsersConnectionService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to delete connection for user ${idUser}: no connection for provider ${provider}.`,
+                description: `Failed to delete connection for user ${actor.id}: no connection for provider ${provider}.`,
                 entityType: 'users_connection',
-                entityId: idUser,
+                entityId: actor.id,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -162,7 +180,7 @@ export class UsersConnectionService {
         await this.db
             .delete(usersConnection)
             .where(and(
-                eq(usersConnection.idUser, idUser),
+                eq(usersConnection.idUser, actor.id),
                 eq(usersConnection.provider, provider),
             ));
             
@@ -170,7 +188,7 @@ export class UsersConnectionService {
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'API_OPERATION',
-            description: `Deleting connection "${provider}" for user "${idUser}"`,
+            description: `Deleting connection "${provider}" for user "${actor.id}"`,
             entityType: 'users_connection',
             entityId: target.idConnection,
             actorType: actor.type,

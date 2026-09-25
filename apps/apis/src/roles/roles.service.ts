@@ -9,7 +9,7 @@ import { ApplicationsService } from '../applications/applications.service';
 import { TenantsService } from '../tenants/tenants.service';
 import { TenantRow, tenants } from '../tenants/tenants.schema';
 import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 @Injectable()
 export class RolesService {
@@ -20,18 +20,20 @@ export class RolesService {
         private readonly logsService: LogsService,
     ) {}
 
-    async findUserRoles(idUser: string): Promise<RoleRow[]> {
+    async findUserRolesInTenant(idUser: string, idTenant: string): Promise<RoleRow[]> {
         return this.db
             .select({
                 idRole: roles.idRole,
-                idApplication: roles.idApplication,
                 name: roles.name,
-                description: roles.description,
+                idApplication: roles.idApplication,
+                description: roles.description
             })
-            .from(roles)
-            .innerJoin(rolesUser, eq(roles.idRole, rolesUser.idRole))
-            .where(eq(rolesUser.idUser, idUser));
+            .from(rolesUser)
+            .innerJoin(roles, eq(roles.idRole, rolesUser.idRole))
+            .innerJoin(applications, eq(applications.idApplication, roles.idApplication))
+            .where(and(eq(rolesUser.idUser, idUser), eq(applications.idTenant, idTenant)));
     }
+
 
     async createRole(idApp: string, dto: CreateRoleDto, actor: AuthenticatedActor): Promise<RoleRow> {
         await this.assertOwnership(idApp, dto.idTenant);

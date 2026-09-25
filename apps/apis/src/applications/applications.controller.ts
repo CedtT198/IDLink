@@ -37,50 +37,47 @@ export class ApplicationsController{
     @Get()
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
-    @ApiOperation({ summary: 'Get all applications with paginated results' })
-    findAll(
-        @CurrentTenant() idTenant: string,
-        @Query('page') page?: string,
-        @Query('limit') limit?: string
-    ): Promise<PaginatedResult<Application>> {
-        const results = this.applicationsService.findAllByIdTenant(
-            idTenant, 
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 20,
-        );  
+    @ApiOperation({ summary: 'Get all applications in a give tenant' })
+    async findAll(@CurrentTenant() idTenant: string,): Promise<PaginatedResult<Application>> {
+        const results = await this.applicationsService.findAllByIdTenant(idTenant);  
         return toApiResponse<Promise<PaginatedResult<Application>>>(results);
     }
     
     @Get('types')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all application types' })
-    findAllTypes(): Promise<ApplicationType[]> {
-        const results = this.appTypeService.findAll();
+    async findAllTypes(): Promise<ApplicationType[]> {
+        const results = await this.appTypeService.findAll();
         return toApiResponse<Promise<ApplicationType[]>>(results);
     }
 
     @Get(':id')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get application by ID' })
-    findById(@Param('id', ParseUUIDPipe) idApp: string): Promise<Application> {
-        const result = this.applicationsService.findById(idApp);
+    async findById(
+        @Param('id', ParseUUIDPipe) idApp: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Application> {
+        const result = await this.applicationsService.findByIdForActor(idApp, actor);
         return toApiResponse<Promise<Application>>(result);
     }
 
     @Patch(':id')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one application by his ID' })
-    update(
+    async update(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: UpdateApplicationDto,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Application> {
-        const result = this.applicationsService.update(id, dto, actor);
+        const result = await this.applicationsService.updateForActor(id, dto, actor);
         return toApiResponse<Promise<Application>>(result);
     }
 
     @Delete(':id')
-    @HttpCode(HttpStatus.NO_CONTENT)
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Delete one application by his ID' })
-    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
-        return this.applicationsService.delete(id, actor);
+    async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+        return await this.applicationsService.deleteForActor(id, actor);
     }
 }

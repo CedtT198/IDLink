@@ -1,4 +1,4 @@
-import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Redirect, Req } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Redirect, Req, ForbiddenException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { SignupDto } from './dto/signup.dto';
@@ -14,11 +14,13 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
-import { type AuthenticatedActor, CurrentActor } from '../auth/guards/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 import { EmailVerificationService } from './developers/mail-verification/email-verification.service';
 import { PasswordResetService } from './developers/password-reset/password-reset.service';
 import { RequestResetPasswordDto } from './dto/request-reset-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
+import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 
 @ApiTags('User & dev')
 @Controller()
@@ -88,12 +90,14 @@ export class UsersController {
 
     // DEVELOPER
     @Post('developers/request-reset-password')
+    @SkipTenantCheck()
     @ApiOperation({summary:"Request password reset by sending mail",})
     async requestReset(@Body() dto: RequestResetPasswordDto) {
         await this.passwordResetService.requestReset(dto.email);
     }
     
     @Post('developers/reset-password')
+    @SkipTenantCheck()
     @ApiOperation({summary:"Reset password",})
     async resetPassword(@Body() dto: ResetPasswordDto) {
         console.log('RESET PASSWORD CALLED');
@@ -104,6 +108,7 @@ export class UsersController {
     }
 
     @Get('developers/verify-email')
+    @SkipTenantCheck()
     @ApiOperation({ summary: 'Confirm a developer email from the link sent by email, then redirect to the front' })
     async verifyEmail(@Query('token') token: string) {
         const url = await this.emailVerificationService.confirmAndGetRedirectUrl(token);
@@ -111,13 +116,14 @@ export class UsersController {
     }
 
     @Post('developers')
+    @SkipTenantCheck()
     @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
     async createDev(@Body() dto: SignupDto): Promise<Developer>  {
         console.log('Signup new developer user');
         const dev = await this.devService.create(dto);
         await this.credentialsService.setDevPassword(dev.idDeveloper, dto.password);
         
-        this.emailVerificationService.sendConfirmationEmail(dev);
+        await this.emailVerificationService.sendConfirmationEmail(dev);
 
         console.log('Developer created successfuly.');
         return toApiResponse<Developer>(dev);
@@ -125,14 +131,17 @@ export class UsersController {
     
     @Patch('developers/:id')
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    // @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Edit one user' })
-    updateDev(
+    async updateDev(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: UpdateUserDto,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Developer>  {
-        const result = this.devService.update(id, dto, actor);
+        if (actor.type !== 'developer' || actor.id !== id) {
+            throw new ForbiddenException('Cannot edit another developer.');
+        }
+
+        const result = await this.devService.update(id, dto, actor);
         return toApiResponse<Promise<Developer>>(result)
     }
 
@@ -140,6 +149,7 @@ export class UsersController {
 
     //USER
     @Post('applications/:idApplication/user')
+    @SkipTenantCheck()
     @ApiOperation({ summary: 'Create new user from UI' })
     async createUserFromUI(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
         console.log('Create new user');
@@ -152,48 +162,48 @@ export class UsersController {
     }
 
     @Get('users')
-    @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    // @Roles('owner')
-    @ApiOperation({ summary: 'Get list of all users paginated with filter: find by email)' })
-    findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string): Promise<PaginatedResult<User>> {
-        const results = this.usersService.findAll(
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 20,
-            search,
-        );
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'query', key: 'idTenant' })
+    @ApiOperation({ summary: 'Get list of all users in tenant' })
+    async findAll(@CurrentTenant() idTenant: string): Promise<PaginatedResult<User>> {
+        const results = await this.usersService.findAllInTenant(idTenant);
         return toApiResponse<Promise<PaginatedResult<User>>>(results);
     }
 
     @Get('users/:id')
+    @UseGuards(HydraIntrospectionGuard)
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    // @Roles('owner', 'developer')
     @ApiOperation({ summary: 'Get one user by his ID' })
-    async findById(@Param('id', ParseUUIDPipe) id: string): Promise<User>  {
+    async findById(
+        @Param('id', ParseUUIDPipe) id: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<User>  {
+        // FIX: ownership vérifiée dans le service (l'utilisateur doit appartenir
+        // à un tenant accessible par l'acteur, ou être l'acteur lui-même).
+
         console.log('USER BY ID CALLED');
-        const result = await this.usersService.findById(id);
-        console.log(result);
+        const result = await this.usersService.findByIdForActor(id, actor);
         return toApiResponse<Promise<User>>(result);
     }
 
     @Patch('users/:id')
-    @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    // @Roles('owner', 'developer')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one user' })
-    updateUser(
+    async updateUser(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: UpdateUserDto,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<User>  {
-        const result = this.usersService.update(id, dto, actor);
+        const result = await this.usersService.updateForActor(id, dto, actor);
         return toApiResponse<Promise<User>>(result)
     }
 
     @Delete('users/:id')
-    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @UseGuards(HydraIntrospectionGuard)
     // @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
-    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
-        return this.usersService.delete(id, actor);
+    async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+        return await this.usersService.deleteForActor(id, actor);
     }
 }

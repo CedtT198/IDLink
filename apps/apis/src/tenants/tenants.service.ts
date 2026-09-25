@@ -1,5 +1,5 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { count, eq, and, inArray } from 'drizzle-orm';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { count, eq, and, inArray, ilike, sql } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewTenantRow, TenantRow, tenants } from '../tenants/tenants.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -8,14 +8,39 @@ import { environment, EnvironmentRow } from './env/environment.schema';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
 import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 
 @Injectable()
 export class TenantsService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly logsService: LogsService,
+        private readonly devTenantService: DevelopersTenantService
     ) {}
+
+
+    async findAllForActor(actor: AuthenticatedActor, page = 1, limit = 20, search?: string) {
+        if (actor.type !== 'developer') {
+            throw new ForbiddenException('Only developers can list tenants.');
+        }
+ 
+        const tenantIds = await this.devTenantService.findTenantIdsByDeveloper(actor.id);
+        if (tenantIds.length === 0) {
+            return { items: [], page, limit, total: 0 };
+        }
+ 
+        const offset = (page - 1) * limit;
+        const conditions = search
+            ? and(inArray(tenants.idTenant, tenantIds), ilike(tenants.name, `%${search}%`))
+            : inArray(tenants.idTenant, tenantIds);
+ 
+        const items = await this.db.select().from(tenants).where(conditions).limit(limit).offset(offset);
+        const [{ count }] = await this.db.select({ count: sql<number>`count(*)` }).from(tenants).where(conditions);
+ 
+        return { items, page, limit, total: Number(count) };
+    }
+
 
     async getCurrent(idDev: string): Promise<TenantRow> {
         const [tenant] = await this.db
@@ -36,6 +61,7 @@ export class TenantsService {
         
         return tenant ?? null;
     }
+
 
     async setCurrent(idTenant: string, idDev: string): Promise<TenantRow> {
         // check if tenant is really for this User
@@ -108,6 +134,7 @@ export class TenantsService {
         }
     }
 
+
     async create(dto: CreateTenantDto): Promise<TenantRow> {
         try {
             const [tenant] = await this.db
@@ -141,6 +168,7 @@ export class TenantsService {
         }
     }
 
+
     async findAllEnvironment(): Promise<EnvironmentRow[]> {
         const result = await this.db
             .select()
@@ -148,6 +176,7 @@ export class TenantsService {
 
         return result;
     }
+
 
     async findAll(page = 1, limit = 20, search?: string): Promise<PaginatedResult<TenantRow>> {
         const safeLimit = Math.min(limit, 100);
@@ -171,6 +200,7 @@ export class TenantsService {
         };
     }
 
+
     async findAdminTenant(): Promise<TenantRow> {
         const result = await this.db
             .select()
@@ -179,6 +209,7 @@ export class TenantsService {
 
         return result[0];
     }
+
 
     async findAllDevTenants(idDev: string): Promise<TenantRow[]> {
         const result = await this.db
@@ -201,6 +232,7 @@ export class TenantsService {
         return result;
     }
 
+
     async findById(idTenant: string): Promise<TenantRow> {
         const [user] = await this.db
             .select()
@@ -212,6 +244,7 @@ export class TenantsService {
         // }
         return user ?? null;
     }
+
 
     async update(idTenant: string, dto: UpdateTenantDto, actor: AuthenticatedActor): Promise<TenantRow> {
        await this.findById(idTenant);
@@ -251,6 +284,7 @@ export class TenantsService {
         }
     }
     
+
     async delete(idTenant: string, actor: AuthenticatedActor): Promise<void> {
         const tenant = await this.findById(idTenant);
 

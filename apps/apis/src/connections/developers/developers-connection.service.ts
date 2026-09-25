@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { RolesService } from '../../roles/roles.service';
 import { LogsService } from '../../logs/logs.service';
-import { AuthenticatedActor } from '../../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
 import { DevConnectionRow, DeveloperRow, developersConnection, NewDevConnectionRow } from '../../database/schemas';
 import { DevelopersService } from '../../users/developers/developers.service';
 import { CreateDevelopersConnectionDto } from './dto/create-developer-connection.dto';
@@ -136,17 +136,17 @@ export class DevelopersConnectionService {
         }
     }
     
-    async unlink(idDeveloper: string, provider: string, actor: AuthenticatedActor): Promise<void> {
-        const identities = await this.findAllByIdDev(idDeveloper);
+    async unlink(actor: AuthenticatedActor, provider: string): Promise<void> {
+        const identities = await this.findAllByIdDev(actor.id);
 
         if (identities.length <= 1) {
             // LOGS
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to delete connection for developer ${idDeveloper}: cannot unlink the last connection.`,
+                description: `Failed to delete connection for developer ${actor.id}: cannot unlink the last connection.`,
                 entityType: 'dev_connection',
-                entityId: idDeveloper,
+                entityId: actor.id,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -159,9 +159,9 @@ export class DevelopersConnectionService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to delete connection for developer ${idDeveloper}: no connection for provider ${provider}.`,
+                description: `Failed to delete connection for developer ${actor.id}: no connection for provider ${provider}.`,
                 entityType: 'dev_connection',
-                entityId: idDeveloper,
+                entityId: actor.id,
                 actorType: actor.type,
                 actorId: actor.id,
             });
@@ -171,7 +171,7 @@ export class DevelopersConnectionService {
         await this.db
             .delete(developersConnection)
             .where(and(
-                eq(developersConnection.idDeveloper, idDeveloper),
+                eq(developersConnection.idDeveloper, actor.id),
                 eq(developersConnection.provider, provider),
             ));
             
@@ -179,7 +179,7 @@ export class DevelopersConnectionService {
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'API_OPERATION',
-            description: `Deleting connection "${provider}" for developer "${idDeveloper}"`,
+            description: `Deleting connection "${provider}" for developer "${actor.id}"`,
             entityType: 'dev_connection',
             entityId: target.idConnection,
             actorType: actor.type,

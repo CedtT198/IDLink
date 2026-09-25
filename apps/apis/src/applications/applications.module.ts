@@ -6,9 +6,10 @@ import { HydraModule } from "../hydra/hydra.module";
 import { ApplicationTypeService } from "./type/application-type.service";
 import { LogsModule } from "../logs/logs.module";
 import { LogsService } from "../logs/logs.service";
+import { TenantsModule } from "../tenants/tenants.module";
 
 @Module({
-    imports: [DatabaseModule, HydraModule, LogsModule],
+    imports: [DatabaseModule, HydraModule, LogsModule, TenantsModule],
     controllers: [ApplicationsController],
     providers: [ApplicationsService, ApplicationTypeService, LogsService],
     exports: [ApplicationsService, ApplicationTypeService]
