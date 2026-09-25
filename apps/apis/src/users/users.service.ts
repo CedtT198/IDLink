@@ -8,7 +8,7 @@ import { PaginatedResult } from '../utils/paginated-results';
 import { usersApplication } from '../users-application/users-application.schema';
 import { applications } from '../applications/applications.schema';
 import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
 
 @Injectable()
 export class UsersService {

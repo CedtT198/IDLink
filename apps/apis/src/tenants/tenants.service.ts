@@ -8,7 +8,7 @@ import { environment, EnvironmentRow } from './env/environment.schema';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
 import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
 
 @Injectable()
 export class TenantsService {

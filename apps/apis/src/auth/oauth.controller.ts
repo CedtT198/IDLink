@@ -7,7 +7,6 @@ import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
-import { type AuthenticatedActor, CurrentActor } from "./decorator/current-actor.decorator";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')
@@ -20,7 +19,12 @@ export class OauthController {
 
     @Get('authorize')
     @ApiOperation({ summary: "Generate verifier and code challenge then build the authorization link to hydra" })
-    async authorize(@Query('client_id') clientId: string, @Query('redirect_uri') redirectUri: string, @Query('state') developerState: string, @Res() res: Response) {
+    async authorize(
+        @Query('client_id') clientId: string,
+        @Query('redirect_uri') redirectUri: string,
+        @Query('state') developerState: string,
+        @Res() res: Response
+    ) {
         console.log("AUTHORIZE CALLED");
         await this.appService.validateApp(clientId);
 
@@ -48,7 +52,11 @@ export class OauthController {
 
     @Get('internal-callback')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
-    async internalCallback(@Query('code') hydraCode: string, @Req() req: Request, @Res() res: Response) {
+    async internalCallback(
+        @Query('code') hydraCode: string,
+        @Req() req: Request,
+        @Res() res: Response
+    ) {
         console.log("INTERNAL CALLBACK");
         const sessionId = req.cookies['idlink_session'];
         if (!sessionId) {

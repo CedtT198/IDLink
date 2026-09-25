@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiProperty } from '@nestjs/swagger';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { TenantsService } from './tenants.service';
@@ -18,6 +18,8 @@ import { UpdateTenantDto } from './dto/update-tenant.dto';
 import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
+import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 
 export class SetCurrentTenantDto {
     @ApiProperty()
@@ -33,8 +35,6 @@ export class SetCurrentTenantDto {
 
 
 @ApiTags('Tenants')
-@UseGuards(HydraIntrospectionGuard, RolesGuard)
-// @Roles('owner', 'developer')
 @Controller('tenants')
 export class TenantsController {
     constructor(
@@ -45,19 +45,32 @@ export class TenantsController {
     ) {}
 
     @Post()
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Create a tenant' })
-    async create(@Body() dto: CreateTenantDto): Promise<Tenant> {
+    async create(
+        @Body() dto: CreateTenantDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Tenant> {
+        if (actor.type !== 'developer') throw new ForbiddenException('Only developers can create a tenant.');
+        
         const result = await this.tenantsService.create(dto);
         await this.devTenantService.create({idDeveloper: dto.idDev, idTenant: result.idTenant});
-
         await this.setCurrentTenant({idDev: dto.idDev, idTenant: result.idTenant});
+
         return toApiResponse<Promise<Tenant>>(result)
     }
 
     @Get()
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get tenants with paginated results' })
-    findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('search') search?: string): Promise<PaginatedResult<Tenant>> {
-        const results = this.tenantsService.findAll(
+    findAll(
+        @CurrentActor() actor: AuthenticatedActor,
+        @Query('page') page?: string,
+        @Query('limit') limit?: string,
+        @Query('search') search?: string
+    ): Promise<PaginatedResult<Tenant>> {
+        const results = this.tenantsService.findAllForActor(
+            actor,
             page ? parseInt(page, 10) : 1,
             limit ? parseInt(limit, 10) : 20,
             search,
@@ -66,44 +79,67 @@ export class TenantsController {
     }
     
     @Get(':id/applications')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'id' })
     @ApiOperation({ summary: 'Get all applications in a Tenant by his ID' })
-    findAllApplications(@Param('id', ParseUUIDPipe) idTenant: string): Promise<Application[]> {
+    findAllApplications(@CurrentTenant() idTenant: string): Promise<Application[]> {
         const results = this.appService.findAllByIdTenant(idTenant);
         return toApiResponse<Promise<Application[]>>(results);
     }
     
     @Get(':id/users')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'id' })
     @ApiOperation({ summary: 'Get all users in a Tenant by his ID' })
-    findAllUsers(@Param('id', ParseUUIDPipe) idTenant: string): Promise<User[]> {
+    findAllUsers(@CurrentTenant() idTenant: string): Promise<User[]> {
         const results = this.userService.findAllUsersInTenant(idTenant);
         return toApiResponse<Promise<User[]>>(results);
     }
     
     @Post('current')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Set new current tenant' })
-    setCurrentTenant(@Body() dto: SetCurrentTenantDto): Promise<Tenant> {
-        const result = this.tenantsService.setCurrent(dto.idTenant, dto.idDev);
+    setCurrentTenant(
+        @CurrentTenant() idTenant: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Tenant> {
+        const result = this.tenantsService.setCurrent(idTenant, actor.id);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
-    @Get('current/user/:id')
+    @Get('current/developer/:id')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get current tenant' })
-    async getCurrentTenant(@Param('id', ParseUUIDPipe) idUser: string): Promise<Tenant> {
-        console.log("GET CURRENT TENANT");
-        const result = await this.tenantsService.getCurrent(idUser);
-        console.log(idUser);
-        console.log(result);
+    async getCurrentTenant(
+        @Param('id', ParseUUIDPipe) idDev: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Tenant> {
+        if (actor.type !== 'developer' || actor.id !== idDev) {
+            throw new ForbiddenException('Cannot read another developer current tenant.');
+        }
+
+        const result = await this.tenantsService.getCurrent(idDev);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
-    @Get('user/:id')
+    @Get('developer/:id')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get all tenants for user by his ID' })
-    findAllDevTenants(@Param('id', ParseUUIDPipe) idUser: string): Promise<Tenant[]> {
-        const results = this.tenantsService.findAllDevTenants(idUser);
+    findAllDevTenants(
+        @Param('id', ParseUUIDPipe) idDev: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Tenant[]> {
+        if (actor.type !== 'developer' || actor.id !== idDev) {
+            throw new ForbiddenException('Cannot read another developer current tenant.');
+        }
+
+        const results = this.tenantsService.findAllDevTenants(idDev);
         return toApiResponse<Promise<Tenant[]>>(results);
     }
     
     @Get('environments')
+    @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all tenant environments' })
     findAllEnvironments(): Promise<Environment[]> {
         const results = this.tenantsService.findAllEnvironment();
@@ -111,16 +147,20 @@ export class TenantsController {
     }
 
     @Get(':id')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'id' })
     @ApiOperation({ summary: 'Get tenant by his ID' })
-    findById(@Param('id', ParseUUIDPipe) id: string): Promise<Tenant> {
+    findById(@CurrentTenant() id: string): Promise<Tenant> {
         const result = this.tenantsService.findById(id);
         return toApiResponse<Promise<Tenant>>(result);
     }
 
     @Patch(':id')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'id' })
     @ApiOperation({ summary: 'Edit one tenant by his ID' })
     update(
-        @Param('id', ParseUUIDPipe) id: string,
+        @CurrentTenant() id: string,
         @Body() dto: UpdateTenantDto,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Tenant> {
@@ -129,9 +169,14 @@ export class TenantsController {
     }
 
     @Delete(':id')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'id' })
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one tenant by his ID' })
-    delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor) {
+    delete(
+        @CurrentTenant() id: string,
+        @CurrentActor() actor: AuthenticatedActor
+    ) {
         return this.tenantsService.delete(id, actor);
     }
 }

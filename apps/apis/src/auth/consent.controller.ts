@@ -32,6 +32,7 @@ export class ConsentController {
 
         // if dev is login
         const identityType = consentRequest.context?.identityType as 'user' | 'developer' | undefined;
+        const idTenant = consentRequest.context?.idTenant as string | undefined;
 
         console.log(identityType+' called');
         if (identityType === 'developer') {
@@ -80,8 +81,20 @@ export class ConsentController {
         }
 
         // if end-user login
+        if (!idTenant) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'SYSTEM',
+                description: 'Consent denied: missing tenant context for end-user',
+                entityType: 'users',
+                entityId: consentRequest.subject,
+                metadata: { clientId: consentRequest.client.client_id },
+            });
+            throw new UnauthorizedException('Missing tenant context.');
+        }
+
         const roles = await this.rolesService.getRolesForUser(consentRequest.subject, consentRequest.client.client_id);
-        const user = await this.usersService.findById(consentRequest.subject);
+        const user = await this.usersService.findByIdInTenant(consentRequest.subject, idTenant);
         if (!user) {
             // LOGS
             await this.logsService.record({
@@ -90,19 +103,20 @@ export class ConsentController {
                 description: 'Consent denied: unknown user subject',
                 entityType: 'users',
                 entityId: consentRequest.subject,
-                metadata: { clientId: consentRequest.client.client_id },
+                metadata: { clientId: consentRequest.client.client_id, idTenant  },
             });
             throw new UnauthorizedException('User not found.');
         }
 
         const idTokenClaims = {
             identityType: 'user',
+            idTenant,
             roles,
             email: user.email,
             name: user.name,
             first_name: user.firstName,
         };
-        const accessTokenClaims = { identityType: 'user', roles };
+        const accessTokenClaims = { identityType: 'user', idTenant, roles };
 
         const { redirect_to } = await this.hydraAdmin.acceptConsentRequest(
             challenge,
@@ -120,7 +134,7 @@ export class ConsentController {
             entityId: user.idUser,
             actorType: 'user',
             actorId: user.idUser,
-            metadata: { clientId: consentRequest.client.client_id, scope: consentRequest.requested_scope },
+            metadata: { clientId: consentRequest.client.client_id, scope: consentRequest.requested_scope, idTenant },
         });
         return res.redirect(redirect_to);
     }

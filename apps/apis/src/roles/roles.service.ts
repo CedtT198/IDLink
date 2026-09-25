@@ -9,7 +9,7 @@ import { ApplicationsService } from '../applications/applications.service';
 import { TenantsService } from '../tenants/tenants.service';
 import { TenantRow, tenants } from '../tenants/tenants.schema';
 import { LogsService } from '../logs/logs.service';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
 
 @Injectable()
 export class RolesService {

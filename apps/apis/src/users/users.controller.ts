@@ -14,7 +14,7 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
-import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/guards/current-actor.decorator';
 import { EmailVerificationService } from './developers/mail-verification/email-verification.service';
 import { PasswordResetService } from './developers/password-reset/password-reset.service';
 import { RequestResetPasswordDto } from './dto/request-reset-password.dto';

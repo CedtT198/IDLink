@@ -7,7 +7,7 @@ import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
 import * as bcrypt from 'bcrypt';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
 import { LogsService } from '../logs/logs.service';
 
 export interface CreateApplicationResult {

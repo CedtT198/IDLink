@@ -3,7 +3,7 @@ import { DRIZZLE, type DrizzleDB } from "../../database/database.module";
 import { LoginDesignRow, loginDesigns } from "./login-design.schema";
 import { UpsertLoginDesignDto } from "./upsert-login-design.dto";
 import { eq } from 'drizzle-orm';
-import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
+import { AuthenticatedActor } from "../../auth/guards/current-actor.decorator";
 import { LogsService } from "../../logs/logs.service";
 
 @Injectable()

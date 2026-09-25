@@ -5,7 +5,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoginDesignService } from "./login-design.service";
 import { LoginDesign } from "./login-design.schema";
 import { UpsertLoginDesignDto } from "./upsert-login-design.dto";
-import { type AuthenticatedActor, CurrentActor } from "../../auth/decorator/current-actor.decorator";
+import { type AuthenticatedActor, CurrentActor } from "../../auth/guards/current-actor.decorator";
 import { toApiResponse } from "../../utils/serialize-dates.util";
 
 @ApiTags('Login Design')

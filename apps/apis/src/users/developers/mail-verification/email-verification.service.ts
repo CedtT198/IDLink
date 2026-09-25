@@ -6,7 +6,7 @@ import { LogsService } from '../../../logs/logs.service';
 import { DevelopersService } from '../developers.service';
 import type { DeveloperRow } from '../developers.schema'; 
 import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../../../design/email-template/email-template.model';
-import { AuthenticatedActor } from '../../../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../../../auth/guards/current-actor.decorator';
 
 interface VerificationPayload {
     sub: string; // idDeveloper

@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { RolesService } from '../../roles/roles.service';
 import { LogsService } from '../../logs/logs.service';
-import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../../auth/guards/current-actor.decorator';
 import { DevConnectionRow, DeveloperRow, developersConnection, NewDevConnectionRow } from '../../database/schemas';
 import { DevelopersService } from '../../users/developers/developers.service';
 import { CreateDevelopersConnectionDto } from './dto/create-developer-connection.dto';

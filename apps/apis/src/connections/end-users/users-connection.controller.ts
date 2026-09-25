@@ -2,7 +2,7 @@ import { Controller, Get, Delete, Param, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UsersConnectionService } from './users-connection.service';
 import { HydraIntrospectionGuard } from '../../auth/guards/hydra-introspection.guard';
-import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../../auth/guards/current-actor.decorator';
 
 @UseGuards(HydraIntrospectionGuard)
 @ApiTags('Users connections')

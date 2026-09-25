@@ -1,6 +1,6 @@
 import { Controller, Get, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/guards/current-actor.decorator';
 import { SubscriptionService } from './subscription.service';
 import { CurrentSubscriptionDto, SubscriptionCatalogDto } from './subscription.dto';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';

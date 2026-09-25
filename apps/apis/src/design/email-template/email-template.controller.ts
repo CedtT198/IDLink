@@ -4,7 +4,7 @@ import { RolesGuard } from "../../auth/guards/roles.guard";
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { EmailTemplate } from "./email-template.schema";
 import { UpsertEmailTemplateDto } from "./upsert-email-template.dto";
-import { type AuthenticatedActor, CurrentActor } from "../../auth/decorator/current-actor.decorator";
+import { type AuthenticatedActor, CurrentActor } from "../../auth/guards/current-actor.decorator";
 import { toApiResponse } from "../../utils/serialize-dates.util";
 import { EmailTemplateService } from "./email-template.service";
 

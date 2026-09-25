@@ -10,10 +10,10 @@ import { OauthController } from "./oauth.controller";
 import { UsersService } from "../users/users.service";
 import { DevelopersService } from "../users/developers/developers.service";
 import { LogsService } from "../logs/logs.service";
-import { type AuthenticatedActor } from "./decorator/current-actor.decorator";
 import * as jwt from 'jsonwebtoken';
 import { UsersConnectionService } from "../connections/end-users/users-connection.service";
 import { DevelopersConnectionService } from "../connections/developers/developers-connection.service";
+import { AuthenticatedActor } from "./decorator/current-actor.decorator";
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -112,6 +112,11 @@ export class AuthController {
     private resolveIdentityType(clientId: string): IdentityType {
         return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
     }
+    private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string | undefined> {
+        if (identityType === 'developer') return undefined;
+        return this.appService.findTenantIdByHydraClientId(clientId);
+    }
+
 
     @Get()
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
@@ -139,6 +144,8 @@ export class AuthController {
         
         const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
         const identityType = this.resolveIdentityType(loginRequest.client.client_id);
+        
+        const idTenant = await this.resolveTenantId(loginRequest.client.client_id, identityType);
 
         const remember = 7200;
 
@@ -175,7 +182,7 @@ export class AuthController {
 
         // end-user env
         console.log("client log");
-        const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password);
+        const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password, idTenant);
         const selfActor: AuthenticatedActor = { type: 'user', id: user.idUser, roles: [] };
         await this.userService.update(user.idUser, { latestLog: new Date() }, selfActor);
         await this.userConnService.link({
@@ -292,9 +299,11 @@ export class AuthController {
         }
 
         let identityType: IdentityType;
+        let idTenant: string | undefined;
         try {
             const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
             const clientId = loginRequest.client.client_id;
+            idTenant = await this.resolveTenantId(clientId, identityType);
 
             const resolved = this.resolveIdentityType(clientId);
             if (!resolved) {
@@ -306,7 +315,7 @@ export class AuthController {
             return res.redirect('/login?error=invalid_challenge');
         }
 
-        const state = this.signState({ challenge, identityType });
+        const state = this.signState({ challenge, identityType, idTenant });
 
         passport.authenticate('google', {
             scope: ['email', 'profile'],
@@ -315,11 +324,11 @@ export class AuthController {
     }
 
 
-    private signState(payload: { challenge: string; identityType: IdentityType}): string {
+    private signState(payload: { challenge: string; identityType: IdentityType, idTenant: string}): string {
         return jwt.sign(payload, process.env.OAUTH_STATE_SECRET!, { expiresIn: '10m' });
     }
 
-    private verifyState(state: string): { challenge: string; identityType: IdentityType } {
+    private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant: string } {
         return jwt.verify(state, process.env.OAUTH_STATE_SECRET!) as any;
     }
 
@@ -343,8 +352,9 @@ export class AuthController {
                 
                 let challenge: string;
                 let identityType: IdentityType;
+                let idTenant: string | undefined;
                 try {
-                    ({ challenge, identityType } = this.verifyState(rawState));
+                    ({ challenge, identityType, idTenant } = this.verifyState(rawState));
                 } catch {
                     return res.redirect('/login?error=invalid_state');
                 }
@@ -353,15 +363,15 @@ export class AuthController {
                 if (identityType === 'developer') {
                     const dev = await this.devConnService.findOrCreateDeveloperConnection(externalProfile);
 
-                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, { context: {identityType } });
+                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, { context: {identityType, idTenant } });
                     return res.redirect(redirect_to);
                 }
 
                 // if user
                 if (identityType === 'user') {
-                    const user = await this.userConnService.findOrCreateUserConnection(externalProfile);
+                    const user = await this.userConnService.findOrCreateUserConnection(externalProfile, idTenant);
 
-                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, { context: {identityType } });
+                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, { context: {identityType, idTenant } });
                     return res.redirect(redirect_to);
                 }
             }

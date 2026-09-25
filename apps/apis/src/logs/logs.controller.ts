@@ -8,7 +8,7 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { ApiPaginatedResponse } from '../utils/api-paginated-response.decorator';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/guards/current-actor.decorator';
 
 @ApiTags('Logs')
 @Controller('logs')

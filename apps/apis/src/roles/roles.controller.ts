@@ -7,7 +7,7 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from './decorator/roles.decorator';
 import { Role } from './roles.schema';
-import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { type AuthenticatedActor, CurrentActor } from '../auth/guards/current-actor.decorator';
 
 @ApiTags('Roles')
 @UseGuards(HydraIntrospectionGuard, RolesGuard)

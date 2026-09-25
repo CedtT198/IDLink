@@ -5,17 +5,17 @@ import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../roles/decorator/roles.decorator';
 import { ApplicationTypeService } from './type/application-type.service';
 import { Application } from './applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { ApplicationType } from './type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
+import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 
 @ApiTags('Applications')
 @UseGuards(HydraIntrospectionGuard, RolesGuard)
-// @Roles('owner', 'developer')
 @Controller('applications')
 export class ApplicationsController{
     constructor(
@@ -24,24 +24,35 @@ export class ApplicationsController{
     ) {}
 
     @Post()
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Create an application' })
-    async create(@Body() dto: CreateApplicationDto, @CurrentActor() actor: AuthenticatedActor): Promise<CreateApplicationResult> {
-        console.log('CREATE APPLICATION CALLED');
+    async create(
+        @Body() dto: CreateApplicationDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<CreateApplicationResult> {
         return await this.applicationsService.create(dto, actor);
     }
 
     @Get()
-    // @Roles('owner')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all applications with paginated results' })
-    findAll(@Query('page') page?: string, @Query('limit') limit?: string): Promise<PaginatedResult<Application>> {
-        const results = this.applicationsService.findAll(
+    findAll(
+        @CurrentTenant() idTenant: string,
+        @Query('page') page?: string,
+        @Query('limit') limit?: string
+    ): Promise<PaginatedResult<Application>> {
+        const results = this.applicationsService.findAllByIdTenant(
+            idTenant, 
             page ? parseInt(page, 10) : 1,
             limit ? parseInt(limit, 10) : 20,
-        );
+        );  
         return toApiResponse<Promise<PaginatedResult<Application>>>(results);
     }
     
     @Get('types')
+    @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all application types' })
     findAllTypes(): Promise<ApplicationType[]> {
         const results = this.appTypeService.findAll();

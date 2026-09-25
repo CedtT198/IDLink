@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { LogsService } from '../../logs/logs.service';
 import { applicationConnections, ApplicationConnectionRow, NewApplicationConnectionRow } from './application-connections.schema';
-import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../../auth/guards/current-actor.decorator';
 
 export interface CreateApplicationConnectionDto {
     idApplication: string;

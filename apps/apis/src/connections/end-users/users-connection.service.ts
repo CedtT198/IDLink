@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { and, eq } from 'drizzle-orm';
 import { NewUserConnectionRow, UserConnectionRow, usersConnection } from './users-connection.schema';
 import { CreateUsersConnectionDto } from './dto/create-users-connection.dto';
-import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
+import { AuthenticatedActor } from '../../auth/guards/current-actor.decorator';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { LogsService } from '../../logs/logs.service';
 import { RolesService } from '../../roles/roles.service';
