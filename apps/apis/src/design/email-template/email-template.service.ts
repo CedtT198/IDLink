@@ -1,7 +1,7 @@
 import { Inject, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { DRIZZLE, type DrizzleDB } from "../../database/database.module";
 import { eq } from 'drizzle-orm';
-import { AuthenticatedActor } from "../../auth/guards/current-actor.decorator";
+import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
 import { LogsService } from "../../logs/logs.service";
 import { EmailTemplateRow, emailTemplates } from "./email-template.schema";
 import { UpsertEmailTemplateDto } from "./upsert-email-template.dto";

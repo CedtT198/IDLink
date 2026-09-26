@@ -5,14 +5,20 @@ import { DatabaseModule } from "../database/database.module";
 import { HydraModule } from "../hydra/hydra.module";
 import { ApplicationModule } from "../applications/applications.module";
 import { UsersModule } from "../users/users.module";
-import { DevelopersTenantService } from "../tenant-developers/developers-tenant.service";
-import { LogsService } from "../logs/logs.service";
 import { LogsModule } from "../logs/logs.module";
+import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.module";
 
 @Module({
-    imports: [DatabaseModule, HydraModule, ApplicationModule, forwardRef(() => UsersModule), LogsModule],
+    imports: [
+        DatabaseModule,
+        HydraModule,
+        ApplicationModule,
+        UsersModule,
+        LogsModule,
+        DevelopersTenantModule
+    ],
     controllers: [TenantsController],
-    providers: [TenantsService, DevelopersTenantService, LogsService],
-    exports: [TenantsService, DevelopersTenantService]
+    providers: [TenantsService],
+    exports: [TenantsService]
 })
 export class TenantsModule{}

@@ -5,7 +5,7 @@ import { CreateUserDto } from "../dto/create-user.dto";
 import { UpdateUserDto } from "../dto/update-user.dto";
 import { DeveloperRow, developers, NewDeveloperRow } from "./developers.schema";
 import { LogsService } from "../../logs/logs.service";
-import { AuthenticatedActor } from "../../auth/guards/current-actor.decorator";
+import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
 
 @Injectable()
 export class DevelopersService {

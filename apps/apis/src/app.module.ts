@@ -10,10 +10,11 @@ import { HydraModule } from './hydra/hydra.module';
 import { RolesModule } from './roles/roles.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { LogsModule } from './logs/logs.module';
-import { ExternalProviderModule } from './connections/provider/external-provider.module';
 import { DesignModule } from './design/design.module';
 import { OTPConfigModule } from './otp/otp-config.module';
 import { SubscriptionModule } from './subscription/subscription.module';
+import { ConnectionModule } from './connections/connection.module';
+import { PasswordResetModule } from './password-reset/password-reset.module';
 
 @Module({
     imports: [
@@ -33,7 +34,8 @@ import { SubscriptionModule } from './subscription/subscription.module';
         RolesModule,
         DesignModule,
         AuthModule,
-        ExternalProviderModule,
+        ConnectionModule,
+        PasswordResetModule,
     ]
 })
 export class AppModule {}

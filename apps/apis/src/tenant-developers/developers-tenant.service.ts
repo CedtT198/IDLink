@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { developersTenant, DeveloperTenantRow, NewDeveloperTenantRow } from './developers-tenant.schema';
 import { LogsService } from '../logs/logs.service';
@@ -8,6 +8,7 @@ import { and, eq } from 'drizzle-orm';
 export class DevelopersTenantService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        @Inject(forwardRef(() => LogsService))
         private readonly logsService: LogsService
     ) {}
 

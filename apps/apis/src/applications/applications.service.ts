@@ -4,7 +4,6 @@ import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewApplicationRow, ApplicationRow, applications } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { CreateApplicationDto } from './dto/create-application.dto';
-import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
 import * as bcrypt from 'bcrypt';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
@@ -225,7 +224,7 @@ export class ApplicationsService {
         return app;
     }
     
-    
+
     private async getActorTenantIds(actor: AuthenticatedActor): Promise<string[]> {
         if (actor.type !== 'developer') {
             throw new ForbiddenException('Only developers can access tenant-scoped applications.');

@@ -6,7 +6,6 @@ import { ApplicationRow, applications } from '../applications/applications.schem
 import { CreateRoleDto } from './dto/create-role.dto';
 import { rolesUser } from './roles-user.schema';
 import { ApplicationsService } from '../applications/applications.service';
-import { TenantsService } from '../tenants/tenants.service';
 import { TenantRow, tenants } from '../tenants/tenants.schema';
 import { LogsService } from '../logs/logs.service';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
@@ -15,7 +14,6 @@ import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 export class RolesService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
-        private readonly tenantsService: TenantsService,
         private readonly appService: ApplicationsService,
         private readonly logsService: LogsService,
     ) {}

@@ -13,11 +13,14 @@ import { RedisModule } from "./redis/redis.module";
 import { ApplicationModule } from "../applications/applications.module";
 import { OauthController } from "./oauth.controller";
 import { LogsModule } from "../logs/logs.module";
-import { LogsService } from "../logs/logs.service";
 import { DatabaseModule } from "../database/database.module";
+import { TenantGuard } from "./guards/tenant.guard";
+import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.module";
+import { ConnectionModule } from "../connections/connection.module";
 
 @Module({
-    imports: [CredentialsModule,
+    imports: [
+        CredentialsModule,
         HydraModule,
         UsersModule,
         RolesModule,
@@ -25,10 +28,12 @@ import { DatabaseModule } from "../database/database.module";
         RedisModule,
         ApplicationModule,
         LogsModule,
-        DatabaseModule
-    ],
+        DatabaseModule,
+        DevelopersTenantModule,
+        ConnectionModule
+    ],  
     controllers: [AuthController, ConsentController, OauthController],
-    providers: [HydraIntrospectionGuard, JwtStrategy, GoogleStrategy, OauthController, LogsService],
-    exports: [HydraIntrospectionGuard, PassportModule]
+    providers: [HydraIntrospectionGuard, TenantGuard, JwtStrategy, GoogleStrategy, OauthController],
+    exports: [HydraIntrospectionGuard, TenantGuard, PassportModule]
 })
 export class AuthModule {}

@@ -12,7 +12,7 @@ import { developers } from '../users/developers/developers.schema';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { developersTenant } from '../tenant-developers/developers-tenant.schema';
 import { DevelopersService } from '../users/developers/developers.service';
-import { AuthenticatedActor } from '../auth/guards/current-actor.decorator';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { externalProviders } from '../database/schemas';
 import { seedSubscriptionCatalog } from '../subscription/subscription.seed';
 
