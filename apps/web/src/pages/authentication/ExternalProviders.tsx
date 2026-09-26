@@ -1,4 +1,4 @@
-import { useExternalProviderControllerFindAll } from "@/api/generated";
+import { useExternalProviderControllerFindAll } from "@/api/generated/external-providers/external-providers";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { Link } from "react-router-dom";

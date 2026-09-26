@@ -1,12 +1,11 @@
-import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Redirect, Req, ForbiddenException } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req, ForbiddenException } from '@nestjs/common';
+import { ApiOperation, ApiTags, ApiQuery } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { SignupDto } from './dto/signup.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CredentialsService } from '../credentials/credentials.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../roles/decorator/roles.decorator';
 import { RolesService } from '../roles/roles.service';
 import { User } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -164,6 +163,7 @@ export class UsersController {
     @Get('users')
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
+    @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
     @ApiOperation({ summary: 'Get list of all users in tenant' })
     async findAll(@CurrentTenant() idTenant: string): Promise<PaginatedResult<User>> {
         const results = await this.usersService.findAllInTenant(idTenant);

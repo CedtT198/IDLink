@@ -20,7 +20,7 @@ export class SubscriptionController {
     }
 
     @Get('current')
-@UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ operationId: 'getCurrentSubscription', summary: 'Plan courant du développeur connecté' })
     @ApiOkResponse({ type: CurrentSubscriptionDto })
     getCurrent(@CurrentActor() actor: AuthenticatedActor): Promise<CurrentSubscriptionDto> {

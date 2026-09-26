@@ -28,7 +28,6 @@ import type {
   Application,
   CreateTenantDto,
   Environment,
-  SetCurrentTenantDto,
   Tenant,
   TenantsControllerFindAllParams,
   UpdateTenantDto,
@@ -403,15 +402,13 @@ export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<type
  * @summary Set new current tenant
  */
 export const tenantsControllerSetCurrentTenant = (
-    setCurrentTenantDto: SetCurrentTenantDto,
+
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<Tenant>(
-      {url: `/tenants/current`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setCurrentTenantDto, signal
+      {url: `/tenants/current`, method: 'POST', signal
     },
       );
     }
@@ -422,8 +419,8 @@ export const tenantsControllerSetCurrentTenant = (
 export const getTenantsControllerSetCurrentTenantMutationKey = () => ['tenantsControllerSetCurrentTenant'] as const;
 
 export const getTenantsControllerSetCurrentTenantMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext> => {
 
 const mutationKey = getTenantsControllerSetCurrentTenantMutationKey();
 const {mutation: mutationOptions} = options ?
@@ -435,10 +432,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TenantsControllerSetCurrentTenantMutationVariables> = (props) => {
-          const {data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, void> = () => {
 
-          return  tenantsControllerSetCurrentTenant(data,)
+
+          return  tenantsControllerSetCurrentTenant()
         }
 
 
@@ -449,19 +446,19 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type TenantsControllerSetCurrentTenantMutationResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>>
-    export type TenantsControllerSetCurrentTenantMutationBody = SetCurrentTenantDto
+
     export type TenantsControllerSetCurrentTenantMutationError = unknown
-    export type TenantsControllerSetCurrentTenantMutationVariables = {data: SetCurrentTenantDto}
+
 
     /**
  * @summary Set new current tenant
  */
 export const useTenantsControllerSetCurrentTenant = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>,
         TError,
-        TenantsControllerSetCurrentTenantMutationVariables,
+        void,
         TContext
       > => {
       return useMutation(getTenantsControllerSetCurrentTenantMutationOptions(options), queryClient);
@@ -476,7 +473,7 @@ export const tenantsControllerGetCurrentTenant = (
 
 
       return customInstance<Tenant>(
-      {url: `/tenants/current/user/${id}`, method: 'GET', signal
+      {url: `/tenants/current/developer/${id}`, method: 'GET', signal
     },
       );
     }
@@ -486,7 +483,7 @@ export const tenantsControllerGetCurrentTenant = (
 
 export const getTenantsControllerGetCurrentTenantQueryKey = (id: string,) => {
     return [
-    `/tenants/current/user/${id}`
+    `/tenants/current/developer/${id}`
     ] as const;
     }
 
@@ -568,7 +565,7 @@ export const tenantsControllerFindAllDevTenants = (
 
 
       return customInstance<Tenant[]>(
-      {url: `/tenants/user/${id}`, method: 'GET', signal
+      {url: `/tenants/developer/${id}`, method: 'GET', signal
     },
       );
     }
@@ -578,7 +575,7 @@ export const tenantsControllerFindAllDevTenants = (
 
 export const getTenantsControllerFindAllDevTenantsQueryKey = (id: string,) => {
     return [
-    `/tenants/user/${id}`
+    `/tenants/developer/${id}`
     ] as const;
     }
 

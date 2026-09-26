@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import { ApplicationsService, CreateApplicationResult } from "./applications.service";
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
@@ -37,6 +37,7 @@ export class ApplicationsController{
     @Get()
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
+    // @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Get all applications in a give tenant' })
     async findAll(@CurrentTenant() idTenant: string,): Promise<PaginatedResult<Application>> {
         const results = await this.applicationsService.findAllByIdTenant(idTenant);  

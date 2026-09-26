@@ -1,6 +1,6 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post, Get, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Get, UseGuards } from "@nestjs/common";
 import { HydraIntrospectionGuard } from "../../auth/guards/hydra-introspection.guard";
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import { EmailTemplate } from "./email-template.schema";
 import { UpsertEmailTemplateDto } from "./upsert-email-template.dto";
 import { type AuthenticatedActor, CurrentActor } from "../../auth/decorator/current-actor.decorator";
@@ -17,6 +17,7 @@ export class EmailTemplateController {
     @Post(':id')
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
+    @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Create or Update the email template design' })
     upsert(
         @CurrentTenant() idTenant: string,
@@ -31,6 +32,7 @@ export class EmailTemplateController {
     @Get(':id')
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
+    @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: "Get email template design by ID tenant" })
     findByTenant(@CurrentTenant() idTenant: string  ): Promise<EmailTemplate> {
         console.log(`FIND BY TENANT CALLED. ID Tenant: ${idTenant}`);
