@@ -1,11 +1,11 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { DRIZZLE, type DrizzleDB } from "../database/database.module";
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { users } from "../users/users.schema";
 import { hashPassword, verifyPassword } from "../utils/password.util";
 import { userCredentials } from "./user-credentials.schema";
 import { developerCredentials } from "./dev-credentials.schema";
-import { developers } from "../database/schemas";
+import { applications, developers, usersApplication } from "../database/schemas";
 import { LogsService } from "../logs/logs.service";
 
 @Injectable()
@@ -141,7 +141,20 @@ export class CredentialsService {
         }
     }
 
-    async validateUserCredentials(email: string, password: string) {
+    async validateUserCredentials(email: string, password: string, idTenant?: string) {
+        // idTenant must be present for end-user login, cause we can't be sure if the found user really belongs to the app tenant where the user is trying to connect
+        if (!idTenant) {
+            await this.logsService.record({
+                status: 'FAILURE',
+                type: 'SECURITY',
+                description: 'User login failed: missing tenant context',
+                entityType: 'users',
+                metadata: { attemptedEmail: email },
+            });
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        // role is now tenant-scoped, distinct users in each tenants
         const [row] = await this.db
         .select({
             idUser: users.idUser,
@@ -151,7 +164,9 @@ export class CredentialsService {
         })
         .from(users)
         .innerJoin(userCredentials, eq(userCredentials.idUser, users.idUser))
-        .where(eq(users.email, email));
+        .innerJoin(usersApplication, eq(usersApplication.idUser, users.idUser))
+        .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
+        .where(and(eq(users.email, email), eq(applications.idTenant, idTenant)));
 
         if (!row) {
             await hashPassword(password);
@@ -161,7 +176,7 @@ export class CredentialsService {
                 type: 'SECURITY',
                 description: 'User login failed: invalid credentials',
                 entityType: 'users',
-                metadata: { attemptedEmail: email, reason: 'unknown_email' },
+                metadata: { attemptedEmail: email, reason: 'unknown_email', idTenant  },
             });
             throw new UnauthorizedException('Invalid credentials');
         }
@@ -176,7 +191,7 @@ export class CredentialsService {
                 entityId: row.idUser,
                 actorType: 'user',
                 actorId: row.idUser,
-                metadata: { reason: 'wrong_password' },
+                metadata: { reason: 'wrong_password', idTenant  },
             });
             throw new UnauthorizedException('Invalid credentials');
         }

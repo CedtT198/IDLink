@@ -8,6 +8,7 @@ export type IdentityType = 'user' | 'developer';
 
 export interface LoginContext {
     identityType: IdentityType;
+    idTenant?: string
 }
 
 interface HydraTokens {

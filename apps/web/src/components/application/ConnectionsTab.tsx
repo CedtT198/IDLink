@@ -1,6 +1,6 @@
-import { useExternalProviderControllerFindAll } from "@/api/generated";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useErrorToast } from "../providers/ToastProvider";
+import { useExternalProviderControllerFindAll } from "@/api/generated/external-providers/external-providers";
 
 interface AppConn {
     idExternalProvider: string;

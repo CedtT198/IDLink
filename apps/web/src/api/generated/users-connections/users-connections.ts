@@ -47,7 +47,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Get connections with all provider of an user by his ID
  */
-export const usersConnectionControllerGetMyIdentities = (
+export const developersConnectionControllerGetMyIdentities = (
 
  signal?: AbortSignal
 ) => {
@@ -62,69 +62,69 @@ export const usersConnectionControllerGetMyIdentities = (
 
 
 
-export const getUsersConnectionControllerGetMyIdentitiesQueryKey = () => {
+export const getDevelopersConnectionControllerGetMyIdentitiesQueryKey = () => {
     return [
     `/me/identities`
     ] as const;
     }
 
 
-export const getUsersConnectionControllerGetMyIdentitiesQueryOptions = <TData = Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData>>, }
+export const getDevelopersConnectionControllerGetMyIdentitiesQueryOptions = <TData = Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getUsersConnectionControllerGetMyIdentitiesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getDevelopersConnectionControllerGetMyIdentitiesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>> = ({ signal }) => usersConnectionControllerGetMyIdentities(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>> = ({ signal }) => developersConnectionControllerGetMyIdentities(signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type UsersConnectionControllerGetMyIdentitiesQueryResult = NonNullable<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>>
-export type UsersConnectionControllerGetMyIdentitiesQueryError = unknown
+export type DevelopersConnectionControllerGetMyIdentitiesQueryResult = NonNullable<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>>
+export type DevelopersConnectionControllerGetMyIdentitiesQueryError = unknown
 
 
-export function useUsersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData>> & Pick<
+export function useDevelopersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>,
+          Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>,
           TError,
-          Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>
+          Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData>> & Pick<
+export function useDevelopersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>,
+          Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>,
           TError,
-          Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>
+          Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData>>, }
+export function useDevelopersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get connections with all provider of an user by his ID
  */
 
-export function useUsersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usersConnectionControllerGetMyIdentities>>, TError, TData>>, }
+export function useDevelopersConnectionControllerGetMyIdentities<TData = Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof developersConnectionControllerGetMyIdentities>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getUsersConnectionControllerGetMyIdentitiesQueryOptions(options)
+  const queryOptions = getDevelopersConnectionControllerGetMyIdentitiesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -139,7 +139,7 @@ export function useUsersConnectionControllerGetMyIdentities<TData = Awaited<Retu
 /**
  * @summary Create user connection with another provider
  */
-export const usersConnectionControllerUnlinkIdentity = (
+export const developersConnectionControllerUnlinkIdentity = (
     provider: string,
  signal?: AbortSignal
 ) => {
@@ -154,13 +154,13 @@ export const usersConnectionControllerUnlinkIdentity = (
 
 
 
-export const getUsersConnectionControllerUnlinkIdentityMutationKey = () => ['usersConnectionControllerUnlinkIdentity'] as const;
+export const getDevelopersConnectionControllerUnlinkIdentityMutationKey = () => ['developersConnectionControllerUnlinkIdentity'] as const;
 
-export const getUsersConnectionControllerUnlinkIdentityMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>, TError,UsersConnectionControllerUnlinkIdentityMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>, TError,UsersConnectionControllerUnlinkIdentityMutationVariables, TContext> => {
+export const getDevelopersConnectionControllerUnlinkIdentityMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>, TError,DevelopersConnectionControllerUnlinkIdentityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>, TError,DevelopersConnectionControllerUnlinkIdentityMutationVariables, TContext> => {
 
-const mutationKey = getUsersConnectionControllerUnlinkIdentityMutationKey();
+const mutationKey = getDevelopersConnectionControllerUnlinkIdentityMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -170,10 +170,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>, UsersConnectionControllerUnlinkIdentityMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>, DevelopersConnectionControllerUnlinkIdentityMutationVariables> = (props) => {
           const {provider} = props ?? {};
 
-          return  usersConnectionControllerUnlinkIdentity(provider,)
+          return  developersConnectionControllerUnlinkIdentity(provider,)
         }
 
 
@@ -183,21 +183,21 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UsersConnectionControllerUnlinkIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>>
+    export type DevelopersConnectionControllerUnlinkIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>>
 
-    export type UsersConnectionControllerUnlinkIdentityMutationError = unknown
-    export type UsersConnectionControllerUnlinkIdentityMutationVariables = {provider: string}
+    export type DevelopersConnectionControllerUnlinkIdentityMutationError = unknown
+    export type DevelopersConnectionControllerUnlinkIdentityMutationVariables = {provider: string}
 
     /**
  * @summary Create user connection with another provider
  */
-export const useUsersConnectionControllerUnlinkIdentity = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>, TError,UsersConnectionControllerUnlinkIdentityMutationVariables, TContext>, }
+export const useDevelopersConnectionControllerUnlinkIdentity = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>, TError,DevelopersConnectionControllerUnlinkIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof usersConnectionControllerUnlinkIdentity>>,
+        Awaited<ReturnType<typeof developersConnectionControllerUnlinkIdentity>>,
         TError,
-        UsersConnectionControllerUnlinkIdentityMutationVariables,
+        DevelopersConnectionControllerUnlinkIdentityMutationVariables,
         TContext
       > => {
-      return useMutation(getUsersConnectionControllerUnlinkIdentityMutationOptions(options), queryClient);
+      return useMutation(getDevelopersConnectionControllerUnlinkIdentityMutationOptions(options), queryClient);
     }

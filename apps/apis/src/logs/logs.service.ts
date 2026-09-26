@@ -1,14 +1,19 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, NotFoundException, forwardRef } from '@nestjs/common';
 import { and, desc, eq, ilike, sql, SQL, gte, lte } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { LogRow, logs, NewLogRow } from './logs.schema';
 import { FilterLogsDto } from './logs-filter.dto';
 import { PaginatedResult } from '../utils/paginated-results';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 
 @Injectable()
 export class LogsService {
-    constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB,) {}
+    constructor(
+        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        @Inject(forwardRef(() => DevelopersTenantService))
+        private readonly devTenantService: DevelopersTenantService
+    ) {}
 
     /**
      * Méthode utilitaire à appeler partout dans l'app pour logger une action.
@@ -85,11 +90,20 @@ export class LogsService {
         };
     }
 
-    async findOne(idLog: string) {
-        const [row] = await this.db
-            .select()
-            .from(logs)
-            .where(eq(logs.idLog, idLog));
-        return row ?? null;
+    async findOneForActor(idLog: string, actor: AuthenticatedActor) {
+        const [log] = await this.db.select().from(logs).where(eq(logs.idLog, idLog));
+        if (!log) throw new NotFoundException('Log not found.');
+ 
+        if (log.actorType === actor.type && log.actorId === actor.id) {
+            return log;
+        }
+ 
+        if (actor.type === 'developer' && log.idTenant) {
+            const tenantIds = await this.devTenantService.findTenantIdsByDeveloper(actor.id);
+            if (tenantIds.includes(log.idTenant)) return log;
+        }
+ 
+        throw new NotFoundException('Log not found.');
     }
+
 }

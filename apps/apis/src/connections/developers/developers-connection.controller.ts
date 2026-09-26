@@ -2,18 +2,18 @@ import { Controller, Get, Delete, Param, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { HydraIntrospectionGuard } from '../../auth/guards/hydra-introspection.guard';
 import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/current-actor.decorator';
-import { UsersConnectionService } from '../end-users/users-connection.service';
+import { DevelopersConnectionService } from './developers-connection.service';
 
-@UseGuards(HydraIntrospectionGuard)
 @ApiTags('Users connections')
 @Controller('me/identities')
 export class DevelopersConnectionController {
-    constructor(private readonly usersConnectionService: UsersConnectionService) {}
+    constructor(private readonly devConnService: DevelopersConnectionService) {}
 
     @Get()
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get connections with all provider of an user by his ID' })
     async getMyIdentities(@CurrentActor() user: AuthenticatedActor) {
-        const identities = await this.usersConnectionService.findAllByIdUser(user.id);
+        const identities = await this.devConnService.findAllByIdDev(user.id);
         return identities.map(({ provider, creationDate, lastUsedAt }) => ({
             provider,
             creationDate,
@@ -22,13 +22,13 @@ export class DevelopersConnectionController {
     }
 
     @Delete(':provider')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Create user connection with another provider' })
     async unlinkIdentity(
-        @CurrentActor() user: AuthenticatedActor,
+        @CurrentActor() actor: AuthenticatedActor,
         @Param('provider') provider: string,
-        @CurrentActor() actor: AuthenticatedActor
     ) {
-        await this.usersConnectionService.unlink(user.id, provider, actor);
+        await this.devConnService.unlink(actor, provider);
         return { success: true };
     }
 }

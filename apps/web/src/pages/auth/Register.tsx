@@ -150,11 +150,11 @@ export function Register() {
                     <div className="mb-3">
                         <div className="">
                             {/* <input className="form-check-input" type="checkbox" id="terms-conditions" name="terms" required/> */}
-                            See <PrivacyTermsModal agreed={agreed} onAgreedChange={setAgreed} />
+                            Please agree to the <PrivacyTermsModal agreed={agreed} onAgreedChange={setAgreed} /> to continue.
                         </div>
                     </div>
 
-                    <button type="submit" className="btn btn-primary d-grid w-100" disabled={isPending && !agreed}>
+                    <button type="submit" className="btn btn-primary d-grid w-100" disabled={isPending || !agreed}>
                         {isPending ? "Creating account..." : "Sign up"}
                     </button>
                     <TextDivider text="or" />
@@ -163,7 +163,7 @@ export function Register() {
 
 
                 <p className="text-center">
-                    <span>Already have an account ? </span>
+                    <span>Already have an account ?</span>
                     <Link to={`/auth?login_challenge=${loginChallenge}`}>
                         <span>Sign in instead</span>
                     </Link>

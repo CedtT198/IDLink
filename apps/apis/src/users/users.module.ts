@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
@@ -8,18 +8,26 @@ import { RolesModule } from '../roles/roles.module';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { LogsModule } from '../logs/logs.module';
-import { LogsService } from '../logs/logs.service';
 import { MailModule } from '../mail/mail.module';
-import { EmailVerificationService } from './developers/mail-verification/email-verification.service';
-import { PasswordResetService } from './developers/password-reset/password-reset.service';
 import { UsersConnectionController } from '../connections/end-users/users-connection.controller';
-import { UsersConnectionService } from '../connections/end-users/users-connection.service';
-import { DevelopersConnectionService } from '../connections/developers/developers-connection.service';
+import { DevelopersTenantModule } from '../tenant-developers/developers-tenant.module';
+import { PasswordResetModule } from '../password-reset/password-reset.module';
+import { ConnectionModule } from '../connections/connection.module';
 
 @Module({
-    imports: [DatabaseModule, CredentialsModule, HydraModule, RolesModule, LogsModule, MailModule],
+    imports: [
+        DatabaseModule,
+        forwardRef(() => CredentialsModule),
+        HydraModule,
+        RolesModule,
+        LogsModule,
+        forwardRef(() => MailModule),
+        DevelopersTenantModule,
+        forwardRef(() => PasswordResetModule),
+        forwardRef(() => ConnectionModule)
+    ],
     controllers: [UsersController, UsersConnectionController],
-    providers: [UsersService, UsersConnectionService, DevelopersConnectionService, DevelopersService, UsersApplicationService, LogsService, EmailVerificationService, PasswordResetService],
-    exports: [UsersService, UsersConnectionService, DevelopersConnectionService, DevelopersService, UsersApplicationService],
+    providers: [UsersService, DevelopersService, UsersApplicationService],
+    exports: [UsersService, DevelopersService, UsersApplicationService],
 })
 export class UsersModule {}

@@ -28,8 +28,6 @@ import { ForgotPassword } from '@/pages/auth/ForgotPassword'
 import { ResetPassword } from '@/pages/auth/ResetPassword'
 import { GetAuthorization } from '@/components/auth/GetAuthorization'
 import { RequireLoginChallenge } from '@/components/auth/RequireLoginChallenge'
-import { InternalServerError } from '@/pages/InternalServerError'
-
 
 export const router = createBrowserRouter([
     {

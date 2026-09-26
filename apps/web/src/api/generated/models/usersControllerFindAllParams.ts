@@ -7,7 +7,8 @@
  */
 
 export type UsersControllerFindAllParams = {
-page?: string;
-limit?: string;
-search?: string;
+/**
+ * Tenant ID
+ */
+idTenant: string;
 };

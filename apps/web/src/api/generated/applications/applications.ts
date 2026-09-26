@@ -28,7 +28,6 @@ import type {
   Application,
   ApplicationType,
   ApplicationsControllerCreate201,
-  ApplicationsControllerFindAllParams,
   CreateApplicationDto,
   UpdateApplicationDto
 } from '../models';
@@ -121,17 +120,16 @@ export const useApplicationsControllerCreate = <TError = unknown,
       return useMutation(getApplicationsControllerCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Get all applications with paginated results
+ * @summary Get all applications in a give tenant
  */
 export const applicationsControllerFindAll = (
-    params?: ApplicationsControllerFindAllParams,
+
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/applications`, method: 'GET',
-        params, signal
+      {url: `/applications`, method: 'GET', signal
     },
       );
     }
@@ -139,23 +137,23 @@ export const applicationsControllerFindAll = (
 
 
 
-export const getApplicationsControllerFindAllQueryKey = (params?: ApplicationsControllerFindAllParams,) => {
+export const getApplicationsControllerFindAllQueryKey = () => {
     return [
-    `/applications`, ...(params ? [params] : [])
+    `/applications`
     ] as const;
     }
 
 
-export const getApplicationsControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>(params?: ApplicationsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
+export const getApplicationsControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getApplicationsControllerFindAllQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getApplicationsControllerFindAllQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationsControllerFindAll>>> = ({ signal }) => applicationsControllerFindAll(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationsControllerFindAll>>> = ({ signal }) => applicationsControllerFindAll(signal);
 
 
 
@@ -169,7 +167,7 @@ export type ApplicationsControllerFindAllQueryError = unknown
 
 
 export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>(
- params: undefined |  ApplicationsControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>> & Pick<
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof applicationsControllerFindAll>>,
           TError,
@@ -179,7 +177,7 @@ export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>(
- params?: ApplicationsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>> & Pick<
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof applicationsControllerFindAll>>,
           TError,
@@ -189,19 +187,19 @@ export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<type
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>(
- params?: ApplicationsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all applications with paginated results
+ * @summary Get all applications in a give tenant
  */
 
 export function useApplicationsControllerFindAll<TData = Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError = unknown>(
- params?: ApplicationsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerFindAll>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getApplicationsControllerFindAllQueryOptions(params,options)
+  const queryOptions = getApplicationsControllerFindAllQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

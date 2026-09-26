@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { MailService } from '../../../mail/mail.service';
-import { LogsService } from '../../../logs/logs.service';
-import { DevelopersService } from '../developers.service';
-import type { DeveloperRow } from '../developers.schema'; 
-import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../../../design/email-template/email-template.model';
-import { AuthenticatedActor } from '../../../auth/decorator/current-actor.decorator';
+import { MailService } from './mail.service';
+import { LogsService } from '../logs/logs.service';
+import { DevelopersService } from '../users/developers/developers.service';
+import type { DeveloperRow } from '../users/developers/developers.schema'; 
+import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../design/email-template/email-template.model';
+import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 interface VerificationPayload {
     sub: string; // idDeveloper

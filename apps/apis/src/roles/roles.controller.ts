@@ -1,56 +1,85 @@
-import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { ApiOperation, ApiTags, ApiParam, ApiHeader } from '@nestjs/swagger';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
 import { RolesService } from './roles.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from './decorator/roles.decorator';
 import { Role } from './roles.schema';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
+import { TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
+import { ApplicationsService } from '../applications/applications.service';
+import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 
 @ApiTags('Roles')
-@UseGuards(HydraIntrospectionGuard, RolesGuard)
-// @Roles('owner', 'developer')
 @Controller()
 export class RolesController {
-    constructor(private readonly rolesService: RolesService) {}
+    constructor(
+        private readonly rolesService: RolesService,
+        private readonly appService: ApplicationsService,
+    ) {}
+
 
     @Get('user/:idUser/roles')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'header' })
+    @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @ApiOperation({ summary: "Get all roles in of an user" })
-    findUserRoles(@Param('idUser', ParseUUIDPipe) idUser: string): Promise<Role[]> {
-        return this.rolesService.findUserRoles(idUser);
+    async findUserRoles(
+        @Param('idUser', ParseUUIDPipe) idUser: string,
+        @CurrentTenant() idTenant: string,
+    ): Promise<Role[]> {
+        return await this.rolesService.findUserRolesInTenant(idUser, idTenant);
     }
 
     @Post('applications/:idApplication/roles')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Create role for an application' })
-    create(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Body() dto: CreateRoleDto, @CurrentActor() actor: AuthenticatedActor): Promise<Role> {
-        return this.rolesService.createRole(idApplication, dto, actor);
+    async create(
+        @Param('idApplication', ParseUUIDPipe) idApplication: string,
+        @Body() dto: CreateRoleDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<Role> {
+        await this.appService.assertOwnedByActor(idApplication, actor);
+        return await this.rolesService.createRole(idApplication, dto, actor);
     }
 
     @Get('tenants/:idTenant/roles')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'param', key: 'idTenant' })
+    @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: "Get all roles in an application by the tenant ID" })
-    findAllRolesInTenant(@Param('idTenant', ParseUUIDPipe) idTenant: string): Promise<Role[]> {
-        return this.rolesService.findAllRolesInTenant(idTenant);
+    async findAllRolesInTenant(@CurrentTenant() idTenant: string): Promise<Role[]> {
+        return await this.rolesService.findAllRolesInTenant(idTenant);
     }
 
     @Get('applications/:idApplication/roles')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'header' })
+    @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @ApiOperation({ summary: "Get all roles in an application by his ID (tenant ID required to check the right application)" })
-    findAllRolesInApp(@Param('idApplication', ParseUUIDPipe) idApplication: string, @Headers('x-tenant-id') idTenant: string): Promise<Role[]> {
+    async findAllRolesInApp(
+        @Param('idApplication', ParseUUIDPipe) idApplication: string,
+        @CurrentTenant() idTenant: string
+    ): Promise<Role[]> {
         console.log(idApplication);
         console.log(idTenant);
-        return this.rolesService.findRolesByApplication(idApplication, idTenant);
+        await this.appService.assertBelongsToTenant(idApplication, idTenant);
+        return await this.rolesService.findRolesByApplication(idApplication, idTenant);
     }
 
     @Post('applications/:idApplication/users/:idUser/roles/assign')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'header' })
+    @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @ApiOperation({ summary: 'Assign role to an existing user using IDs' })
-    assign(
+    async assign(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,
         @Param('idUser', ParseUUIDPipe) idUser: string,
-        @Headers('x-tenant-id') idTenant: string,
+        @CurrentTenant() idTenant: string,
         @Body() dto: AssignRoleDto,
         @CurrentActor() actor: AuthenticatedActor
     ) {
-        return this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole, actor);
+        await this.appService.assertBelongsToTenant(idApplication, idTenant);
+        return await this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole, actor);
     }
 }

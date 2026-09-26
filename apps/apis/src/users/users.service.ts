@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { count, eq, ilike, SQL } from 'drizzle-orm';
+import { count, eq, and, ilike, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -9,17 +9,19 @@ import { usersApplication } from '../users-application/users-application.schema'
 import { applications } from '../applications/applications.schema';
 import { LogsService } from '../logs/logs.service';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 
 @Injectable()
 export class UsersService {
     constructor(
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
-        private readonly logsService: LogsService
+        private readonly logsService: LogsService,
+        private readonly devTenantService: DevelopersTenantService
     ) {}
 
 
     // USER
-    async findAllUsersInTenant(idTenant?: string): Promise<UserRow[]> {
+    async findAllInTenant(idTenant?: string): Promise<UserRow[]> {
         const conditions: SQL[] = [];
 
         if (idTenant) {
@@ -44,6 +46,7 @@ export class UsersService {
             .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
             .where(conditions.length ? conditions[0] : undefined);
     }
+
 
     async create(dto: CreateUserDto): Promise<UserRow> {
         try {
@@ -93,6 +96,7 @@ export class UsersService {
         }
     }
 
+
     async findAll(page = 1, limit = 20, search?: string): Promise<PaginatedResult<UserRow>> {
         const safeLimit = Math.min(limit, 100);
         const offset = (page - 1) * safeLimit;
@@ -116,99 +120,142 @@ export class UsersService {
         };
     }
 
+    
     async findById(idUser: string): Promise<UserRow> {
         const [user] = await this.db
             .select()
             .from(users)
             .where(eq(users.idUser, idUser));
 
-        // if (!user) {
-        //     throw new NotFoundException(`User with ID:${idUser} not found.`);
-        // }
         return user ?? null;
     }
-    
+
+
     async findByEmail(email: string): Promise<UserRow> {
         const [user] = await this.db
             .select()
             .from(users)
             .where(eq(users.email, email));
 
-        // if (!user) {
-        //     throw new NotFoundException(`User with email ${email} doesn\'t exist.`);
-        // }
         return user ?? null;
     }
 
-    async update(idUser: string, dto: UpdateUserDto, actor: AuthenticatedActor): Promise<UserRow> {
-        await this.findById(idUser);
 
-        try {
-            const [updated] = await this.db
-                .update(users)
-                .set({ ...dto, updateDate: new Date() })
-                .where(eq(users.idUser, idUser))
-                .returning();
-
-            // LOGS
-            await this.logsService.record({
-                status: 'SUCCESS',
-                type: 'API_OPERATION',
-                description: `Updated user "${updated.email}"`,
-                entityType: 'users',
-                entityId: idUser,
-                actorType: actor.type,
-                actorId: actor.id,
-                metadata: { changes: dto },
-            });
-            return updated;
-        }
-        catch (err: any) {
-            // LOGS
-            await this.logsService.record({
-                status: 'FAILURE',
-                type: 'API_OPERATION',
-                description: `Failed to update user ${idUser}`,
-                entityType: 'users',
-                entityId: idUser,
-                actorType: actor.type,
-                actorId: actor.id,
-                metadata: { error: err.message },
-            });
-            throw err;
-        }
+    async getTenantIdsForUser(idUser: string): Promise<string[]> {
+        const rows = await this.db
+            .selectDistinct({ idTenant: applications.idTenant })
+            .from(usersApplication)
+            .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
+            .where(eq(usersApplication.idUser, idUser));
+ 
+        return rows.map((r) => r.idTenant);
     }
 
-    async delete(idUser: string, actor: AuthenticatedActor): Promise<void> {
-        const user = await this.findById(idUser);
 
-        try {
-            await this.db.delete(users).where(eq(users.idUser, idUser));
+    async belongsToTenant(idUser: string, idTenant: string): Promise<boolean> {
+        const [row] = await this.db
+            .select({ idApplication: usersApplication.idApplication })
+            .from(usersApplication)
+            .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
+            .where(and(eq(usersApplication.idUser, idUser), eq(applications.idTenant, idTenant)))
+            .limit(1);
+ 
+        return !!row;
+    }
 
-            // LOGS
-            await this.logsService.record({
-                status: 'SUCCESS',
-                type: 'API_OPERATION',
-                description: `Deleted user "${user?.email ?? idUser}"`,
-                entityType: 'users',
-                entityId: idUser,
-                actorType: actor.type,
-                actorId: actor.id,
-            });
+
+    async findByEmailInTenant(email: string, idTenant: string) {
+        const [user] = await this.db
+            .selectDistinct({
+                idUser: users.idUser,
+                email: users.email,
+                name: users.name,
+                phoneNumber: users.phoneNumber,
+                firstName: users.firstName,
+                emailVerified: users.emailVerified,
+                avatarUrl: users.avatarUrl,
+                latestLog: users.latestLog,
+                creationDate: users.creationDate,
+                updateDate: users.updateDate,
+            })
+            .from(users)
+            .innerJoin(usersApplication, eq(usersApplication.idUser, users.idUser))
+            .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
+            .where(and(eq(users.email, email), eq(applications.idTenant, idTenant)));
+ 
+        if (!user) throw new NotFoundException('User not found in this tenant.');
+        return user;
+    }
+
+ 
+    async findByIdInTenant(idUser: string, idTenant: string): Promise<UserRow> {
+        const [user] = await this.db
+            .selectDistinct({
+                idUser: users.idUser,
+                email: users.email,
+                name: users.name,
+                firstName: users.firstName,
+                phoneNumber: users.phoneNumber,
+                emailVerified: users.emailVerified,
+                avatarUrl: users.avatarUrl,
+                latestLog: users.latestLog,
+                creationDate: users.creationDate,
+                updateDate: users.updateDate,
+            })
+            .from(users)
+            .innerJoin(usersApplication, eq(usersApplication.idUser, users.idUser))
+            .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
+            .where(and(eq(users.idUser, idUser), eq(applications.idTenant, idTenant)));
+
+            return user ?? null;
+    }
+
+
+
+    async findByIdForActor(idUser: string, actor: AuthenticatedActor) {
+        const [user] = await this.db.select().from(users).where(eq(users.idUser, idUser));
+        if (!user) throw new NotFoundException('User not found.');
+ 
+        await this.assertActorCanAccess(user, actor);
+        return user;
+    }
+
+    
+    async updateForActor(idUser: string, dto: any, actor: AuthenticatedActor) {
+        const [user] = await this.db.select().from(users).where(eq(users.idUser, idUser));
+        if (!user) throw new NotFoundException('User not found.');
+        await this.assertActorCanAccess(user, actor);
+ 
+        const [updated] = await this.db
+            .update(users)
+            .set({ ...dto, updateDate: new Date() })
+            .where(eq(users.idUser, idUser))
+            .returning();
+        return updated;
+    }
+ 
+
+    async deleteForActor(idUser: string, actor: AuthenticatedActor): Promise<void> {
+        const [user] = await this.db.select().from(users).where(eq(users.idUser, idUser));
+        if (!user) throw new NotFoundException('User not found.');
+        await this.assertActorCanAccess(user, actor);
+ 
+        await this.db.delete(users).where(eq(users.idUser, idUser));
+    }
+
+
+    private async assertActorCanAccess(user: { idUser: string }, actor: AuthenticatedActor): Promise<void> {
+        if (actor.type === 'user') {
+            if (actor.id !== user.idUser) throw new NotFoundException('User not found.');
+            return;
         }
-        catch (err: any) {
-            // LOGS
-            await this.logsService.record({
-                status: 'FAILURE',
-                type: 'API_OPERATION',
-                description: `Failed to delete user ${idUser}`,
-                entityType: 'users',
-                entityId: idUser,
-                actorType: actor.type,
-                actorId: actor.id,
-                metadata: { error: err.message },
-            });
-            throw err;
-        }
+ 
+        const [devTenantIds, userTenantIds] = await Promise.all([
+            this.devTenantService.findTenantIdsByDeveloper(actor.id),
+            this.getTenantIdsForUser(user.idUser),
+        ]);
+ 
+        const hasOverlap = userTenantIds.some((t) => devTenantIds.includes(t));
+        if (!hasOverlap) throw new NotFoundException('User not found.');
     }
 }

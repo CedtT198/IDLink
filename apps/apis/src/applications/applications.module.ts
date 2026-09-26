@@ -5,12 +5,12 @@ import { DatabaseModule } from "../database/database.module";
 import { HydraModule } from "../hydra/hydra.module";
 import { ApplicationTypeService } from "./type/application-type.service";
 import { LogsModule } from "../logs/logs.module";
-import { LogsService } from "../logs/logs.service";
+import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.module";
 
 @Module({
-    imports: [DatabaseModule, HydraModule, LogsModule],
+    imports: [DatabaseModule, HydraModule, LogsModule, DevelopersTenantModule],
     controllers: [ApplicationsController],
-    providers: [ApplicationsService, ApplicationTypeService, LogsService],
+    providers: [ApplicationsService, ApplicationTypeService],
     exports: [ApplicationsService, ApplicationTypeService]
 })
 

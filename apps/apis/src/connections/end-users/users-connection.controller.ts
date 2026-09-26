@@ -4,13 +4,13 @@ import { UsersConnectionService } from './users-connection.service';
 import { HydraIntrospectionGuard } from '../../auth/guards/hydra-introspection.guard';
 import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/current-actor.decorator';
 
-@UseGuards(HydraIntrospectionGuard)
 @ApiTags('Users connections')
 @Controller('me/identities')
 export class UsersConnectionController {
     constructor(private readonly usersConnectionService: UsersConnectionService) {}
 
     @Get()
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get connections with all provider of an user by his ID' })
     async getMyIdentities(@CurrentActor() user: AuthenticatedActor) {
         const identities = await this.usersConnectionService.findAllByIdUser(user.id);
@@ -22,13 +22,13 @@ export class UsersConnectionController {
     }
 
     @Delete(':provider')
+    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Create user connection with another provider' })
     async unlinkIdentity(
-        @CurrentActor() user: AuthenticatedActor,
+        @CurrentActor() actor: AuthenticatedActor,
         @Param('provider') provider: string,
-        @CurrentActor() actor: AuthenticatedActor
     ) {
-        await this.usersConnectionService.unlink(user.id, provider, actor);
+        await this.usersConnectionService.unlink(actor, provider);
         return { success: true };
     }
 }
