@@ -11,4 +11,9 @@ export interface ApplicationType {
   idApplicationType: string;
   /** @maxLength 50 */
   name: string;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  description: string | null;
 }

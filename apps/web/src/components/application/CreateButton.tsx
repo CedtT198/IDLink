@@ -14,26 +14,22 @@ import { getTenantsControllerFindAllApplicationsQueryKey } from "@/api/generated
 import { useQueryClient } from "@tanstack/react-query";
 
 interface AppTypePresentation {
-    logo: string;
+    img: string;
     alt: string;
-    description: string;
 }
 
 export const App_TYPE_PRESENTATION_MAP: Record<string, AppTypePresentation> = {
     'Machine to machine': {
-        logo: '/img/app_type/native.png',
+        img: '/img/app_type/native.png',
         alt: 'Phone picture that illustrate nativeness',
-        description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i',
     },
     'Single page application': {
-        logo: '/img/app_type/frontend.png',
+        img: '/img/app_type/frontend.png',
         alt: 'HTML tag like',
-        description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular',
     },
     'Regular web application': {
-        logo: '/img/app_type/web.png',
+        img: '/img/app_type/web.png',
         alt: 'www inside a globe',
-        description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django',
     },
 };
 
@@ -54,6 +50,7 @@ export default function CreatenButton() {
         return list.map((type) => ({
             id: type.idApplicationType,
             name: type.name,
+            description: type.description,
             ...getAppTypePresentation(type.name),
         }));
     }, [types]);
@@ -201,7 +198,7 @@ export default function CreatenButton() {
                                                     >
                                                         <div>
                                                             <input type="hidden" {...register('idApplicationType')} value={selected} required/>
-                                                            <img src={type.logo} alt={type.name} height={32} />
+                                                            <img src={type.img} alt={type.name} height={32} />
                                                         </div>
                                                         <div className="fw-semibold mt-2">{type.name}</div>
                                                         <hr />

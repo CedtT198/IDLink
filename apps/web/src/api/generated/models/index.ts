@@ -72,6 +72,7 @@ export * from './subscriptionCatalogDto';
 export * from './tenant';
 export * from './tenantsControllerFindAllParams';
 export * from './tenantsControllerSetCurrentParams';
+export * from './tenantsControllerSetCurrentTenantBody';
 export * from './tokenDto';
 export * from './updateApplicationDto';
 export * from './updateTenantDto';

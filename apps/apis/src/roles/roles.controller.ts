@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Delete, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiParam, ApiHeader } from '@nestjs/swagger';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
@@ -82,4 +82,24 @@ export class RolesController {
         await this.appService.assertBelongsToTenant(idApplication, idTenant);
         return await this.rolesService.assignRole(idApplication, idTenant, idUser, dto.idRole, actor);
     }
+    
+    @Delete('applications/:idApplication/roles/:idRole')
+    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @TenantSource({ type: 'header' })
+    @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiOperation({ summary: 'Delete a role from an application' })
+    async delete(
+        @Param('idApplication', ParseUUIDPipe) idApplication: string,
+        @Param('idRole', ParseUUIDPipe) idRole: string,
+        @CurrentTenant() idTenant: string,
+    ): Promise<void> {
+        console.log('DELETE ROLES CALLED');
+        console.log(idApplication);
+        console.log(idRole);
+        console.log(idTenant);
+        await this.appService.assertBelongsToTenant(idApplication, idTenant);
+        await this.rolesService.delete(idRole, idApplication);
+    }
+
 }

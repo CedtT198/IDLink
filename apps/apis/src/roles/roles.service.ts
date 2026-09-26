@@ -9,6 +9,7 @@ import { ApplicationsService } from '../applications/applications.service';
 import { TenantRow, tenants } from '../tenants/tenants.schema';
 import { LogsService } from '../logs/logs.service';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 
 @Injectable()
 export class RolesService {
@@ -16,6 +17,7 @@ export class RolesService {
         @Inject(DRIZZLE) private readonly db: DrizzleDB,
         private readonly appService: ApplicationsService,
         private readonly logsService: LogsService,
+        private readonly devTenantService: DevelopersTenantService,
     ) {}
 
     async findUserRolesInTenant(idUser: string, idTenant: string): Promise<RoleRow[]> {
@@ -197,5 +199,17 @@ export class RolesService {
             .where(and(eq(rolesUser.idUser, idUser), eq(applications.clientId, clientId)),);
 
         return rows.map((r) => r.name);
+    }
+
+    
+    async delete(idRole: string, idApplication: string): Promise<void> {
+        const result = await this.db
+            .delete(roles)
+            .where(and(eq(roles.idRole, idRole), eq(roles.idApplication, idApplication)))
+            .returning({ idRole: roles.idRole });
+    
+        if (result.length === 0) {
+            throw new NotFoundException('Role not found.');
+        }
     }
 }

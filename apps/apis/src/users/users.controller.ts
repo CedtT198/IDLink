@@ -204,6 +204,7 @@ export class UsersController {
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
     async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
+        console.log("DELETE USER CALLED");
         return await this.usersService.deleteForActor(id, actor);
     }
 }

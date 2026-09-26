@@ -32,9 +32,9 @@ async function bootstrap() {
     console.log('Done.\n');
     
     console.log('Insert application type data in db...');
-    await db.insert(applicationTypes).values({name: 'Regular web application'}).onConflictDoNothing();
-    await db.insert(applicationTypes).values({name: 'Single page application'}).onConflictDoNothing();
-    await db.insert(applicationTypes).values({name: 'Machine to machine'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Regular web application', description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Single page application', description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Machine to machine', description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i'}).onConflictDoNothing();
     console.log('Done.\n');
 
     console.log('Insert external provider data in db...');

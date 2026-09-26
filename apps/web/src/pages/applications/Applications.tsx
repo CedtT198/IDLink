@@ -2,7 +2,7 @@ import { useApplicationsControllerFindAllTypes, useTenantsControllerFindAllAppli
 import type { Application, ApplicationType } from "@/api/generated/models";
 import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import CreateButton from "@/components/application/CreateButton";
+import CreateButton, { getAppTypePresentation } from "@/components/application/CreateButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { Link } from "react-router-dom";
@@ -71,17 +71,23 @@ export function Applications() {
                                 <tbody className="table-border-bottom-0">
                                     {apps.map((app) => {
                                         const t = typeById.get(app.idApplicationType);
+                                        const typeImg = getAppTypePresentation(t!.name);
                                         return (
                                             <tr>
-                                                <td>
-                                                    <Link to={`/dashboard/application/${app.idApplication}`} className="text-primary fw-semibold  d-block mb-0">{app.name}</Link>
-                                                    <span className="text-muted m-0">{t?.name}</span>
+                                                <td className="d-flex align-items-center">
+                                                    <div className="mx-1 bg-label-secondary p-2 rounded">
+                                                        <img src={typeImg.img} alt={typeImg.alt} height={25} />
+                                                    </div>
+                                                    <div className="mx-1">
+                                                        <Link to={`/dashboard/application/${app.idApplication}`} className="text-primary fw-semibold  d-block mb-0">{app.name}</Link>
+                                                        <span className="text-muted m-0">{t?.name}</span>
+                                                    </div>
                                                 </td>
                                                 <td>
                                                     Client ID: <span className="badge bg-label-secondary mx-2">{app.clientId}</span>
                                                     <Copy text={app.clientId}/>
                                                 </td>
-                                                <td>
+                                                <td className="text-end">
                                                     <Link to={`/dashboard/application/${app.idApplication}`}>
                                                         <img src='/img/sidebar/setting.png' alt="" className="" height={14} />
                                                     </Link>

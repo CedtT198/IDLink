@@ -1,0 +1,1 @@
+ALTER TABLE "application_type" ADD COLUMN "description" varchar(500);

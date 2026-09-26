@@ -12,21 +12,21 @@ import Warning from "../ui/Warning";
 import LoadingScreen from "../ui/LoadingScreen";
 
 interface EnvPresentation {
-    logo: string;
+    img: string;
     alt: string;
 }
 
 export const ENV_PRESENTATION_MAP: Record<string, EnvPresentation> = {
     Development: {
-        logo: '/img/tenant/code_empty.png',
+        img: '/img/tenant/code_empty.png',
         alt: 'HTML tag like picture',
     },
     Staging: {
-        logo: '/img/tenant/exam.png',
+        img: '/img/tenant/exam.png',
         alt: 'Paper with checked task picture',
     },
     Production: {
-        logo: '/img/tenant/rocket.png',
+        img: '/img/tenant/rocket.png',
         alt: 'Rocket ship picture',
     },
 };
@@ -175,7 +175,7 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
                                                 >
                                                     <div className="d-flex m-0 align-items-center justify-content-center">
                                                         <input type="hidden" {...register('idEnvironment')} value={selected} required/>
-                                                        <img src={type.logo} alt={type.alt} height={15} className="mx-1" />
+                                                        <img src={type.img} alt={type.alt} height={15} className="mx-1" />
                                                         <p className="mx-1 my-0 fw-semibold">{type.name}</p>
                                                     </div>
                                                 </div>

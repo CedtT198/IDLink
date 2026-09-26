@@ -43,9 +43,9 @@ idApplication?: string;
  */
 idUser?: string;
 /**
- * Filter logs by tenant ID
+ * Tenant ID
  */
-idTenant?: string;
+idTenant: string;
 /**
  * Filter logs by developer ID
  */

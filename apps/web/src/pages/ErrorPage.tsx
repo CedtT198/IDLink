@@ -30,7 +30,7 @@ export function ErrorPage({ code, title, message, loginPath = "/login" }: ErrorP
                                 <div>
                                     {isAuthenticated ? (
                                         <button className="btn btn-primary" onClick={() => window.history.back()}>
-                                            ← Go Back
+                                            Go Back
                                         </button>
                                     ) : (
                                         <Link className="btn btn-primary" to={loginPath}>

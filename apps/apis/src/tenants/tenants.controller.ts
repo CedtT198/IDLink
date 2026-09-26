@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags, ApiProperty, ApiParam } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiProperty, ApiParam, ApiBody } from '@nestjs/swagger';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { TenantsService } from './tenants.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
@@ -99,6 +99,7 @@ export class TenantsController {
     @Post('current')
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
+    @ApiBody({ schema: { properties: { idTenant: { type: 'string' } }, required: ['idTenant'] } })
     @ApiOperation({ summary: 'Set new current tenant' })
     async setCurrentTenant(
         @CurrentTenant() idTenant: string,

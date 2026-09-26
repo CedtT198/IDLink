@@ -463,3 +463,69 @@ export const useRolesControllerAssign = <TError = unknown,
       > => {
       return useMutation(getRolesControllerAssignMutationOptions(options), queryClient);
     }
+    /**
+ * @summary Delete a role from an application
+ */
+export const rolesControllerDelete = (
+    idApplication: string,
+    idRole: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/applications/${idApplication}/roles/${idRole}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getRolesControllerDeleteMutationKey = () => ['rolesControllerDelete'] as const;
+
+export const getRolesControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rolesControllerDelete>>, TError,RolesControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof rolesControllerDelete>>, TError,RolesControllerDeleteMutationVariables, TContext> => {
+
+const mutationKey = getRolesControllerDeleteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rolesControllerDelete>>, RolesControllerDeleteMutationVariables> = (props) => {
+          const {idApplication,idRole} = props ?? {};
+
+          return  rolesControllerDelete(idApplication,idRole,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RolesControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof rolesControllerDelete>>>
+
+    export type RolesControllerDeleteMutationError = unknown
+    export type RolesControllerDeleteMutationVariables = {idApplication: string;idRole: string}
+
+    /**
+ * @summary Delete a role from an application
+ */
+export const useRolesControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rolesControllerDelete>>, TError,RolesControllerDeleteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rolesControllerDelete>>,
+        TError,
+        RolesControllerDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRolesControllerDeleteMutationOptions(options), queryClient);
+    }

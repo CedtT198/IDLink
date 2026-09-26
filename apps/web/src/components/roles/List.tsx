@@ -1,5 +1,6 @@
 import type { Role } from "@/api/generated/models";
 import { Link } from "react-router-dom";
+import DeleteButton from "./DeleteButton";
 
 interface Props {
     roles: Role[]
@@ -14,7 +15,7 @@ export function List({roles}: Props) {
                         <tr className="">
                             <th>Name</th>
                             <th>Description</th>
-                            {/* <th></th> */}
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody className="table-border-bottom-0">
@@ -24,11 +25,9 @@ export function List({roles}: Props) {
                                     <Link to="" className="text-primary d-block fw-semibold">{role.name}</Link>
                                 </td>
                                 <td>{role.description}</td>
-                                {/* <td>
-                                    <Link to="">
-                                        <img src='/img/sidebar/setting.png' alt="" className="" height={14} />
-                                    </Link>
-                                </td> */}
+                                <td className="text-end">
+                                    <DeleteButton idApp={role.idApplication} idRole={role.idRole} name={role.name ?? ''}/>
+                                </td>
                             </tr>
                         ))}
                     </tbody>

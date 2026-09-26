@@ -9,7 +9,7 @@ interface DeleteModalProps {
 
 export default function DeleteModalLike(prop: DeleteModalProps) {
     return(
-        <div className="my-3">
+        <>
             <button type="button" className="btn btn-danger" data-bs-toggle="modal" data-bs-target={`#${prop.modalId}`}>
                 <div>{prop.textButton}</div>
             </button>
@@ -33,6 +33,6 @@ export default function DeleteModalLike(prop: DeleteModalProps) {
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     )
 }

@@ -106,12 +106,12 @@ export function Application() {
                         <DeleteButton id={app.idApplication} name={app.name}/>
                     </div>
                 </div>
-                <div className="bg-label-danger row rounded">
+                {/* <div className="bg-label-danger row rounded">
                     <Warning className="col-12 col-xl-10" type="danger" title="Generate new token" text="Be aware! The previous Client Secret won't be valid anymore. You will need to update your code. "/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
                         <RotateTokenButton id={app.idApplication} name={app.name}/>
                     </div>
-                </div>
+                </div> */}
             </div>
         </form>
     )

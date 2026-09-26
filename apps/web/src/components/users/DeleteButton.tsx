@@ -1,13 +1,13 @@
 import DeleteModalLike from "../ui/buttons/delete/DeleteModalLike";
 import { useToast } from "@/components/providers/ToastProvider";
 import { axiosError } from "@/api/axios-instance";
-import { useTenantsControllerDelete } from "@/api/generated";
 import { useNavigate } from "react-router-dom";
+import { useUsersControllerDelete } from "@/api/generated";
 
 export default function DeleteButton({ id, name = '' }: { id: string; name?: string }) {
     const { setSuccess, setError } = useToast();
     const navigate = useNavigate();
-    const { mutate, isPending } = useTenantsControllerDelete({
+    const { mutate, isPending } = useUsersControllerDelete({
         mutation: {
             onSuccess: () => {
                 setSuccess("User deleted successfuly");

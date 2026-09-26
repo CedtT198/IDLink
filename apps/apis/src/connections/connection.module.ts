@@ -8,11 +8,13 @@ import { UsersConnectionService } from './end-users/users-connection.service';
 import { DevelopersConnectionService } from './developers/developers-connection.service';
 import { UsersModule } from '../users/users.module';
 import { RolesModule } from '../roles/roles.module';
+import { ExternalProviderController } from './provider/external-provider.controller';
+import { ExternalProviderService } from './provider/external-provider.service';
 
 @Module({
     imports: [DatabaseModule, LogsModule, HydraModule, forwardRef(() => UsersModule), RolesModule],
-    controllers: [UsersConnectionController, DevelopersConnectionController],
-    providers: [DevelopersConnectionService, UsersConnectionService],
-    exports: [DevelopersConnectionService, UsersConnectionService],
+    controllers: [UsersConnectionController, DevelopersConnectionController, ExternalProviderController],
+    providers: [DevelopersConnectionService, UsersConnectionService, ExternalProviderService],
+    exports: [DevelopersConnectionService, UsersConnectionService, ExternalProviderService],
 })
 export class ConnectionModule {}

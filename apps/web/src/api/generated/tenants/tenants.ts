@@ -30,6 +30,7 @@ import type {
   Environment,
   Tenant,
   TenantsControllerFindAllParams,
+  TenantsControllerSetCurrentTenantBody,
   UpdateTenantDto,
   User
 } from '../models';
@@ -402,13 +403,15 @@ export function useTenantsControllerFindAllUsers<TData = Awaited<ReturnType<type
  * @summary Set new current tenant
  */
 export const tenantsControllerSetCurrentTenant = (
-
+    tenantsControllerSetCurrentTenantBody: TenantsControllerSetCurrentTenantBody,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<Tenant>(
-      {url: `/tenants/current`, method: 'POST', signal
+      {url: `/tenants/current`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tenantsControllerSetCurrentTenantBody, signal
     },
       );
     }
@@ -419,8 +422,8 @@ export const tenantsControllerSetCurrentTenant = (
 export const getTenantsControllerSetCurrentTenantMutationKey = () => ['tenantsControllerSetCurrentTenant'] as const;
 
 export const getTenantsControllerSetCurrentTenantMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext> => {
 
 const mutationKey = getTenantsControllerSetCurrentTenantMutationKey();
 const {mutation: mutationOptions} = options ?
@@ -432,10 +435,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TenantsControllerSetCurrentTenantMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  tenantsControllerSetCurrentTenant()
+          return  tenantsControllerSetCurrentTenant(data,)
         }
 
 
@@ -446,19 +449,19 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type TenantsControllerSetCurrentTenantMutationResult = NonNullable<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>>
-
+    export type TenantsControllerSetCurrentTenantMutationBody = TenantsControllerSetCurrentTenantBody
     export type TenantsControllerSetCurrentTenantMutationError = unknown
-
+    export type TenantsControllerSetCurrentTenantMutationVariables = {data: TenantsControllerSetCurrentTenantBody}
 
     /**
  * @summary Set new current tenant
  */
 export const useTenantsControllerSetCurrentTenant = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>, TError,TenantsControllerSetCurrentTenantMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof tenantsControllerSetCurrentTenant>>,
         TError,
-        void,
+        TenantsControllerSetCurrentTenantMutationVariables,
         TContext
       > => {
       return useMutation(getTenantsControllerSetCurrentTenantMutationOptions(options), queryClient);

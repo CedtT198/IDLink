@@ -1,6 +1,7 @@
 export * from './applications/applications';
 export * from './authentication/authentication';
 export * from './email-template/email-template';
+export * from './external-providers/external-providers';
 export * from './feedbacks/feedbacks';
 export * from './hydra-consent/hydra-consent';
 export * from './login-design/login-design';

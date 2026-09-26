@@ -7,6 +7,7 @@ import { useTenantStore } from "@/store/tenant-store";
 import { axiosError } from "@/api/axios-instance";
 import { useAuthStore } from "@/store/auth-store";
 import { useQueryClient } from "@tanstack/react-query";
+import { getEnvPresentation } from "./CreateButton";
 
 interface Props {
     tenants: Tenant[]
@@ -52,7 +53,6 @@ export function List({tenants}: Props) {
                         <tr className="">
                             <th>Friendly Name</th>
                             <th>Name</th>
-                            <th>Environment</th>
                             <th>Created</th>
                             <th></th>
                         </tr>
@@ -60,25 +60,29 @@ export function List({tenants}: Props) {
                     <tbody className="table-border-bottom-0">
                         {tenants.map((tenant) => {
                             const e = envById.get(tenant.idEnvironment);
+                            const envImg = getEnvPresentation(e!.name);
                             return (
                                 <tr key={tenant.idTenant}>
-                                    <td>{tenant.friendlyName}</td>
-                                    <td>
-                                        <Link to={`/dashboard/tenant/${tenant.idTenant}`} className="text-primary fw-semibold d-block">{tenant.name}</Link>
-                                    </td>
-                                    <td>
-                                        <span className={`badge rounded-pill bg-label-${e?.name === 'Development' ? 'danger' : e?.name === 'Staging' ? 'info' : 'success'}`}>
-                                            {e?.name}
-                                        </span>
-                                    </td>
+                                    <td className="d-flex align-items-center">
+                                            <div className="mx-1 bg-label-secondary p-2 rounded">
+                                                <img src={envImg.img} alt={envImg.alt} height={25} />
+                                            </div>
+                                            <div className="mx-1">
+                                                <Link to={`/dashboard/tenant/${tenant.idTenant}`} className="text-primary fw-semibold  d-block mb-0">{tenant.friendlyName}</Link>
+                                                <span className={`badge rounded-pill bg-label-${e?.name === 'Development' ? 'danger' : e?.name === 'Staging' ? 'info' : 'success'}`}>
+                                                    {e?.name}
+                                                </span>
+                                            </div>
+                                        </td>
+                                    <td>{tenant.name}</td>
                                     <td>{new Date(tenant.creationDate).toLocaleDateString()}</td>
                                     <td className="text-center">
                                         {!tenant.isCurrent ? 
-                                            <button className="rounded p-2 btn-primary"disabled={isPending} onClick={() => mutate({ data: { idTenant: tenant.idTenant, idDev: currentUser.id } })}>
+                                            <button className="rounded btn py-1 px-auto btn-primary" disabled={isPending} onClick={() => mutate({ data: { idTenant: tenant.idTenant } })}>
                                                 Choose
                                             </button>
                                             :
-                                            <p className="text-primary m-0">Selected</p>
+                                            <button className="rounded btn py-1 px-auto btn-outline-primary">Selected</button>
                                         }
                                     </td>
                                 </tr>

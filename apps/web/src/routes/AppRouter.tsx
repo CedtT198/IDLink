@@ -55,7 +55,7 @@ export const router = createBrowserRouter([
             { path: '/dashboard', element: <DashboardLayout />,
                 children: [
                     { index: true, element: <Dashboard/> },
-                    { path: 'tenants', element: <Tenants/>, handle: { fullWidth: true } },
+                    { path: 'tenants', element: <Tenants/> },
                     { path: 'tenant/:id', element: <Tenant/>},
                     { path: 'applications', element: <Applications/> },
                     { path: 'application/:id', element: <Application/>},

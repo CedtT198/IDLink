@@ -1,5 +1,5 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { count, eq, and, inArray, ilike, sql } from 'drizzle-orm';
+import { count, eq, and, inArray, ilike, sql, desc } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewTenantRow, TenantRow, tenants } from '../tenants/tenants.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -226,7 +226,8 @@ export class TenantsService {
             })
             .from(tenants)
             .innerJoin(developersTenant, eq(developersTenant.idTenant, tenants.idTenant))
-            .where(eq(developersTenant.idDeveloper, idDev));
+            .where(eq(developersTenant.idDeveloper, idDev))
+            .orderBy(desc(tenants.creationDate));
             // .where(eq(developersTenant.role, "owner"));
 
         return result;
