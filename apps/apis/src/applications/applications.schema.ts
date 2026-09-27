@@ -1,9 +1,10 @@
 import { pgTable, uuid, varchar, timestamp, boolean, text } from 'drizzle-orm/pg-core';
 import { tenants } from '../tenants/tenants.schema';
-import { applicationTypes } from './type/application-type.schema';
+import { ApplicationTypeRow, applicationTypes, appTypeSchema } from './type/application-type.schema';
 import { createSelectSchema } from 'drizzle-zod';
 import { createZodDto } from 'nestjs-zod';
 import { timestampOverride } from '../utils/zod-overrides';
+import { relations } from 'drizzle-orm';
 
 export const applications = pgTable('applications', {
     idApplication: uuid('id_application').defaultRandom().primaryKey(),
@@ -32,3 +33,22 @@ const appSchema = createSelectSchema(applications, {
     updateDate: timestampOverride,
 });
 export class Application extends createZodDto(appSchema) {}
+
+
+
+
+export const applicationsRelations = relations(applications, ({ one }) => ({
+    applicationType: one(applicationTypes, {
+        fields: [applications.idApplicationType],
+        references: [applicationTypes.idApplicationType],
+    }),
+}));
+
+
+
+export type ApplicationWithTypeRow = ApplicationRow & { applicationType: ApplicationTypeRow };
+
+const applicationWithTypeSchema = appSchema.extend({
+    applicationType: appTypeSchema,
+});
+export class ApplicationWithType extends createZodDto(applicationWithTypeSchema) {}

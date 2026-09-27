@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import type { Application, ApplicationType, CreateApplicationDto } from "@/api/generated/models";
+import type { ApplicationType, CreateApplicationDto } from "@/api/generated/models";
 import { useApplicationsControllerCreate, useApplicationsControllerFindAllTypes } from "@/api/generated/applications/applications";
-import { Link, useNavigate } from "react-router-dom";
 import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { axiosError } from "@/api/axios-instance";
 import { useTenantStore } from "@/store/tenant-store";
@@ -13,64 +12,26 @@ import LoadingScreen from "../ui/LoadingScreen";
 import { getTenantsControllerFindAllApplicationsQueryKey } from "@/api/generated";
 import { useQueryClient } from "@tanstack/react-query";
 
-interface AppTypePresentation {
-    logo: string;
-    alt: string;
-    description: string;
-}
-
-export const App_TYPE_PRESENTATION_MAP: Record<string, AppTypePresentation> = {
-    'Machine to machine': {
-        logo: '/img/app_type/native.png',
-        alt: 'Phone picture that illustrate nativeness',
-        description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i',
-    },
-    'Single page application': {
-        logo: '/img/app_type/frontend.png',
-        alt: 'HTML tag like',
-        description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular',
-    },
-    'Regular web application': {
-        logo: '/img/app_type/web.png',
-        alt: 'www inside a globe',
-        description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django',
-    },
-};
-
-export function getAppTypePresentation(name: string): AppTypePresentation {
-    return App_TYPE_PRESENTATION_MAP[name];
-}
-
-
 export default function CreatenButton() {
     const currentTenant = useTenantStore.getState().tenant!;
 
     // get app types
-    const { data: types, isLoading: loadTypes, error: errTypes } = useApplicationsControllerFindAllTypes();
+    const { data: appTypes = [] as ApplicationType[], isLoading: loadTypes, error: errTypes } = useApplicationsControllerFindAllTypes();
     useErrorToast(errTypes);
-
-    const appTypes = useMemo(() => {
-    const list: ApplicationType[] = types ?? [];
-        return list.map((type) => ({
-            id: type.idApplicationType,
-            name: type.name,
-            ...getAppTypePresentation(type.name),
-        }));
-    }, [types]);
     
     // radio for card type
     const [selected, setSelected] = useState<string>('');
     useEffect(() => {
         if (appTypes.length > 0 && !selected) {
-            const defaultEnv = appTypes.find((app) => app.name === 'Regular web application');
-            if (defaultEnv) {
-                setSelected(defaultEnv.id);
+            const defaultType = appTypes.find((app) => app.name === 'Regular web application');
+            if (defaultType) {
+                setSelected(defaultType.idApplicationType);
             }
         }
     }, [appTypes, selected]);
 
 
-    const { register, handleSubmit, control, setValue, watch, reset } = useForm<CreateApplicationDto>({
+    const { register, handleSubmit, control, setValue, reset } = useForm<CreateApplicationDto>({
         defaultValues: {
             redirectUris: []
         }
@@ -82,7 +43,6 @@ export default function CreatenButton() {
 
 
     // submit form | create application
-    const navigate = useNavigate();
     const { setSuccess, setError } = useToast();
 
     const [details, setDetails] = useState<any>(null);
@@ -183,25 +143,25 @@ export default function CreatenButton() {
                                             <label className="form-label">Choose application type *</label>
                                             <div className="d-xl-flex justify-content-between">
                                                 {appTypes.map((type) => {
-                                                    const isSelected = selected === type.id;
+                                                    const isSelected = selected === type.idApplicationType;
                                                     return (
                                                     <div
-                                                        key={type.id}
+                                                        key={type.idApplicationType}
                                                         className={`p-3 mx-1 border rounded-3 text-center app-type-card mb-3 ${isSelected ? 'app-type-card-selected' : ''}`}
-                                                        onClick={() => setSelected(type.id)}
+                                                        onClick={() => setSelected(type.idApplicationType)}
                                                         role="radio"
                                                         aria-checked={isSelected}
                                                         tabIndex={0}
                                                         onKeyDown={(e) => {
                                                             if (e.key === 'Enter' || e.key === ' ') {
                                                                 e.preventDefault();
-                                                                setSelected(type.id);
+                                                                setSelected(type.idApplicationType);
                                                             }
                                                         }}
                                                     >
                                                         <div>
                                                             <input type="hidden" {...register('idApplicationType')} value={selected} required/>
-                                                            <img src={type.logo} alt={type.name} height={32} />
+                                                            <img src={type.img} alt={type.name} height={32} />
                                                         </div>
                                                         <div className="fw-semibold mt-2">{type.name}</div>
                                                         <hr />

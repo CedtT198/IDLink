@@ -146,14 +146,14 @@ export default function DashboardLayout() {
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
                                 {/* Place this tag where you want the button to render.  */}
                                 
-                                <li className='nav-item mx-3'>
+                                {/* <li className='nav-item mx-3'>
                                     <div className="align-items-center">
                                         <div className="d-flex align-items-center">
                                             <i className="bx bx-search fs-4 lh-0"></i>
-                                            {/* <input type="text" className="form-control border-0 shadow-none" placeholder="Search..." aria-label="Search..."/> */}
+                                            <input type="text" className="form-control border-0 shadow-none" placeholder="Search..." aria-label="Search..."/>
                                         </div>
                                     </div>
-                                </li>
+                                </li> */}
                                 
                                 <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
                                     <Link to="/dashboard/subscription" className='d-flex align-items-center d-block text-white fw-semibold'>

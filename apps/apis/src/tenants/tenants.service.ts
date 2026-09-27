@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { count, eq, and, inArray, ilike, sql } from 'drizzle-orm';
+import { count, eq, and, inArray, ilike, sql, desc } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { NewTenantRow, TenantRow, tenants } from '../tenants/tenants.schema';
+import { NewTenantRow, TenantRow, tenants, TenantWithEnvironmentRow } from '../tenants/tenants.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { environment, EnvironmentRow } from './env/environment.schema';
@@ -211,7 +211,7 @@ export class TenantsService {
     }
 
 
-    async findAllDevTenants(idDev: string): Promise<TenantRow[]> {
+    async findAllDevTenants(idDev: string): Promise<TenantWithEnvironmentRow[]> {
         const result = await this.db
             .select({
                 idTenant: tenants.idTenant,
@@ -222,11 +222,18 @@ export class TenantsService {
                 idEnvironment: tenants.idEnvironment,
                 creationDate: tenants.creationDate,
                 updateDate: tenants.updateDate,
-                lastUse: tenants.lastUse
+                lastUse: tenants.lastUse,
+                environment: {
+                    idEnvironment: environment.idEnvironment,
+                    name: environment.name,
+                    img: environment.img
+                },
             })
             .from(tenants)
             .innerJoin(developersTenant, eq(developersTenant.idTenant, tenants.idTenant))
-            .where(eq(developersTenant.idDeveloper, idDev));
+            .innerJoin(environment, eq(environment.idEnvironment, tenants.idEnvironment))
+            .where(eq(developersTenant.idDeveloper, idDev))
+            .orderBy(desc(tenants.creationDate));
             // .where(eq(developersTenant.role, "owner"));
 
         return result;

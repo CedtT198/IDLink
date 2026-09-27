@@ -4,6 +4,7 @@ import { createZodDto } from 'nestjs-zod';
 import { timestampOverride } from '../utils/zod-overrides';
 import { developers } from '../users/developers/developers.schema';
 import { tenants } from '../tenants/tenants.schema';
+import { relations } from 'drizzle-orm';
 
 export const developerTenantRoleEnum = pgEnum('developer_tenant_role', ['owner', 'admin', 'member']);
 
@@ -23,3 +24,11 @@ const developerTenantSchema = createSelectSchema(developersTenant, {
     creationDate: timestampOverride,
 });
 export class DeveloperTenant extends createZodDto(developerTenantSchema) {}
+
+
+export const developersTenantRelations = relations(developersTenant, ({ one }) => ({
+    tenant: one(tenants, {
+        fields: [developersTenant.idTenant],
+        references: [tenants.idTenant],
+    }),
+}));

@@ -3,8 +3,6 @@ import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import UserAvatar from "@/components/users/UserAvatar";
-import Warning from "@/components/ui/Warning";
-import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";
 import { RolesTab } from "@/components/users/RolesTab";
 import { useParams } from "react-router-dom";
@@ -87,22 +85,6 @@ export function User() {
                     {/* Roles */}
                     <div className="tab-pane fade" id="navs-justified-roles" role="tabpanel">
                         <RolesTab />
-                    </div>
-                </div>
-            </div>
-
-            {/* Danger zone */}
-            <div>
-                <div className="bg-label-danger row rounded mb-2">
-                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the user" text="Please be aware that deleting this user is irreversible."/>
-                    <div className="col-12 col-xl-2 m-auto p-auto">
-                        <DeleteButton id={user.idUser} name={user.name ?? ''}/>
-                    </div>
-                </div>
-                <div className="bg-label-danger row rounded">
-                    <Warning className="col-12 col-xl-10" type="danger" title="Block this user" text="Blocking user blocks their possibility to use the app temporarely"/>
-                    <div className="col-12 col-xl-2 m-auto p-auto">
-                        <button className="btn btn-danger">Block</button>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,8 @@
 import LoadingScreen from "../ui/LoadingScreen";
 import { useErrorToast } from "../providers/ToastProvider";
 import { useExternalProviderControllerFindAll } from "@/api/generated/external-providers/external-providers";
+import { ProviderList } from "../authentication/ProviderList";
+import type { ExternalProvider } from "@/pages/authentication/ExternalProviders";
 
 interface AppConn {
     idExternalProvider: string;
@@ -11,19 +13,20 @@ interface AppConn {
 }
 
 export function ConnectionsTab() {
-    const { data: list = [] as AppConn[], isLoading, error } = useExternalProviderControllerFindAll();
+    const { data: list = [] as ExternalProvider[], isLoading, error } = useExternalProviderControllerFindAll();
     useErrorToast(error);
 
     if (isLoading) return <LoadingScreen />;
 
     return (
         <div className="mb-5">
+            <ProviderList connections={list}/>
             
             {list.map((p) => {
                 // const t = typeById.get(app.idApplicationType);
                 return (
                     <>
-                        <div className="d-xl-flex p-1 rounded-3 shadow-sm border-0 p-3">
+                        {/* <div className="d-xl-flex p-1 rounded-3 shadow-sm border-0 p-3">
                             <div className="flex-shrink-0">
                                 <img src={`/img/icons/brands/${p.name.toLowerCase()}.png`} alt={`${p.name} logo`} className="me-3" height="30" />
                             </div>
@@ -49,7 +52,7 @@ export function ConnectionsTab() {
                                     )}
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
                     </>
                 )})}
         </div>

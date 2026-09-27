@@ -36,7 +36,7 @@ export function Tenant() {
                 {!updating && <button className="btn btn-primary" onClick={onUpdate}>Update</button>}
                 {updating && 
                     <div>
-                        <button className="btn btn-secondary me-1" onClick={onUpdate}>Cancel</button>
+                        <button className="btn btn-dark me-1" onClick={onUpdate}>Cancel</button>
                         <button className="btn btn-primary ms-1" type="submit">Save changes</button>
                     </div>
                 }

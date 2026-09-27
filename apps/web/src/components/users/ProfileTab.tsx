@@ -1,14 +1,10 @@
 import { timeAgo } from "@/util/timeAgo";
-
-interface ProfileUser {
-    phoneNumber?: string | null;
-    latestLog?: string | null;
-    updateDate?: string | null;
-    creationDate?: string | null;
-}
+import Warning from "../ui/Warning";
+import DeleteButton from "./DeleteButton";
+import type { User } from "@/api/generated/models";
 
 interface Props {
-    user: ProfileUser
+    user: User
 }
 
 export function ProfileTab({user}: Props) {
@@ -52,6 +48,22 @@ export function ProfileTab({user}: Props) {
                 {/* Subscription */}
                 <div className="col-12 col-xl-6 rounded border p-3">
                     <p className="ms-1 fw-bold">Subscription</p>
+                </div>
+            </div>
+            
+            {/* Danger zone */}
+            <div>
+                <div className="bg-label-danger row rounded mb-2">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the user" text="Please be aware that deleting this user is irreversible."/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <DeleteButton id={user.idUser} name={user.name ?? ''}/>
+                    </div>
+                </div>
+                <div className="bg-label-danger row rounded">
+                    <Warning className="col-12 col-xl-10" type="danger" title="Block this user" text="Blocking user blocks their possibility to use the app temporarely"/>
+                    <div className="col-12 col-xl-2 m-auto p-auto">
+                        <button className="btn btn-danger">Block</button>
+                    </div>
                 </div>
             </div>
         </>

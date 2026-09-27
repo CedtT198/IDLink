@@ -1,8 +1,8 @@
-import type { Tenant } from "@/api/generated/models";
+import type { TenantWithEnvironment } from "@/api/generated/models";
 import { useTenantsControllerFindAllDevTenants } from "@/api/generated/tenants/tenants";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import CreateButton from "@/components/tenants/CreateButton";
-import { List } from "@/components/tenants/List";
+import { TenantList } from "@/components/tenants/TenantList";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -10,7 +10,7 @@ export function Tenants({ firstTime }: { firstTime?: boolean }) {
     const currentUser = useAuthStore.getState().user!;
     
     // fetch data
-    const { data: tenants = [] as Tenant[], isLoading: loadTenant, error: errTenant } = useTenantsControllerFindAllDevTenants(currentUser.id);
+    const { data: tenants = [] as TenantWithEnvironment[], isLoading: loadTenant, error: errTenant } = useTenantsControllerFindAllDevTenants(currentUser.id);
     useErrorToast(errTenant);
 
     if (loadTenant) return <LoadingScreen />;
@@ -43,7 +43,7 @@ export function Tenants({ firstTime }: { firstTime?: boolean }) {
                             </div>
                         </div>
                         {/* List */}
-                        <List tenants={tenants}/>
+                        <TenantList tenants={tenants}/>
                     </>
                 )}
             </div>

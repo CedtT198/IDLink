@@ -11,4 +11,6 @@ export interface Environment {
   idEnvironment: string;
   /** @maxLength 50 */
   name: string;
+  /** @maxLength 500 */
+  img: string;
 }

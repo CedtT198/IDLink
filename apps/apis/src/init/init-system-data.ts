@@ -26,15 +26,15 @@ async function bootstrap() {
     console.log('Done.\n');
 
     console.log('Insert environment data in db...');
-    await db.insert(environment).values({name: 'Development'}).onConflictDoNothing();
-    await db.insert(environment).values({name: 'Staging'}).onConflictDoNothing();
-    await db.insert(environment).values({name: 'Production'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Development', img: '/img/tenant/code_empty.png'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Staging', img: '/img/tenant/exam.png'}).onConflictDoNothing();
+    await db.insert(environment).values({name: 'Production', img: '/img/tenant/rocket.png'}).onConflictDoNothing();
     console.log('Done.\n');
     
     console.log('Insert application type data in db...');
-    await db.insert(applicationTypes).values({name: 'Regular web application'}).onConflictDoNothing();
-    await db.insert(applicationTypes).values({name: 'Single page application'}).onConflictDoNothing();
-    await db.insert(applicationTypes).values({name: 'Machine to machine'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Regular web application', description: 'Traditional web apps that run on a server. e.g.: PHP, Express, Django', img: '/img/app_type/web.png'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Single page application', description: 'JavaScript front-end apps that run in the browser. e.g.: React, Vue, Angular', img: '/img/app_type/frontend.png'}).onConflictDoNothing();
+    await db.insert(applicationTypes).values({name: 'Machine to machine', description: 'Mobile, desktop, CLI and smart device apps running natively. e.g.: i', img: '/img/app_type/native.png'}).onConflictDoNothing();
     console.log('Done.\n');
 
     console.log('Insert external provider data in db...');
