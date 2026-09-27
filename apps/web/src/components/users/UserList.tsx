@@ -8,7 +8,7 @@ interface Props {
     users: User[]
 }
 
-export function List({users}: Props) {
+export function UserList({users}: Props) {
     return (
         <div>
             <div className="table-responsive text-nowrap rounded-3">

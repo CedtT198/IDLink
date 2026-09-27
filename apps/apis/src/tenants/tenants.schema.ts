@@ -1,8 +1,9 @@
 import { pgTable, uuid, varchar, timestamp, boolean } from 'drizzle-orm/pg-core';
-import { environment } from './env/environment.schema';
+import { environment, EnvironmentRow, envSchema } from './env/environment.schema';
 import { createSelectSchema } from 'drizzle-zod';
 import { createZodDto } from 'nestjs-zod';
 import { timestampOverride } from '../utils/zod-overrides';
+import { relations } from 'drizzle-orm';
 
 export const tenants = pgTable('tenants', {
     idTenant: uuid('id_tenant').defaultRandom().primaryKey(),
@@ -26,3 +27,20 @@ const tenantSchema = createSelectSchema(tenants, {
     lastUse: timestampOverride,
 });
 export class Tenant extends createZodDto(tenantSchema) {}
+
+
+export const tenantsRelations = relations(tenants, ({ one }) => ({
+    environment: one(environment, {
+        fields: [tenants.idEnvironment],
+        references: [environment.idEnvironment],
+    }),
+}));
+
+
+
+export type TenantWithEnvironmentRow = TenantRow & { environment: EnvironmentRow };
+
+const tenantWithEnvironmentSchema = tenantSchema.extend({
+    environment: envSchema,
+});
+export class TenantWithEnvironment extends createZodDto(tenantWithEnvironmentSchema) {}

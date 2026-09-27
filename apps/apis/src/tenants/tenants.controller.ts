@@ -4,8 +4,8 @@ import { CreateTenantDto } from './dto/create-tenant.dto';
 import { TenantsService } from './tenants.service';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { Environment } from './env/environment.schema';
-import { Tenant } from './tenants.schema';
-import { Application } from '../applications/applications.schema';
+import { Tenant, TenantWithEnvironment } from './tenants.schema';
+import { Application, ApplicationWithType } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { toApiResponse } from '../utils/serialize-dates.util';
 import { IsNotEmpty, IsString } from 'class-validator';
@@ -80,9 +80,9 @@ export class TenantsController {
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Get all applications in a Tenant by his ID' })
-    async findAllApplications(@CurrentTenant() idTenant: string): Promise<Application[]> {
+    async findAllApplications(@CurrentTenant() idTenant: string): Promise<ApplicationWithType[]> {
         const results = await this.appService.findAllByIdTenant(idTenant);
-        return toApiResponse<Promise<Application[]>>(results);
+        return toApiResponse<Promise<ApplicationWithType[]>>(results);
     }
     
     // DUPLICATE FUNCTION, EXACTLY THE SAME AS  USER.CONTROLLER.FINDALL()
@@ -130,13 +130,13 @@ export class TenantsController {
     async findAllDevTenants(
         @Param('id', ParseUUIDPipe) idDev: string,
         @CurrentActor() actor: AuthenticatedActor
-    ): Promise<Tenant[]> {
+    ): Promise<TenantWithEnvironment[]> {
         if (actor.type !== 'developer' || actor.id !== idDev) {
             throw new ForbiddenException('Cannot read another developer current tenant.');
         }
 
         const results = await this.tenantsService.findAllDevTenants(idDev);
-        return toApiResponse<Promise<Tenant[]>>(results);
+        return toApiResponse<Promise<TenantWithEnvironment[]>>(results);
     }
     
     @Get('environments')

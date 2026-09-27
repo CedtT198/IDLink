@@ -4,7 +4,7 @@ import { useErrorToast } from "@/components/providers/ToastProvider";
 import CreateButton from "@/components/users/CreateButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
-import { List } from "@/components/users/List";
+import { UserList } from "@/components/users/UserList";
 
 export function Users() {
     // fetch data
@@ -43,7 +43,7 @@ export function Users() {
                             </div>
                         </div>
                         {/* List */}
-                        <List users={users}/>
+                        <UserList users={users}/>
                     </>
                 )}
             </div>

@@ -6,7 +6,7 @@ interface Props {
     roles: Role[]
 }
 
-export function List({roles}: Props) {
+export function RoleList({roles}: Props) {
     return (
         <div>
             <div className="table-responsive text-nowrap">

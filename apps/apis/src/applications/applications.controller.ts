@@ -6,7 +6,7 @@ import { UpdateApplicationDto } from './dto/update-application.dto';
 import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ApplicationTypeService } from './type/application-type.service';
-import { Application } from './applications.schema';
+import { Application, ApplicationWithType } from './applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { ApplicationType } from './type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
@@ -37,11 +37,10 @@ export class ApplicationsController{
     @Get()
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
-    // @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Get all applications in a give tenant' })
-    async findAll(@CurrentTenant() idTenant: string,): Promise<PaginatedResult<Application>> {
+    async findAll(@CurrentTenant() idTenant: string,): Promise<ApplicationWithType[]> {
         const results = await this.applicationsService.findAllByIdTenant(idTenant);  
-        return toApiResponse<Promise<PaginatedResult<Application>>>(results);
+        return toApiResponse<ApplicationWithType[]>(results);
     }
     
     @Get('types')

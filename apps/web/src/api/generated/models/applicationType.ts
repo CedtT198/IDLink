@@ -16,4 +16,6 @@ export interface ApplicationType {
      * @nullable
      */
   description: string | null;
+  /** @maxLength 500 */
+  img: string;
 }

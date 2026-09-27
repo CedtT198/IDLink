@@ -1,8 +1,8 @@
 import { useRolesControllerFindAllRolesInTenant } from "@/api/generated";
 import type { Role } from "@/api/generated/models";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import { List } from "@/components/roles/List";
 import CreateRoleButton from "@/components/roles/CreateButton";
+import { RoleList } from "@/components/roles/RoleList";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 
@@ -42,7 +42,7 @@ export function Roles() {
                             </div>
                         </div>
                         {/* List */}
-                        <List roles={roles}/>
+                        <RoleList roles={roles}/>
                     </>
                 )}
             </div>

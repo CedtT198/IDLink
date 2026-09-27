@@ -27,6 +27,7 @@ import type {
 import type {
   Application,
   ApplicationType,
+  ApplicationWithType,
   ApplicationsControllerCreate201,
   CreateApplicationDto,
   UpdateApplicationDto
@@ -128,7 +129,7 @@ export const applicationsControllerFindAll = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<ApplicationWithType[]>(
       {url: `/applications`, method: 'GET', signal
     },
       );

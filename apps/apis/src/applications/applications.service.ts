@@ -1,7 +1,7 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { count, eq, and, inArray } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
-import { NewApplicationRow, ApplicationRow, applications } from '../applications/applications.schema';
+import { NewApplicationRow, ApplicationRow, applications, ApplicationWithTypeRow } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
@@ -9,6 +9,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { LogsService } from '../logs/logs.service';
 import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
+import { applicationTypes } from './type/application-type.schema';
 
 export interface CreateApplicationResult {
     application: ApplicationRow;
@@ -190,10 +191,33 @@ export class ApplicationsService {
     }
 
 
-    async findAllByIdTenant(idTenant: string): Promise<ApplicationRow[]> {
+    async findAllByIdTenant(idTenant: string): Promise<ApplicationWithTypeRow[]> {
         const result = await this.db
-            .select()
+            .select({
+                idApplication: applications.idApplication,
+                name: applications.name,
+                clientId: applications.clientId,
+                clientSecret: applications.clientSecret,
+                description: applications.description,
+                domain: applications.domain,
+                logo: applications.logo,
+                redirectUris: applications.redirectUris,
+                isUsingMfa: applications.isUsingMfa,
+                isUsingPasswordLess: applications.isUsingPasswordLess,
+                isUsingSocialConnection: applications.isUsingSocialConnection,
+                idTenant: applications.idTenant,
+                idApplicationType: applications.idApplicationType,
+                creationDate: applications.creationDate,
+                updateDate: applications.updateDate,
+                applicationType: {
+                    idApplicationType: applicationTypes.idApplicationType,
+                    name: applicationTypes.name,
+                    description: applicationTypes.description,
+                    img: applicationTypes.img,
+                },
+            })
             .from(applications)
+            .innerJoin(applicationTypes, eq(applicationTypes.idApplicationType, applications.idApplicationType))
             .where(eq(applications.idTenant, idTenant));
 
         return result;

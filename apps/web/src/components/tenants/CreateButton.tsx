@@ -1,40 +1,14 @@
 import { axiosError } from "@/api/axios-instance";
 import type { CreateTenantDto, Environment } from "@/api/generated/models";
-import { useTenantsControllerFindAllEnvironments, useTenantsControllerCreate, getTenantsControllerFindAllQueryKey, getTenantsControllerFindAllDevTenantsQueryKey } from "@/api/generated/tenants/tenants";
+import { useTenantsControllerFindAllEnvironments, useTenantsControllerCreate, getTenantsControllerFindAllDevTenantsQueryKey } from "@/api/generated/tenants/tenants";
 import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import { Modal } from "bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
 import Warning from "../ui/Warning";
 import LoadingScreen from "../ui/LoadingScreen";
-
-interface EnvPresentation {
-    img: string;
-    alt: string;
-}
-
-export const ENV_PRESENTATION_MAP: Record<string, EnvPresentation> = {
-    Development: {
-        img: '/img/tenant/code_empty.png',
-        alt: 'HTML tag like picture',
-    },
-    Staging: {
-        img: '/img/tenant/exam.png',
-        alt: 'Paper with checked task picture',
-    },
-    Production: {
-        img: '/img/tenant/rocket.png',
-        alt: 'Rocket ship picture',
-    },
-};
-
-export function getEnvPresentation(name: string): EnvPresentation {
-    return ENV_PRESENTATION_MAP[name];
-}
-
 
 export default function CreateButton({className="btn btn-primary d-flex align-items-center", active=false, firstTime=false}) {
     const currentUser = useAuthStore.getState().user!;
@@ -42,27 +16,18 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
     const { register, handleSubmit, setValue, reset } = useForm<CreateTenantDto>();
 
     // get environment
-    const { data: environments, isLoading: loadEnv, error: errEnv } = useTenantsControllerFindAllEnvironments();
+    const { data: environments = [] as Environment[], isLoading: loadEnv, error: errEnv } = useTenantsControllerFindAllEnvironments();
     useErrorToast(errEnv);
-
-    const envTypes = useMemo(() => {
-    const list: Environment[] = environments ?? [];
-        return list.map((env) => ({
-            id: env.idEnvironment,
-            name: env.name,
-            ...getEnvPresentation(env.name),
-        }));
-    }, [environments]);
 
     const [selected, setSelected] = useState<string>('');
     useEffect(() => {
-        if (envTypes.length > 0 && !selected) {
-            const defaultEnv = envTypes.find((env) => env.name === 'Development');
+        if (environments.length > 0 && !selected) {
+            const defaultEnv = environments.find((env) => env.name === 'Development');
             if (defaultEnv) {
-                setSelected(defaultEnv.id);
+                setSelected(defaultEnv.idEnvironment);
             }
         }
-    }, [envTypes, selected]);
+    }, [environments, selected]);
 
     useEffect(() => {
         setValue('idEnvironment', selected);
@@ -92,22 +57,7 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
                 setError(msg);
             }
         },
-    });
-
-    // const queryClient = useQueryClient();
-    // useEffect(() => {
-    //     if (!isPending && justSucceeded) {
-    //         setSuccess("Tenant create successfuly");
-
-    //         queryClient.invalidateQueries({
-    //             queryKey: getTenantsControllerFindAllQueryKey(),
-    //         });
-
-    //         reset();
-    //         setJustSucceeded(false);
-    //     }
-    // }, [isPending, justSucceeded, queryClient, reset, setSuccess]);
-    
+    });    
 
     const submit = (data: CreateTenantDto) => {
         const payload = {
@@ -156,27 +106,27 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
                                     <div className="mb-3">
                                         <label className="form-label">Environment *</label>
                                         <div className="d-xl-flex justify-content-between">
-                                            {envTypes.map((type) => {
-                                                const isSelected = selected === type.id;
+                                            {environments.map((env) => {
+                                                const isSelected = selected === env.idEnvironment;
                                                 return (
                                                 <div
-                                                    key={type.id}
+                                                    key={env.idEnvironment}
                                                     className={`p-1 mx-1 border rounded-3 text-center app-type-card mb-3 mb-xl-0 ${isSelected ? 'app-type-card-selected' : ''}`}
-                                                    onClick={() => setSelected(type.id)}
+                                                    onClick={() => setSelected(env.idEnvironment)}
                                                     role="radio"
                                                     aria-checked={isSelected}
                                                     tabIndex={0}
                                                     onKeyDown={(e) => {
                                                         if (e.key === 'Enter' || e.key === ' ') {
                                                             e.preventDefault();
-                                                            setSelected(type.id);
+                                                            setSelected(env.idEnvironment);
                                                         }
                                                     }}
                                                 >
                                                     <div className="d-flex m-0 align-items-center justify-content-center">
                                                         <input type="hidden" {...register('idEnvironment')} value={selected} required/>
-                                                        <img src={type.img} alt={type.alt} height={15} className="mx-1" />
-                                                        <p className="mx-1 my-0 fw-semibold">{type.name}</p>
+                                                        <img src={env.img} alt={env.name} height={15} className="mx-1" />
+                                                        <p className="mx-1 my-0 fw-semibold">{env.name}</p>
                                                     </div>
                                                 </div>
                                                 );

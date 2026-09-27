@@ -1,4 +1,5 @@
 import { useExternalProviderControllerFindAll } from "@/api/generated/external-providers/external-providers";
+import { ProviderList } from "@/components/authentication/ProviderList";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { Link } from "react-router-dom";
@@ -49,23 +50,7 @@ export function ExternalProviders() {
                 </div>
 
                 {/* Providers */}
-                <div className="row g-4 mb-5 pb-5">
-                    {list.map((item) => (
-                        <div className="col-12 col-md-6 col-xl-4" key={item.idExternalProviders}>
-                            <div className="card h-100 shadow-sm border-0">
-                                <div className="card-body position-relative">
-                                    <div className="mb-4">
-                                        <img src={`/img/icons/brands/${item.name.toLowerCase()}.png`} alt={`${item.name} logo`} height="45"/>
-                                    </div>
-                                    <hr />
-
-                                    <h5 className="mb-2">{item.name}</h5>
-                                    <p className="text-muted mb-0">{item.description}</p>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <ProviderList connections={list}/>
             </div>
         </>
     );

@@ -2,7 +2,7 @@ import type { Application, Role } from "@/api/generated/models";
 import { useErrorToast } from "../providers/ToastProvider";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useRolesControllerFindAllRolesInApp } from "@/api/generated";
-import { List } from "../roles/List";
+import { RoleList } from "../roles/RoleList";
 
 type Props = {
     app: Application;
@@ -23,7 +23,7 @@ export function RolesTab({app}: Props) {
                 </div>
             ) : (
                 <div className="mb-5">
-                    <List roles={roles}/>
+                    <RoleList roles={roles}/>
                 </div>
             )}
         </>

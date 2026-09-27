@@ -25,10 +25,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  Application,
+  ApplicationWithType,
   CreateTenantDto,
   Environment,
   Tenant,
+  TenantWithEnvironment,
   TenantsControllerFindAllParams,
   TenantsControllerSetCurrentTenantBody,
   UpdateTenantDto,
@@ -224,7 +225,7 @@ export const tenantsControllerFindAllApplications = (
 ) => {
 
 
-      return customInstance<Application[]>(
+      return customInstance<ApplicationWithType[]>(
       {url: `/tenants/${id}/applications`, method: 'GET', signal
     },
       );
@@ -567,7 +568,7 @@ export const tenantsControllerFindAllDevTenants = (
 ) => {
 
 
-      return customInstance<Tenant[]>(
+      return customInstance<TenantWithEnvironment[]>(
       {url: `/tenants/developer/${id}`, method: 'GET', signal
     },
       );

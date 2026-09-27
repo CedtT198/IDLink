@@ -1,5 +1,5 @@
 import { useAuthStore } from "@/store/auth-store";
-import { List } from "../roles/List";
+import { RoleList } from "../roles/RoleList";
 import { useErrorToast } from "../providers/ToastProvider";
 import LoadingScreen from "../ui/LoadingScreen";
 import type { Role } from "@/api/generated/models";
@@ -22,7 +22,7 @@ export function RolesTab() {
                 </div>
             ) : (
                 <div className="mb-5">
-                    <List roles={roles}/>
+                    <RoleList roles={roles}/>
                 </div>
             )}
         </>
