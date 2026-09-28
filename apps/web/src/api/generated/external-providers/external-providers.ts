@@ -20,6 +20,10 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
+import type {
+  ExternalProvider
+} from '../models';
+
 import { customInstance } from '../../axios-instance';
 
 
@@ -49,7 +53,7 @@ export const externalProviderControllerFindAll = (
 ) => {
 
 
-      return customInstance<void>(
+      return customInstance<ExternalProvider[]>(
       {url: `/external-providers`, method: 'GET', signal
     },
       );

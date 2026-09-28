@@ -24,6 +24,12 @@ import type {
   UseQueryResult
 } from '@tanstack/react-query';
 
+import type {
+  ApplicationConnection,
+  ApplicationConnectionWithProvider,
+  CreateApplicationConnectionDto
+} from '../models';
+
 import { customInstance } from '../../axios-instance';
 
 
@@ -53,8 +59,8 @@ export const applicationConnectionsControllerFindAllByIdApplication = (
 ) => {
 
 
-      return customInstance<void>(
-      {url: `/application-connections/application/${idApplication}`, method: 'GET', signal
+      return customInstance<ApplicationConnectionWithProvider[]>(
+      {url: `/application/connections/${idApplication}`, method: 'GET', signal
     },
       );
     }
@@ -64,7 +70,7 @@ export const applicationConnectionsControllerFindAllByIdApplication = (
 
 export const getApplicationConnectionsControllerFindAllByIdApplicationQueryKey = (idApplication: string,) => {
     return [
-    `/application-connections/application/${idApplication}`
+    `/application/connections/${idApplication}`
     ] as const;
     }
 
@@ -140,13 +146,15 @@ export function useApplicationConnectionsControllerFindAllByIdApplication<TData 
  * @summary Create an application connection
  */
 export const applicationConnectionsControllerCreate = (
-
+    createApplicationConnectionDto: CreateApplicationConnectionDto,
  signal?: AbortSignal
 ) => {
 
 
-      return customInstance<void>(
-      {url: `/application-connections`, method: 'POST', signal
+      return customInstance<ApplicationConnection>(
+      {url: `/application/connections`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createApplicationConnectionDto, signal
     },
       );
     }
@@ -157,8 +165,8 @@ export const applicationConnectionsControllerCreate = (
 export const getApplicationConnectionsControllerCreateMutationKey = () => ['applicationConnectionsControllerCreate'] as const;
 
 export const getApplicationConnectionsControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,ApplicationConnectionsControllerCreateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,ApplicationConnectionsControllerCreateMutationVariables, TContext> => {
 
 const mutationKey = getApplicationConnectionsControllerCreateMutationKey();
 const {mutation: mutationOptions} = options ?
@@ -170,10 +178,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, ApplicationConnectionsControllerCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  applicationConnectionsControllerCreate()
+          return  applicationConnectionsControllerCreate(data,)
         }
 
 
@@ -184,27 +192,27 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ApplicationConnectionsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>>
-
+    export type ApplicationConnectionsControllerCreateMutationBody = CreateApplicationConnectionDto
     export type ApplicationConnectionsControllerCreateMutationError = unknown
-
+    export type ApplicationConnectionsControllerCreateMutationVariables = {data: CreateApplicationConnectionDto}
 
     /**
  * @summary Create an application connection
  */
 export const useApplicationConnectionsControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>, TError,ApplicationConnectionsControllerCreateMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof applicationConnectionsControllerCreate>>,
         TError,
-        void,
+        ApplicationConnectionsControllerCreateMutationVariables,
         TContext
       > => {
       return useMutation(getApplicationConnectionsControllerCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Update an application connection
+ * @summary Delete an application connection
  */
-export const applicationConnectionsControllerUpdate = (
+export const applicationConnectionsControllerDelete = (
     idApplication: string,
     idExternalProviders: string,
  signal?: AbortSignal
@@ -212,7 +220,7 @@ export const applicationConnectionsControllerUpdate = (
 
 
       return customInstance<void>(
-      {url: `/application-connections/${idApplication}/${idExternalProviders}`, method: 'PATCH', signal
+      {url: `/application/connections/${idApplication}/${idExternalProviders}`, method: 'DELETE', signal
     },
       );
     }
@@ -220,13 +228,13 @@ export const applicationConnectionsControllerUpdate = (
 
 
 
-export const getApplicationConnectionsControllerUpdateMutationKey = () => ['applicationConnectionsControllerUpdate'] as const;
+export const getApplicationConnectionsControllerDeleteMutationKey = () => ['applicationConnectionsControllerDelete'] as const;
 
-export const getApplicationConnectionsControllerUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>, TError,ApplicationConnectionsControllerUpdateMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>, TError,ApplicationConnectionsControllerUpdateMutationVariables, TContext> => {
+export const getApplicationConnectionsControllerDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>, TError,ApplicationConnectionsControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>, TError,ApplicationConnectionsControllerDeleteMutationVariables, TContext> => {
 
-const mutationKey = getApplicationConnectionsControllerUpdateMutationKey();
+const mutationKey = getApplicationConnectionsControllerDeleteMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -236,10 +244,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>, ApplicationConnectionsControllerUpdateMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>, ApplicationConnectionsControllerDeleteMutationVariables> = (props) => {
           const {idApplication,idExternalProviders} = props ?? {};
 
-          return  applicationConnectionsControllerUpdate(idApplication,idExternalProviders,)
+          return  applicationConnectionsControllerDelete(idApplication,idExternalProviders,)
         }
 
 
@@ -249,21 +257,21 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ApplicationConnectionsControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>>
+    export type ApplicationConnectionsControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>>
 
-    export type ApplicationConnectionsControllerUpdateMutationError = unknown
-    export type ApplicationConnectionsControllerUpdateMutationVariables = {idApplication: string;idExternalProviders: string}
+    export type ApplicationConnectionsControllerDeleteMutationError = unknown
+    export type ApplicationConnectionsControllerDeleteMutationVariables = {idApplication: string;idExternalProviders: string}
 
     /**
- * @summary Update an application connection
+ * @summary Delete an application connection
  */
-export const useApplicationConnectionsControllerUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>, TError,ApplicationConnectionsControllerUpdateMutationVariables, TContext>, }
+export const useApplicationConnectionsControllerDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>, TError,ApplicationConnectionsControllerDeleteMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof applicationConnectionsControllerUpdate>>,
+        Awaited<ReturnType<typeof applicationConnectionsControllerDelete>>,
         TError,
-        ApplicationConnectionsControllerUpdateMutationVariables,
+        ApplicationConnectionsControllerDeleteMutationVariables,
         TContext
       > => {
-      return useMutation(getApplicationConnectionsControllerUpdateMutationOptions(options), queryClient);
+      return useMutation(getApplicationConnectionsControllerDeleteMutationOptions(options), queryClient);
     }

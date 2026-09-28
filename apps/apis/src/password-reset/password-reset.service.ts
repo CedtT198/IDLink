@@ -30,6 +30,7 @@ export class PasswordResetService {
         const dev = await this.devService.findByEmail(email);
         if (!dev) return;
 
+        const devEmail = dev.email!;
         try {
             const frontUrl = this.config.get<string>('FRONT_URL') ?? 'http://localhost:5173';
             const token = this.sign({ sub: dev.idDeveloper, purpose: 'password_reset', exp: Date.now() + this.TOKEN_TTL_MS });
@@ -37,7 +38,7 @@ export class PasswordResetService {
             const vars = {
                 firstName: dev.firstName ?? '',
                 name: dev.name ?? '',
-                email: dev.email,
+                email: devEmail,
                 // NOTE: renderEmailHtml lit toujours la clé "verificationLink" pour le lien du bouton,
                 // quel que soit le contenu du template — d'où ce nom, même si c'est un lien de reset.
                 verificationLink: `${frontUrl}/reset-password?token=${encodeURIComponent(token)}`,
@@ -46,7 +47,7 @@ export class PasswordResetService {
             const template = DEFAULT_PASSWORD_RESET_EMAIL_TEMPLATE;
 
             await this.mailService.send({
-                to: dev.email,
+                to: devEmail,
                 subject: interpolate(template.content.subject, vars),
                 html: renderEmailHtml(template, vars),
                 text: renderEmailText(template, vars),
@@ -55,7 +56,7 @@ export class PasswordResetService {
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'SYSTEM',
-                description: `Sent password reset email to "${dev.email}"`,
+                description: `Sent password reset email to "${devEmail}"`,
                 entityType: 'developers',
                 entityId: dev.idDeveloper,
                 idDeveloper: dev.idDeveloper,
@@ -65,7 +66,7 @@ export class PasswordResetService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'SYSTEM',
-                description: `Failed to send password reset email to "${dev.email}"`,
+                description: `Failed to send password reset email to "${devEmail}"`,
                 entityType: 'developers',
                 entityId: dev.idDeveloper,
                 idDeveloper: dev.idDeveloper,

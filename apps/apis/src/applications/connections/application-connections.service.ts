@@ -2,18 +2,11 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../../database/database.module';
 import { LogsService } from '../../logs/logs.service';
-import { applicationConnections, ApplicationConnectionRow, NewApplicationConnectionRow } from './application-connections.schema';
+import { applicationConnections, ApplicationConnectionRow, NewApplicationConnectionRow, ApplicationConnectionWithProviderRow } from './application-connections.schema';
 import { AuthenticatedActor } from '../../auth/decorator/current-actor.decorator';
+import { externalProviders } from '../../database/schemas';
+import { CreateApplicationConnectionDto } from './dto/create-application-connections.dto';
 
-export interface CreateApplicationConnectionDto {
-    idApplication: string;
-    idExternalProviders: string;
-    isUsed?: boolean;
-}
-
-export interface UpdateApplicationConnectionDto {
-    isUsed?: boolean;
-}
 
 @Injectable()
 export class ApplicationConnectionsService {
@@ -22,14 +15,25 @@ export class ApplicationConnectionsService {
         private readonly logsService: LogsService,
     ) {}
 
-    async findAllByIdApplication(idApplication: string): Promise<ApplicationConnectionRow[]> {
-        return await this.db
-            .select()
+    async findAllByIdApplication(idApplication: string): Promise<ApplicationConnectionWithProviderRow[]> {
+        const result = await this.db
+            .select({
+                idExternalProviders: applicationConnections.idExternalProviders,
+                idApplication: applicationConnections.idApplication,
+                externalProvider: {
+                    idExternalProviders: externalProviders.idExternalProviders,
+                    name: externalProviders.name,
+                    description: externalProviders.description,
+                },
+            })
             .from(applicationConnections)
+            .innerJoin(externalProviders, eq(externalProviders.idExternalProviders, applicationConnections.idExternalProviders))
             .where(eq(applicationConnections.idApplication, idApplication));
+
+        return result;
     }
 
-    async create(dto: CreateApplicationConnectionDto, actor: AuthenticatedActor): Promise<ApplicationConnectionRow> {
+    async create(dto: CreateApplicationConnectionDto, idTenant: string, actor: AuthenticatedActor): Promise<ApplicationConnectionRow> {
         try {
             const [created] = await this.db
                 .insert(applicationConnections)
@@ -39,9 +43,10 @@ export class ApplicationConnectionsService {
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'API_OPERATION',
-                description: `Created application connection for application "${dto.idApplication}" and external provider "${dto.idExternalProviders}"`,
+                description: `Turn on external provider '${dto.idExternalProviders}' for application "${dto.idApplication}"`,
                 entityType: 'application_connections',
                 entityId: `${dto.idApplication}:${dto.idExternalProviders}`,
+                idTenant,
                 idApplication: dto.idApplication,
                 actorType: actor.type,
                 actorId: actor.id
@@ -52,9 +57,10 @@ export class ApplicationConnectionsService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to create application connection for application "${dto.idApplication}" and external provider "${dto.idExternalProviders}"`,
+                description: `Failed to turn on external provider '${dto.idExternalProviders}' for application "${dto.idApplication}"`,
                 entityType: 'application_connections',
                 entityId: `${dto.idApplication}:${dto.idExternalProviders}`,
+                idTenant,
                 idApplication: dto.idApplication,
                 actorType: actor.type,
                 actorId: actor.id,
@@ -64,46 +70,35 @@ export class ApplicationConnectionsService {
         }
     }
 
-    async update(idApplication: string, idExternalProviders: string, dto: UpdateApplicationConnectionDto, actor: AuthenticatedActor
-    ): Promise<ApplicationConnectionRow> {
+    async delete(idApplication: string, idExternalProviders: string, idTenant: string, actor: AuthenticatedActor): Promise<void> {
         try {
-            const [updated] = await this.db
-                .update(applicationConnections)
-                .set({ ...dto })
-                .where(and(
-                    eq(applicationConnections.idApplication, idApplication),
-                    eq(applicationConnections.idExternalProviders, idExternalProviders),
-                ))
-                .returning();
-
-            if (!updated) {
-                throw new NotFoundException(`Application connection not found for application ${idApplication} and provider ${idExternalProviders}.`);
-            }
+            await this.db
+                .delete(applicationConnections)
+                .where(and(eq(applicationConnections.idApplication, idApplication), eq(applicationConnections.idExternalProviders, idExternalProviders)));
 
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'API_OPERATION',
-                description: `Updated application connection for application "${idApplication}" and external provider "${idExternalProviders}"`,
+                description: `Turn off external provider '${idExternalProviders}' for application "${idApplication}"`,
                 entityType: 'application_connections',
                 entityId: `${idApplication}:${idExternalProviders}`,
                 idApplication: idApplication,
+                idTenant,
                 actorType: actor.type,
-                actorId: actor.id,
-                metadata: { changes: dto },
+                actorId: actor.id
             });
-
-            return updated;
         } catch (err: any) {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'API_OPERATION',
-                description: `Failed to update application connection for application "${idApplication}" and external provider "${idExternalProviders}"`,
+                description: `Failed to turn off external provider '${idExternalProviders}' for application "${idApplication}"`,
                 entityType: 'application_connections',
                 entityId: `${idApplication}:${idExternalProviders}`,
                 idApplication: idApplication,
+                idTenant,
                 actorType: actor.type,
                 actorId: actor.id,
-                metadata: { error: err.message, code: err.code, changes: dto },
+                metadata: { error: err.message, code: err.code },
             });
             throw err;
         }

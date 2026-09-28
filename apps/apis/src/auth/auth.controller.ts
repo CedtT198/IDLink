@@ -151,7 +151,6 @@ export class AuthController {
 
         const remember = 7200;
 
-        // developer env
         if (identityType === 'developer') {
             console.log("dev log");
             const dev = await this.credentialsService.validateDevCredentials(dto.email, dto.password);
@@ -162,7 +161,7 @@ export class AuthController {
                 idDeveloper: dev.idDeveloper,
                 provider: 'local',
                 providerId: dev.idDeveloper,
-                emailAtProvider: dev.email,
+                emailAtProvider: dev.email!,
             }, selfActor);
 
             const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, {
@@ -182,8 +181,6 @@ export class AuthController {
             return redirect_to;
         }
 
-        // end-user env
-        console.log("client log");
         const user = await this.credentialsService.validateUserCredentials(dto.email, dto.password, idTenant);
 
         const selfActor: AuthenticatedActor = { type: 'user', id: user.idUser, roles: [] };
@@ -192,7 +189,7 @@ export class AuthController {
             idUser: user.idUser,
             provider: 'local',
             providerId: user.idUser,
-            emailAtProvider: user.email,
+            emailAtProvider: user.email!,
         }, selfActor);
 
         const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
@@ -243,7 +240,7 @@ export class AuthController {
         };
     }
 
-    
+
 
     @Post('token/revoke')
     @ApiOperation({ summary: 'Revoke access or refresh token' })
@@ -291,9 +288,16 @@ export class AuthController {
         }
     }
 
+    private signState(payload: { challenge: string; identityType: IdentityType, idTenant?: string}): string {
+        return jwt.sign(payload, process.env.OAUTH_STATE_SECRET!, { expiresIn: '10m' });
+    }
+
+    private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant?: string } {
+        return jwt.verify(state, process.env.OAUTH_STATE_SECRET!) as any;
+    }
 
 
-
+    // GOOGLE
     @Get('google')
     @ApiOperation({ summary: 'Get authorization for google' })
     async googleAuth(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
@@ -309,12 +313,6 @@ export class AuthController {
 
             identityType = this.resolveIdentityType(clientId);
             idTenant = await this.resolveTenantId(clientId, identityType);
-
-            const resolved = this.resolveIdentityType(clientId);
-            if (!resolved) {
-                return res.redirect('/login?error=unknown_client');
-            }
-            identityType = resolved;
         } catch (error) {
             console.error('Error resolving Hydra login request:', error);
             return res.redirect('/login?error=invalid_challenge');
@@ -328,22 +326,9 @@ export class AuthController {
         })(req, res);
     }
 
-
-    private signState(payload: { challenge: string; identityType: IdentityType, idTenant?: string}): string {
-        return jwt.sign(payload, process.env.OAUTH_STATE_SECRET!, { expiresIn: '10m' });
-    }
-
-    private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant?: string } {
-        return jwt.verify(state, process.env.OAUTH_STATE_SECRET!) as any;
-    }
-
-
     @Get('google/callback')
     @ApiOperation({ summary: 'Google callback' })
     googleCallback(@Req() req: Request, @Res() res: Response) {
-        const reqId = Math.random().toString(36).slice(2);
-        console.log(`[${reqId}] googleCallback called, query:`, res.headersSent);
-
         passport.authenticate('google', { session: false }, async (err, externalProfile, info) => {
             try {
                 if (err || !externalProfile) {
@@ -364,18 +349,14 @@ export class AuthController {
                     return res.redirect('/login?error=invalid_state');
                 }
 
-                // if dev
                 if (identityType === 'developer') {
-                    const dev = await this.devConnService.findOrCreateDeveloperConnection(externalProfile);
-
+                    const dev = await this.devConnService.findOrCreateDeveloperConnection(externalProfile, idTenant);
                     const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, { context: {identityType, idTenant } });
                     return res.redirect(redirect_to);
                 }
 
-                // if user
                 if (identityType === 'user') {
                     const user = await this.userConnService.findOrCreateUserConnection(externalProfile, idTenant);
-
                     const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, { context: {identityType, idTenant } });
                     return res.redirect(redirect_to);
                 }
@@ -388,4 +369,75 @@ export class AuthController {
         })(req, res);
     }
 
+
+    // FACEBOOK
+    @Get('facebook')
+    @ApiOperation({ summary: 'Get authorization for facebook' })
+    async facebookAuth(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
+        if (!challenge) {
+            return res.redirect('/login?error=missing_challenge');
+        }
+
+        let identityType: IdentityType;
+        let idTenant: string | undefined;
+        try {
+            const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
+            const clientId = loginRequest.client.client_id;
+
+            identityType = this.resolveIdentityType(clientId);
+            idTenant = await this.resolveTenantId(clientId, identityType);
+        } catch (error) {
+            console.error('Error resolving Hydra login request:', error);
+            return res.redirect('/login?error=invalid_challenge');
+        }
+
+        const state = this.signState({ challenge, identityType, idTenant });
+
+        passport.authenticate('facebook', {
+            scope: ['email', 'public_profile'],
+            state,
+        })(req, res);
+    }
+
+    @Get('facebook/callback')
+    @ApiOperation({ summary: 'Facebook callback' })
+    facebookCallback(@Req() req: Request, @Res() res: Response) {
+        passport.authenticate('facebook', { session: false }, async (err, externalProfile, info) => {
+            try {
+                if (err || !externalProfile) {
+                    return res.redirect('/login?error=facebook_auth_failed');
+                }
+
+                const rawState = req.query.state as string;
+                if (!rawState) {
+                    return res.redirect('/login?error=missing_state');
+                }
+
+                let challenge: string;
+                let identityType: IdentityType;
+                let idTenant: string | undefined;
+                try {
+                    ({ challenge, identityType, idTenant } = this.verifyState(rawState));
+                } catch {
+                    return res.redirect('/login?error=invalid_state');
+                }
+
+                if (identityType === 'developer') {
+                    const dev = await this.devConnService.findOrCreateDeveloperConnection(externalProfile, idTenant);
+                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, dev.idDeveloper, { context: { identityType, idTenant } });
+                    return res.redirect(redirect_to);
+                }
+
+                if (identityType === 'user') {
+                    const user = await this.userConnService.findOrCreateUserConnection(externalProfile, idTenant);
+                    const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, { context: { identityType, idTenant } });
+                    return res.redirect(redirect_to);
+                }
+            } catch (error) {
+                console.error('Error login Hydra (facebook):', error);
+                if (res.headersSent) return;
+                return res.redirect('/login?error=hydra_login_failed');
+            }
+        })(req, res);
+    }
 }

@@ -36,6 +36,7 @@ export class UsersConnectionService {
                     type: 'SECURITY',
                     description: `Connection tenant mismatch for provider "${profile.provider}"`,
                     entityType: 'users_connection',
+                    idTenant,
                     entityId: existingConnection.idConnection,
                     metadata: { expectedTenant: idTenant },
                 });
@@ -49,6 +50,7 @@ export class UsersConnectionService {
                 type: 'API_OPERATION',
                 description: `User authenticated via "${profile.provider}" (existing connection)`,
                 entityType: 'users_connection',
+                idTenant,
                 entityId: existingConnection.idConnection,
                 actorType: 'user',
                 actorId: user.idUser,
@@ -58,17 +60,17 @@ export class UsersConnectionService {
 
         // 2. check if user actually exists
         // ONLY if email from IdP verified
-        let user: UserRow | undefined;
-        if (profile.emailVerified) {
-            try {
-                user = await this.usersService.findByEmailInTenant(profile.email, idTenant);
-            } catch (error) {
-                user = undefined;
-            }
-        }
+        // let user: UserRow | undefined;
+        // if (profile.emailVerified) {
+        //     try {
+        //         user = await this.usersService.findByEmailInTenant(profile.email, idTenant);
+        //     } catch (error) {
+        //         user = undefined;
+        //     }
+        // }
 
         // 3. If user doesnt exist, we create it
-        const isNewAccount = !user;
+        let user = await this.usersService.findByEmailInTenant(profile.email, idTenant);
         if (!user) {
             user = await this.usersService.create({
                 email: profile.email,
@@ -94,9 +96,10 @@ export class UsersConnectionService {
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'AUTH',
-            description: `User authenticated via "${profile.provider}" (${isNewAccount ? 'new account' : 'linked to existing account'})`,
+            description: `User authenticated via "${profile.provider}" (${!user ? 'new account' : 'linked to existing account'})`,
             entityType: 'users',
             entityId: user.idUser,
+            idTenant,
             actorType: 'user',
             actorId: user.idUser,
             metadata: { idTenant  }

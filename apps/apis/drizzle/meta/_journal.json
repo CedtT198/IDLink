@@ -15,6 +15,20 @@
       "when": 1790449274337,
       "tag": "0001_sweet_warbird",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790540170894,
+      "tag": "0002_square_shocker",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790548967990,
+      "tag": "0003_acoustic_anita_blake",
+      "breakpoints": true
     }
   ]
 }

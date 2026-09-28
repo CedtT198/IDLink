@@ -28,7 +28,7 @@ export class DevelopersConnectionService {
         private readonly logsService: LogsService,
     ) {}
 
-    async findOrCreateDeveloperConnection(profile: ExternalProfile): Promise<DeveloperRow> {
+    async findOrCreateDeveloperConnection(profile: ExternalProfile, idTenant?: string): Promise<DeveloperRow> {
         // 1 - check if developer got IdP connection ?
         const existingConnection = await this.findByProvider(profile.provider, profile.providerId);
 
@@ -42,6 +42,7 @@ export class DevelopersConnectionService {
                 type: 'API_OPERATION',
                 description: `Developer authenticated via "${profile.provider}" (existing connection)`,
                 entityType: 'dev_connection',
+                idTenant,
                 entityId: existingConnection.idConnection,
                 actorType: 'developer',
                 actorId: dev.idDeveloper,
@@ -51,17 +52,17 @@ export class DevelopersConnectionService {
 
         // 2. check if dev actually exists
         // ONLY if email from IdP verified
-        let dev: DeveloperRow | undefined;
-        if (profile.emailVerified) {
-            try {
-                dev = await this.devService.findByEmail(profile.email);
-            } catch (error) {
-                dev = undefined;
-            }
-        }
+        // let dev: DeveloperRow | undefined;
+        // if (profile.emailVerified) {
+        //     try {
+        //         dev = await this.devService.findByEmail(profile.email);
+        //     } catch (error) {
+        //         dev = undefined;
+        //     }
+        // }
 
-        // 3. If dev doesnt exist, we create it
-        const isNewAccount = !dev;
+        // // 3. If dev doesnt exist, we create it
+        let dev = await this.devService.findByEmail(profile.email);
         if (!dev) {
             dev = await this.devService.create({
                 email: profile.email,
@@ -86,9 +87,10 @@ export class DevelopersConnectionService {
         await this.logsService.record({
             status: 'SUCCESS',
             type: 'AUTH',
-            description: `Developer authenticated via "${profile.provider}" (${isNewAccount ? 'new account' : 'linked to existing account'})`,
+            description: `Developer authenticated via "${profile.provider}" (${!dev ? 'new account' : 'linked to existing account'})`,
             entityType: 'dev_connection',
             entityId: dev.idDeveloper,
+            idTenant,
             actorType: 'developer',
             actorId: dev.idDeveloper,
         });

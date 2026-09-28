@@ -6,7 +6,6 @@ import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
 import Dropdown from 'bootstrap/js/dist/dropdown';
-// import { useEffect, useRef } from 'react';
 import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
@@ -18,18 +17,6 @@ export default function DashboardLayout() {
 
     const loadUser = useAuthStore((state) => state.isLoading);
     const loadTenant = useTenantStore((state) => state.isLoading);
-    
-    // console.log(`from dash ${currentUser?.avatarUrl}`);
-    // console.log(`from dash ${currentTenant}`);
-
-    // const toggleRef = useRef(null);
-    // const dropdownRef = useRef(null);
-
-    // useEffect(() => {
-    //     dropdownRef.current = new Dropdown(toggleRef.current);
-    //     return () => dropdownRef.current?.dispose();
-    // }, []);
-
 
     const matches = useMatches();
     const fullWidth = matches.some((m) => (
@@ -83,26 +70,45 @@ export default function DashboardLayout() {
                     </div>
 
                     <div className="menu-inner-shadow"></div>
+                    
                     <li className="menu-header small">
                         <div>
-                            <a className="" role='button' data-bs-toggle="dropdown" aria-expanded="false">
-                                <span className={`fw-semibold d-block dropdown-toggle ${!currentTenant && 'text-danger'}`}>
-                                    {currentTenant ? currentTenant.name : 'Choose tenant'}
-                                </span>
-                                <small className="badge rounded-pill bg-label-success ms-1">Active</small>
+                            <a
+                                href="javascript:void(0);"
+                                role="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                className="d-flex align-items-center gap-2 p-2 rounded"
+                            >
+                                <div className="avatar avatar-sm flex-shrink-0">
+                                    <span className="avatar-initial rounded bg-label-primary fw-bold">
+                                        {currentTenant.name?.charAt(0).toUpperCase()}
+                                    </span>
+                                </div>
+                                <div className="flex-grow-1 overflow-hidden lh-sm">
+                                    <span className="d-block fw-semibold text-heading text-truncate dropdown-toggle">
+                                        {currentTenant ? currentTenant.name : 'Choose tenant'}
+                                    </span>
+                                    <div className='d-flex'>
+                                        <small className="text-success d-flex align-items-center">
+                                            <i className="bx bxs-circle me-1" style={{ fontSize: 8 }}></i>
+                                            Active
+                                        </small>
+                                    </div>
+                                </div>
+                                <i className="bx bx-chevron-down text-muted"></i>
                             </a>
                             <ul className="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <Link to="tenants" className="dropdown-item align-items-center">
-                                        <img src='/img/icons/tenants.png' alt="" className="me-3" height={15} />
-                                        <span className="align-middle">Tenants</span>
-                                        {/* <img src='/img/icons/external-link.png' alt="" className="" height={15} /> */}
+                                        <i className="bx bx-transfer-alt me-2"></i>
+                                        Switch tenant
                                     </Link>
                                 </li>
                                 <li>
                                     <Link to={`/dashboard/tenant/${currentTenant.idTenant}`} className="dropdown-item align-items-center">
-                                        <img src='/img/sidebar/setting.png' alt="" className="me-3" height={15} />
-                                        <span className="align-middle">Settings</span>
+                                        <i className="bx bx-cog me-2"></i>
+                                        Tenant settings
                                     </Link>
                                 </li>
                             </ul>
@@ -111,15 +117,27 @@ export default function DashboardLayout() {
 
                     <Sidebar />
                     
-                    <li className="menu-item ps-2 ">
-                        <Link to='feedback' className="menu-link py-2">
-                            <img src='/img/sidebar/feedback.png' alt="" className="me-2" height={25} />
-                            <div data-i18n='Give us feedback' className="fw-semibold">Give us feedback</div>
+                    {/* Bas de sidebar */}
+                    <div className="mt-auto px-3 pb-3">
+                        <Link to="/dashboard/subscription" className="card bg-label-warning border-0 text-decoration-none mb-3">
+                            <div className="card-body p-3 d-flex align-items-center gap-2">
+                                <i className="bx bxs-crown fs-4 text-warning"></i>
+                                <div className="lh-sm">
+                                    <span className="d-block fw-bold mb-0">Upgrade plan</span>
+                                    <small>Unlock more features</small>
+                                </div>
+                            </div>
                         </Link>
-                    </li>
-                    <li className="menu-item ps-2 ">
-                        <LogoutButton className='mb-5' />
-                    </li>
+
+                        <ul className="list-unstyled mb-0">
+                            <li>
+                                <Link to="feedback" className="ms-3 d-flex align-items-center gap-2 py-2 text-body text-decoration-none">
+                                    <i className="bx bx-message-square-detail fs-5"></i>
+                                    <span className="fw-medium">Give us feedback</span>
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
                 </aside>
                 {/* Menu */}
 
@@ -136,58 +154,41 @@ export default function DashboardLayout() {
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
                             <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
                                 <li className="nav-item ps-xl-5">
-                                    <Link to="" className="fw-semibold text-white d-flex align-items-center">
-                                        <img src="/img/sidebar/documentation-white.png" alt="" className="me-1" height={20}/>
+                                    <Link to="" className="btn btn-sm btn-label-white text-white d-flex align-items-center">
+                                        <i className="bx bx-book-open me-1"></i>
                                         Documentation
                                     </Link>
                                 </li>
                             </ul>
 
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
-                                {/* Place this tag where you want the button to render.  */}
-                                
-                                {/* <li className='nav-item mx-3'>
-                                    <div className="align-items-center">
-                                        <div className="d-flex align-items-center">
-                                            <i className="bx bx-search fs-4 lh-0"></i>
-                                            <input type="text" className="form-control border-0 shadow-none" placeholder="Search..." aria-label="Search..."/>
-                                        </div>
-                                    </div>
-                                </li> */}
-                                
-                                <li className="nav-item mx-1 bg-warning rounded px-2 py-1">
-                                    <Link to="/dashboard/subscription" className='d-flex align-items-center d-block text-white fw-semibold'>
-                                        <img src='/img/sidebar/crown.png' alt="" className="mx-1" height={15} />
+                                <li className="nav-item d-md-block">
+                                    <Link to="/dashboard/subscription" className="btn btn-sm btn-warning rounded-pill d-flex align-items-center">
+                                        <i className="bx bxs-crown me-1"></i>
                                         Subscription
                                     </Link>
                                 </li>
-                                
-                                {/* <li className="nav-item lh-1 me-3">
-                                    <div>
-                                        <label htmlFor="lang" className="form-label"></label>
-                                        <select className="form-select" id="lang" aria-label="Default select example">
-                                            <option selected></option>
-                                            <option value="eng"></option>
-                                        </select>
-                                    </div>
-                                </li> */}
 
                                 {/* User */}
-                                <li className="nav-item navbar-dropdown dropdown-user dropdown">
-                                    <a className="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-                                        <div className='d-flex p-1 justify-content-center align-items-center'>
-                                            <div className='mx-1'>
-                                                {currentUser.email}
-                                            </div>
-                                            <div className="avatar avatar-online mx-1">
-                                                <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
-                                            </div>
+                                <li className="nav-item navbar-dropdown dropdown-user dropdown ms-2">
+                                    <a className="nav-link dropdown-toggle hide-arrow d-flex align-items-center gap-2 p-0"
+                                        href="javascript:void(0);"
+                                        data-bs-toggle="dropdown"
+                                    >
+                                        <div className="text-end lh-sm d-none d-lg-block">
+                                            <span className="d-block fw-semibold text-heading my-0">
+                                                {currentUser.firstName} {currentUser.name}
+                                            </span>
+                                            <small className="text-muted my-0">{currentUser.email}</small>
+                                        </div>
+                                        <div className="avatar avatar-online">
+                                            <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
                                         </div>
                                     </a>
-                                    <ul className="dropdown-menu dropdown-menu-end">
+                                    <ul className="dropdown-menu dropdown-menu-end shadow">
                                         <li>
                                             <Link className="dropdown-item" to="me">
-                                                <div className="d-flex">
+                                                <div className="d-flex align-items-center">
                                                     <div className="flex-shrink-0 me-3">
                                                         <div className="avatar avatar-online">
                                                             <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
@@ -195,40 +196,20 @@ export default function DashboardLayout() {
                                                     </div>
                                                     <div className="flex-grow-1">
                                                         <span className="fw-semibold d-block">{currentUser.firstName} {currentUser.name}</span>
-                                                        <div className='small'>
-                                                            <small className="badge rounded-pill bg-secondary">{currentUser.roles ?? 'Developer'}</small>
-                                                        </div>
+                                                        <small className="badge rounded-pill bg-label-primary">{currentUser.roles ?? 'Developer'}</small>
                                                     </div>
                                                 </div>
                                             </Link>
                                         </li>
-                                        {/* <li>
-                                            <Link className="dropdown-item" to="">
-                                                <img src='/img/sidebar/user.png' alt="" className="ms-0 me-2" height={30} />
-                                                <span className="align-middle">My Profile</span>
+                                        <li><div className="dropdown-divider"></div></li>
+                                        <li>
+                                            <Link className="dropdown-item d-flex align-items-center" to="me">
+                                                <i className="bx bx-user me-2"></i>
+                                                My profile
                                             </Link>
-                                        </li> */}
-                                        {/* <li>
-                                            <a className="dropdown-item" href="#">
-                                                <img src='/img/sidebar/setting.png' alt="" className="me-3" height={20} />
-                                                <span className="align-middle">Settings</span>
-                                            </a>
-                                        </li> */}
-                                        {/* <li>
-                                            <a className="dropdown-item" href="#">
-                                                <span className="d-flex align-items-center align-middle">
-                                                    <i className="flex-shrink-0 bx bx-credit-card me-2"></i>
-                                                    <span className="flex-grow-1 align-middle">Billing</span>
-                                                    <span className="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20">4</span>
-                                                </span>
-                                            </a>
-                                        </li> */}
-                                        <li>
-                                            <div className="dropdown-divider"></div>
                                         </li>
-                                        <li>
-                                            <LogoutButton />
-                                        </li>
+                                        <li><div className="dropdown-divider"></div></li>
+                                        <li><LogoutButton /></li>
                                     </ul>
                                 </li>
                                 {/* User */}

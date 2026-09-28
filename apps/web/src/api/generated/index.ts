@@ -1,3 +1,4 @@
+export * from './application-connections/application-connections';
 export * from './applications/applications';
 export * from './authentication/authentication';
 export * from './email-template/email-template';

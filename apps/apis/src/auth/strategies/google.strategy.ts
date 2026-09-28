@@ -1,7 +1,6 @@
-// auth/strategies/google.strategy.ts
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy } from 'passport-google-oauth20';
+import { Strategy, Profile } from 'passport-google-oauth20';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
@@ -14,35 +13,16 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         });
     }
 
-    async validate(accessToken: string, refreshToken: string, profile: any) {
-        const { id, emails, name, photos } = profile;
+    async validate(accessToken: string, refreshToken: string, profile: Profile) {
         return {
             provider: 'google',
-            providerId: id,
-            email: emails?.[0]?.value,
-            emailVerified: emails?.[0]?.verified ?? false,
-            firstName: name?.givenName,
-            lastName: name?.familyName,
-            avatarUrl: photos?.[0]?.value,
+            providerId: profile.id,
+            email: profile.emails?.[0]?.value,
+            emailVerified: profile.emails?.[0]?.verified ?? false,
+            firstName: profile.name?.givenName,
+            lastName: profile.name?.familyName,
+            avatarUrl: profile.photos?.[0]?.value,
+            rawProfile: profile
         };
     }
-
-    // async validate(
-    //     accessToken: string,
-    //     refreshToken: string,
-    //     profile: any,
-    //     done: VerifyCallback,
-    // ): Promise<void> {
-    //     const { id, emails, name, photos } = profile;
-    //     const externalProfile = {
-    //         provider: 'google',
-    //         providerId: id,
-    //         email: emails?.[0]?.value,
-    //         emailVerified: emails?.[0]?.verified ?? false,
-    //         firstName: name?.givenName,
-    //         lastName: name?.familyName,
-    //         avatarUrl: photos?.[0]?.value,
-    //     };
-    //     done(null, externalProfile);
-    // }
 }

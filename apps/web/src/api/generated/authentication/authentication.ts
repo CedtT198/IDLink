@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AuthControllerFacebookAuthParams,
   AuthControllerGetLoginParams,
   AuthControllerGetLogoutParams,
   AuthControllerGoogleAuthParams,
@@ -678,6 +679,191 @@ export function useAuthControllerGoogleCallback<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getAuthControllerGoogleCallbackQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get authorization for facebook
+ */
+export const authControllerFacebookAuth = (
+    params: AuthControllerFacebookAuthParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/auth/facebook`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerFacebookAuthQueryKey = (params?: AuthControllerFacebookAuthParams,) => {
+    return [
+    `/auth/facebook`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAuthControllerFacebookAuthQueryOptions = <TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerFacebookAuthQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerFacebookAuth>>> = ({ signal }) => authControllerFacebookAuth(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerFacebookAuthQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerFacebookAuth>>>
+export type AuthControllerFacebookAuthQueryError = unknown
+
+
+export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
+ params: AuthControllerFacebookAuthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookAuth>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookAuth>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
+ params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookAuth>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookAuth>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
+ params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get authorization for facebook
+ */
+
+export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
+ params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerFacebookAuthQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Facebook callback
+ */
+export const authControllerFacebookCallback = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/auth/facebook/callback`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerFacebookCallbackQueryKey = () => {
+    return [
+    `/auth/facebook/callback`
+    ] as const;
+    }
+
+
+export const getAuthControllerFacebookCallbackQueryOptions = <TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerFacebookCallbackQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerFacebookCallback>>> = ({ signal }) => authControllerFacebookCallback(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerFacebookCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerFacebookCallback>>>
+export type AuthControllerFacebookCallbackQueryError = unknown
+
+
+export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookCallback>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookCallback>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookCallback>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookCallback>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Facebook callback
+ */
+
+export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerFacebookCallbackQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
