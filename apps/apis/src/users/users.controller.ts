@@ -14,12 +14,15 @@ import { Developer } from './developers/developers.schema';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
-import { EmailVerificationService } from '../mail/email-verification.service';
+import { EmailVerificationService } from '../mail-verification/email-verification.service';
 import { PasswordResetService } from '../password-reset/password-reset.service';
 import { RequestResetPasswordDto } from './dto/request-reset-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
+import { ApplicationsService } from '../applications/applications.service';
+import { HydraAdminService } from '../hydra/hydra-admin.service';
+import { TenantsService } from '../tenants/tenants.service';
 
 @ApiTags('User & dev')
 @Controller()
@@ -32,6 +35,9 @@ export class UsersController {
         private readonly usersAppService: UsersApplicationService,
         private readonly emailVerificationService: EmailVerificationService,
         private readonly passwordResetService: PasswordResetService,
+        private readonly appService: ApplicationsService,
+        private readonly tenantService: TenantsService,
+        private readonly hydraAdmin: HydraAdminService,
     ) {}
 
     @Get('users/me')
@@ -116,13 +122,19 @@ export class UsersController {
 
     @Post('developers')
     @SkipTenantCheck()
-    @ApiOperation({ summary: 'Create a new developer user with phone number or email' })
+    @ApiOperation({ summary: 'Create a new developer with email+password' })
     async createDev(@Body() dto: SignupDto): Promise<Developer>  {
         console.log('Signup new developer user');
         const dev = await this.devService.create(dto);
         await this.credentialsService.setDevPassword(dev.idDeveloper, dto.password);
         
-        await this.emailVerificationService.sendConfirmationEmail(dev);
+        await this.emailVerificationService.sendConfirmationEmail({
+            kind: 'developer',
+            id: dev.idDeveloper,
+            email: dev.email!,
+            firstName: dev.firstName,
+            name: dev.name,
+        });
 
         console.log('Developer created successfuly.');
         return toApiResponse<Developer>(dev);
@@ -146,11 +158,45 @@ export class UsersController {
 
 
 
-    //USER
-    @Post('applications/:idApplication/user')
+    //END-USER
+    @Post('end-users')
+    @SkipTenantCheck()
+    @ApiOperation({ summary: 'Create a new user with email+password' })
+    async createEndUser(@Query('login_challenge') challenge: string, @Body() dto: SignupDto): Promise<User>  {
+        console.log('Signup new developer user');
+
+        const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
+
+        const app = await this.appService.findByClientId(loginRequest.client.client_id);
+        const tenant = await this.tenantService.findById(app.idTenant);
+
+        // if (tenant.useMfaPhoneMessage) {
+        //     // send phone message verification code
+        // }
+
+        const user = await this.usersService.create(dto);
+        await this.credentialsService.setUserPassword(user.idUser, dto.password);
+        await this.usersAppService.create({idApplication: app.idApplication, idUser: user.idUser});
+
+        if (tenant.useMfaMail) {
+            await this.emailVerificationService.sendConfirmationEmail({
+                kind: 'end-user',
+                id: user.idUser,
+                email: user.email!,
+                firstName: user.firstName,
+                name: user.name,
+            });
+        }
+
+        console.log('User created successfuly.');
+        return toApiResponse<User>(user);
+    }
+
+
+    @Post('applications/:idApplication/end-user')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Create new user from UI' })
-    async createUserFromUI(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
+    async createEndUserFromUI(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
         console.log('Create new user');
         const user = await this.usersService.create(dto);
         await this.credentialsService.setUserPassword(user.idUser, dto.password);
@@ -160,20 +206,20 @@ export class UsersController {
         return toApiResponse<User>(user);
     }
 
-    @Get('users')
+    @Get('end-users')
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
-    @ApiOperation({ summary: 'Get list of all users in tenant' })
+    @ApiOperation({ summary: 'Get list of all end-users in tenant' })
     async findAll(@CurrentTenant() idTenant: string): Promise<PaginatedResult<User>> {
         const results = await this.usersService.findAllInTenant(idTenant);
         return toApiResponse<Promise<PaginatedResult<User>>>(results);
     }
 
-    @Get('users/:id')
+    @Get('end-users/:id')
     @UseGuards(HydraIntrospectionGuard)
     @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @ApiOperation({ summary: 'Get one user by his ID' })
+    @ApiOperation({ summary: 'Get one end-user by his ID' })
     async findById(
         @Param('id', ParseUUIDPipe) id: string,
         @CurrentActor() actor: AuthenticatedActor
@@ -186,10 +232,10 @@ export class UsersController {
         return toApiResponse<Promise<User>>(result);
     }
 
-    @Patch('users/:id')
+    @Patch('end-users/:id')
     @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one user' })
-    async updateUser(
+    async update(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: UpdateUserDto,
         @CurrentActor() actor: AuthenticatedActor
@@ -198,7 +244,7 @@ export class UsersController {
         return toApiResponse<Promise<User>>(result)
     }
 
-    @Delete('users/:id')
+    @Delete('end-users/:id')
     @UseGuards(HydraIntrospectionGuard)
     // @Roles('owner', 'developer')
     @HttpCode(HttpStatus.NO_CONTENT)

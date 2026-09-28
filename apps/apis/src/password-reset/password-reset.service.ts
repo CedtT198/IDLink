@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'crypto';
-import { MailService } from '../mail/mail.service';
+import { MailService } from '../mail-verification/mail.service';
 import { CredentialsService } from '../credentials/credentials.service';
 import { DevelopersService } from '../users/developers/developers.service';
 import { LogsService } from '../logs/logs.service';

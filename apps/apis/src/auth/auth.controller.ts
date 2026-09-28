@@ -113,8 +113,8 @@ export class AuthController {
         return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
     }
 
-    private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string | undefined> {
-        if (identityType === 'developer') return undefined;
+    private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string> {
+        // if (identityType === 'developer') return;
         return this.appService.findTenantIdByHydraClientId(clientId);
     }
 
@@ -175,6 +175,7 @@ export class AuthController {
                 description: `Developer login: "${dev.email}"`,
                 entityType: 'developers',
                 entityId: dev.idDeveloper,
+                idTenant,
                 actorType: 'developer',
                 actorId: dev.idDeveloper,
             });
@@ -193,7 +194,7 @@ export class AuthController {
         }, selfActor);
 
         const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, user.idUser, {
-            context: { identityType: identityType }, rememberFor: remember
+            context: { identityType: identityType, idTenant }, rememberFor: remember
         });
         
         // LOGS
@@ -202,6 +203,7 @@ export class AuthController {
             type: 'SYSTEM',
             description: `User login: "${user.email}"`,
             entityType: 'users',
+            idTenant,
             entityId: user.idUser,
             actorType: 'user',
             actorId: user.idUser,

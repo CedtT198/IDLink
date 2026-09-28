@@ -13,7 +13,7 @@ import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.m
         DatabaseModule,
         HydraModule,
         ApplicationModule,
-        UsersModule,
+        forwardRef(() => UsersModule),
         LogsModule,
         DevelopersTenantModule
     ],

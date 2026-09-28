@@ -33,9 +33,7 @@ export class LoginDesignController {
     @SkipTenantCheck()
     @ApiOperation({ summary: "Get login design by ID tenant" })
     findByTenant(@Param('id', ParseUUIDPipe) idTenant: string): Promise<LoginDesign> {
-        console.log(`FIND BY TENANT CALLED. ID Tenant: ${idTenant}`);
         const result = this.loginDesignService.findByTenant(idTenant);
-        console.log(result);
         return toApiResponse<Promise<LoginDesign>>(result)
     }
 }

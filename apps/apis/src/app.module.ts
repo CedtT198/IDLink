@@ -11,10 +11,11 @@ import { RolesModule } from './roles/roles.module';
 import { FeedbacksModule } from './feedbacks/feedbacks.module';
 import { LogsModule } from './logs/logs.module';
 import { DesignModule } from './design/design.module';
-import { OTPConfigModule } from './otp/otp-config.module';
+import { OTPConfigModule } from './otp-config/otp-config.module';
 import { SubscriptionModule } from './subscription/subscription.module';
 import { ConnectionModule } from './connections/connection.module';
 import { PasswordResetModule } from './password-reset/password-reset.module';
+import { MailModule } from './mail-verification/mail.module';
 
 @Module({
     imports: [
@@ -36,6 +37,7 @@ import { PasswordResetModule } from './password-reset/password-reset.module';
         AuthModule,
         ConnectionModule,
         PasswordResetModule,
+        MailModule
     ]
 })
 export class AppModule {}
