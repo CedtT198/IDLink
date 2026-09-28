@@ -2,7 +2,6 @@ import { ConflictException, Inject, Injectable, InternalServerErrorException, No
 import { count, eq, and, ilike, SQL } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { UserRow, users, NewUserRow } from './users.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { usersApplication } from '../users-application/users-application.schema';

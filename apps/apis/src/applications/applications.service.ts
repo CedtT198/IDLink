@@ -52,13 +52,13 @@ export class ApplicationsService {
     }
  
 
-    async findTenantIdByHydraClientId(clientId: string): Promise<string | undefined> {
+    async findTenantIdByHydraClientId(clientId: string): Promise<string> {
         const [app] = await this.db
             .select({ idTenant: applications.idTenant })
             .from(applications)
             .where(eq(applications.clientId, clientId));
  
-        return app?.idTenant;
+        return app.idTenant;
     }
 
 

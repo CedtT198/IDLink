@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { MailService } from './mail.service';
@@ -7,6 +7,7 @@ import { DevelopersService } from '../users/developers/developers.service';
 import type { DeveloperRow } from '../users/developers/developers.schema'; 
 import { DEFAULT_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../design/email-template/email-template.model';
 import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { UserRow } from '../users/users.schema';
 
 interface VerificationPayload {
     sub: string; // idDeveloper
@@ -14,11 +15,20 @@ interface VerificationPayload {
     exp: number; // timestamp ms
 }
 
+type VerificationTarget = {
+    kind: 'developer' | 'end-user';
+    id: string; // idDeveloper ou idUser
+    email: string;
+    firstName?: string | null;
+    name?: string | null;
+};
+
 @Injectable()
 export class EmailVerificationService {
     private readonly TOKEN_TTL_MS = process.env.EMAIL_VERIFICATION_TOKEN_TTL ? parseInt(process.env.EMAIL_VERIFICATION_TOKEN_TTL) * 60 * 1000 : 24 * 60 * 60 * 1000;
 
     constructor(
+        @Inject(forwardRef(() => DevelopersService))
         private readonly config: ConfigService,
         private readonly mailService: MailService,
         private readonly logsService: LogsService,
@@ -30,15 +40,15 @@ export class EmailVerificationService {
      * Ne lève JAMAIS d'erreur : un problème d'envoi ne doit pas faire échouer l'inscription
      * (l'échec est enregistré dans les logs).
      */
-    async sendConfirmationEmail(dev: DeveloperRow): Promise<void> {
-        const devEmail = dev.email!;
+    async sendConfirmationEmail(target: VerificationTarget): Promise<void> {
+        const devEmail = target.email!;
         try {
             const nestUrl = this.config.get<string>('NEST_URL') ?? 'http://localhost:3000';
-            const token = this.sign({ sub: dev.idDeveloper, email: devEmail, exp: Date.now() + this.TOKEN_TTL_MS });
+            const token = this.sign({ sub: target.id, email: devEmail, exp: Date.now() + this.TOKEN_TTL_MS });
 
             const vars = {
-                firstName: dev.firstName ?? '',
-                name: dev.name ?? '',
+                firstName: target.firstName ?? '',
+                name: target.name ?? '',
                 email: devEmail,
                 verificationLink: `${nestUrl}/developers/verify-email?token=${encodeURIComponent(token)}`,
             };
@@ -59,8 +69,8 @@ export class EmailVerificationService {
                 type: 'SYSTEM',
                 description: `Sent confirmation email to "${devEmail}"`,
                 entityType: 'developers',
-                entityId: dev.idDeveloper,
-                idDeveloper: dev.idDeveloper,
+                entityId: target.id,
+                idDeveloper: target.id,
             });
         } catch (err: any) {
             console.error('Failed to send confirmation email', err);
@@ -69,8 +79,8 @@ export class EmailVerificationService {
                 type: 'SYSTEM',
                 description: `Failed to send confirmation email to "${devEmail}"`,
                 entityType: 'developers',
-                entityId: dev.idDeveloper,
-                idDeveloper: dev.idDeveloper,
+                entityId: target.id,
+                idDeveloper: target.id,
                 metadata: { error: err?.message },
             });
         }

@@ -24,6 +24,9 @@ export * from '../design/login/login-design.schema';
 // Sub
 export * from '../subscription/subscription.schema';
 
+// MFA
+export * from '../mfa/mfa.schema';
+
 // End-user side — users of the developers' client applications
 export * from '../users/users.schema';
 export * from '../users-application/users-application.schema';

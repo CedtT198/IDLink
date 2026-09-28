@@ -53,6 +53,8 @@ export class TenantsService {
                 idEnvironment: tenants.idEnvironment,
                 creationDate: tenants.creationDate,
                 updateDate: tenants.updateDate,
+                useMfaMail: tenants.useMfaMail,
+                useMfaPhoneMessage: tenants.useMfaPhoneMessage,
                 lastUse: tenants.lastUse
             })
             .from(tenants)
@@ -222,6 +224,8 @@ export class TenantsService {
                 idEnvironment: tenants.idEnvironment,
                 creationDate: tenants.creationDate,
                 updateDate: tenants.updateDate,
+                useMfaMail: tenants.useMfaMail,
+                useMfaPhoneMessage: tenants.useMfaPhoneMessage,
                 lastUse: tenants.lastUse,
                 environment: {
                     idEnvironment: environment.idEnvironment,

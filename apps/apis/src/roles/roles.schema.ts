@@ -13,6 +13,5 @@ export const roles = pgTable('roles', {
 export type RoleRow = typeof roles.$inferSelect;
 export type NewRoleRow = typeof roles.$inferInsert;
 
-
 const roleSchema = createSelectSchema(roles);
 export class Role extends createZodDto(roleSchema) {}

@@ -11,6 +11,8 @@ export const tenants = pgTable('tenants', {
     friendlyName: varchar('friendly_name', { length: 50 }).notNull(),
     logo: varchar('logo', { length: 500 }),
     isCurrent: boolean('is_current').notNull().default(false),
+    useMfaMail: boolean('use_mfa_mail').notNull().default(false),
+    useMfaPhoneMessage: boolean('use_mfa_phone_message').notNull().default(false),
     idEnvironment: uuid('id_environment').notNull().references(() => environment.idEnvironment, { onDelete: 'cascade' }),
     creationDate: timestamp('creation_date', { withTimezone: true }).defaultNow().notNull(),
     updateDate: timestamp('update_date', { withTimezone: true }).defaultNow().notNull(),
@@ -20,7 +22,6 @@ export const tenants = pgTable('tenants', {
 export type TenantRow = typeof tenants.$inferSelect;
 export type NewTenantRow = typeof tenants.$inferInsert;
 
-
 const tenantSchema = createSelectSchema(tenants, {
     creationDate: timestampOverride,
     updateDate: timestampOverride,
@@ -29,14 +30,13 @@ const tenantSchema = createSelectSchema(tenants, {
 export class Tenant extends createZodDto(tenantSchema) {}
 
 
+
 export const tenantsRelations = relations(tenants, ({ one }) => ({
     environment: one(environment, {
         fields: [tenants.idEnvironment],
         references: [environment.idEnvironment],
     }),
 }));
-
-
 
 export type TenantWithEnvironmentRow = TenantRow & { environment: EnvironmentRow };
 

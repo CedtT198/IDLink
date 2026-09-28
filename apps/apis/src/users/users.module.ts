@@ -8,11 +8,13 @@ import { RolesModule } from '../roles/roles.module';
 import { DevelopersService } from './developers/developers.service';
 import { UsersApplicationService } from '../users-application/users-application.service';
 import { LogsModule } from '../logs/logs.module';
-import { MailModule } from '../mail/mail.module';
 import { UsersConnectionController } from '../connections/end-users/users-connection.controller';
 import { DevelopersTenantModule } from '../tenant-developers/developers-tenant.module';
 import { PasswordResetModule } from '../password-reset/password-reset.module';
 import { ConnectionModule } from '../connections/connection.module';
+import { ApplicationModule } from '../applications/applications.module';
+import { TenantsModule } from '../tenants/tenants.module';
+import { MailModule } from '../mail-verification/mail.module';
 
 @Module({
     imports: [
@@ -24,7 +26,9 @@ import { ConnectionModule } from '../connections/connection.module';
         forwardRef(() => MailModule),
         DevelopersTenantModule,
         forwardRef(() => PasswordResetModule),
-        forwardRef(() => ConnectionModule)
+        forwardRef(() => ConnectionModule),
+        ApplicationModule,
+        forwardRef(() => TenantsModule)
     ],
     controllers: [UsersController, UsersConnectionController],
     providers: [UsersService, DevelopersService, UsersApplicationService],

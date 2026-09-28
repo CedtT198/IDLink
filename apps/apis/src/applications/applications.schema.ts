@@ -27,7 +27,6 @@ export const applications = pgTable('applications', {
 export type ApplicationRow = typeof applications.$inferSelect;
 export type NewApplicationRow = typeof applications.$inferInsert;
 
-
 const appSchema = createSelectSchema(applications, {
     creationDate: timestampOverride,
     updateDate: timestampOverride,
@@ -43,8 +42,6 @@ export const applicationsRelations = relations(applications, ({ one }) => ({
         references: [applicationTypes.idApplicationType],
     }),
 }));
-
-
 
 export type ApplicationWithTypeRow = ApplicationRow & { applicationType: ApplicationTypeRow };
 

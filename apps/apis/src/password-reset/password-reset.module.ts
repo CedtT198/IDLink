@@ -4,7 +4,7 @@ import { PasswordResetService } from './password-reset.service';
 import { LogsModule } from '../logs/logs.module';
 import { UsersModule } from '../users/users.module';
 import { CredentialsModule } from '../credentials/credentials.module';
-import { MailModule } from '../mail/mail.module';
+import { MailModule } from '../mail-verification/mail.module';
 
 @Module({
     imports: [ConfigModule, MailModule, LogsModule, forwardRef(() => UsersModule), CredentialsModule],
