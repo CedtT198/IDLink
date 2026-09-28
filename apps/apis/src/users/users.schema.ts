@@ -5,7 +5,7 @@ import { timestampOverride } from '../utils/zod-overrides';
 
 export const users = pgTable('users', {
     idUser: uuid('id_user').defaultRandom().primaryKey(),
-    email: varchar('email', { length: 255 }).notNull().unique(),
+    email: varchar('email', { length: 255 }).unique(),
     emailVerified: boolean('email_verified').default(false).notNull(),
     name: varchar('name', { length: 50 }),
     firstName: varchar('first_name', { length: 50 }),

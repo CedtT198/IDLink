@@ -7,7 +7,6 @@ import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guar
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ApplicationTypeService } from './type/application-type.service';
 import { Application, ApplicationWithType } from './applications.schema';
-import { PaginatedResult } from '../utils/paginated-results';
 import { ApplicationType } from './type/application-type.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
@@ -38,7 +37,7 @@ export class ApplicationsController{
     @UseGuards(HydraIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all applications in a give tenant' })
-    async findAll(@CurrentTenant() idTenant: string,): Promise<ApplicationWithType[]> {
+    async findAll(@CurrentTenant() idTenant: string): Promise<ApplicationWithType[]> {
         const results = await this.applicationsService.findAllByIdTenant(idTenant);  
         return toApiResponse<ApplicationWithType[]>(results);
     }

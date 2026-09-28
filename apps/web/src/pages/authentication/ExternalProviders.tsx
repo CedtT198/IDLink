@@ -1,17 +1,13 @@
 import { useExternalProviderControllerFindAll } from "@/api/generated/external-providers/external-providers";
+import type { ExternalProvider } from "@/api/generated/models";
 import { ProviderList } from "@/components/authentication/ProviderList";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { Link } from "react-router-dom";
 
-export interface ExternalProvider {
-    idExternalProviders: string;
-    name: string;
-    description: string;
-}
-
 export function ExternalProviders() {
     const { data: list = [] as ExternalProvider[], isLoading, error } = useExternalProviderControllerFindAll();
+    console.log(list);
     useErrorToast(error);
 
     if (isLoading) return <LoadingScreen />;
@@ -50,7 +46,7 @@ export function ExternalProviders() {
                 </div>
 
                 {/* Providers */}
-                <ProviderList connections={list}/>
+                <ProviderList providers={list} idApplication=""/>
             </div>
         </>
     );

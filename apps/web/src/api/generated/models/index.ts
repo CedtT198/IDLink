@@ -7,6 +7,9 @@
  */
 
 export * from './application';
+export * from './applicationConnection';
+export * from './applicationConnectionWithProvider';
+export * from './applicationConnectionWithProviderExternalProvider';
 export * from './applicationControllerCreate201';
 export * from './applicationControllerFindAllParams';
 export * from './applicationsControllerCreate201';
@@ -15,12 +18,14 @@ export * from './applicationType';
 export * from './applicationWithType';
 export * from './applicationWithTypeApplicationType';
 export * from './assignRoleDto';
+export * from './authControllerFacebookAuthParams';
 export * from './authControllerGetLoginParams';
 export * from './authControllerGetLogoutParams';
 export * from './authControllerGoogleAuthParams';
 export * from './authControllerPostLoginParams';
 export * from './authControllerTokenParams';
 export * from './consentControllerGetConsentParams';
+export * from './createApplicationConnectionDto';
 export * from './createApplicationDto';
 export * from './createFeedbackDto';
 export * from './createRoleDto';
@@ -35,6 +40,7 @@ export * from './emailTemplateContent';
 export * from './emailTemplateFonts';
 export * from './emailTemplateStyle';
 export * from './environment';
+export * from './externalProvider';
 export * from './featureRowDto';
 export * from './featureRowDtoValues';
 export * from './featureSectionDto';

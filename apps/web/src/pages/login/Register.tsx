@@ -10,6 +10,7 @@ import { IDLinkLogo } from "@/components/images/IDLinkLogo";
 import { axiosError } from "@/api/axios-instance";
 import { useUsersControllerCreateDev } from "@/api/generated";
 import { PrivacyTermsModal } from "@/components/policy/PrivacyTermsModal";
+import { FacebookSignin } from "@/components/identity-provider/FacebookSignin";
 
 export type SignupFormValues = SignupDto & { confirmPassword: string };
 
@@ -159,11 +160,12 @@ export function Register() {
                     </button>
                     <TextDivider text="or" />
                     <GoogleSignin />
+                    <FacebookSignin />
                 </form>
 
 
                 <p className="text-center">
-                    <span>Already have an account ?</span>
+                    <span>Already have an account? </span>
                     <Link to={`/auth?login_challenge=${loginChallenge}`}>
                         <span>Sign in instead</span>
                     </Link>

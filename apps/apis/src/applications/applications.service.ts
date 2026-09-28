@@ -26,8 +26,10 @@ export class ApplicationsService {
     ) {}
 
     // Throw exception if the app doesn't belong to the actor's tenant
-    async assertOwnedByActor(idApplication: string, actor: AuthenticatedActor): Promise<void> {
-        await this.findByIdForActor(idApplication, actor); // throw not found exception in case
+    // should return the entire app but wokrs for now
+    async assertOwnedByActor(idApplication: string, actor: AuthenticatedActor): Promise<string> {
+        const app = await this.findByIdForActor(idApplication, actor); // throw not found exception in case
+        return app.idTenant;
     }
 
 

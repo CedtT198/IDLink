@@ -31,14 +31,15 @@ export class EmailVerificationService {
      * (l'échec est enregistré dans les logs).
      */
     async sendConfirmationEmail(dev: DeveloperRow): Promise<void> {
+        const devEmail = dev.email!;
         try {
             const nestUrl = this.config.get<string>('NEST_URL') ?? 'http://localhost:3000';
-            const token = this.sign({ sub: dev.idDeveloper, email: dev.email, exp: Date.now() + this.TOKEN_TTL_MS });
+            const token = this.sign({ sub: dev.idDeveloper, email: devEmail, exp: Date.now() + this.TOKEN_TTL_MS });
 
             const vars = {
                 firstName: dev.firstName ?? '',
                 name: dev.name ?? '',
-                email: dev.email,
+                email: devEmail,
                 verificationLink: `${nestUrl}/developers/verify-email?token=${encodeURIComponent(token)}`,
             };
 
@@ -47,7 +48,7 @@ export class EmailVerificationService {
             const template = DEFAULT_EMAIL_TEMPLATE;
 
             await this.mailService.send({
-                to: dev.email,
+                to: devEmail,
                 subject: interpolate(template.content.subject, vars),
                 html: renderEmailHtml(template, vars),
                 text: renderEmailText(template, vars),
@@ -56,7 +57,7 @@ export class EmailVerificationService {
             await this.logsService.record({
                 status: 'SUCCESS',
                 type: 'SYSTEM',
-                description: `Sent confirmation email to "${dev.email}"`,
+                description: `Sent confirmation email to "${devEmail}"`,
                 entityType: 'developers',
                 entityId: dev.idDeveloper,
                 idDeveloper: dev.idDeveloper,
@@ -66,7 +67,7 @@ export class EmailVerificationService {
             await this.logsService.record({
                 status: 'FAILURE',
                 type: 'SYSTEM',
-                description: `Failed to send confirmation email to "${dev.email}"`,
+                description: `Failed to send confirmation email to "${devEmail}"`,
                 entityType: 'developers',
                 entityId: dev.idDeveloper,
                 idDeveloper: dev.idDeveloper,

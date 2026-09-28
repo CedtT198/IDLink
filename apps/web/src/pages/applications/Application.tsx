@@ -89,7 +89,7 @@ export function Application() {
                     </div>
                     {/* Connections */}
                     <div className="tab-pane fade mt-4" id="navs-justified-connections" role="tabpanel">
-                        <ConnectionsTab/>
+                        <ConnectionsTab idApplication={idApp}/>
                     </div>
                     {/* Roles */}
                     <div className="tab-pane face mt-4" id="navs-justified-roles" role="tabpanel">

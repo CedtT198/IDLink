@@ -11,6 +11,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "@/store/auth-store";
 import { useToast } from "@/components/providers/ToastProvider";
 import { consumeReturnTo } from "@/components/others/authRedirect";
+import { FacebookSignin } from "@/components/identity-provider/FacebookSignin";
 
 export function Login() {
     const [searchParams] = useSearchParams();
@@ -134,6 +135,7 @@ export function Login() {
                 </button>
                 <TextDivider text="or" />
                 <GoogleSignin />
+                <FacebookSignin />
             </form>
 
             <p className="text-center">

@@ -17,6 +17,7 @@ import { DatabaseModule } from "../database/database.module";
 import { TenantGuard } from "./guards/tenant.guard";
 import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.module";
 import { ConnectionModule } from "../connections/connection.module";
+import { FacebookStrategy } from "./strategies/facebook.strategy";
 
 @Module({
     imports: [
@@ -33,7 +34,7 @@ import { ConnectionModule } from "../connections/connection.module";
         ConnectionModule
     ],  
     controllers: [AuthController, ConsentController, OauthController],
-    providers: [HydraIntrospectionGuard, TenantGuard, JwtStrategy, GoogleStrategy, OauthController],
+    providers: [HydraIntrospectionGuard, TenantGuard, JwtStrategy, GoogleStrategy, FacebookStrategy, OauthController],
     exports: [HydraIntrospectionGuard, TenantGuard, PassportModule]
 })
 export class AuthModule {}
