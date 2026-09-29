@@ -168,11 +168,11 @@ export class HydraAdminService {
     }
 
 
-    buildAuthorizeUrl({ state, challenge }): string {
+    buildAuthorizeUrl({ clientId, redirectUri, state, challenge }): string {
         console.log("BUILD AUTHORIZE CALLED");
         const params = new URLSearchParams({
-            client_id: this.hydraCliendId!,
-            redirect_uri: this.hydraRedirectUri!,
+            client_id: clientId,
+            redirect_uri: redirectUri,
             response_type: 'code',
             scope: 'openid offline',
             state,
@@ -182,6 +182,20 @@ export class HydraAdminService {
 
         return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
     }
+    // buildAuthorizeUrl({ state, challenge }): string {
+    //     console.log("BUILD AUTHORIZE CALLED");
+    //     const params = new URLSearchParams({
+    //         client_id: this.hydraCliendId!,
+    //         redirect_uri: this.hydraRedirectUri!,
+    //         response_type: 'code',
+    //         scope: 'openid offline',
+    //         state,
+    //         code_challenge: challenge,
+    //         code_challenge_method: 'S256'
+    //     });
+
+    //     return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
+    // }
 
 
     async createOAuthClient(params: {
@@ -237,7 +251,7 @@ export class HydraAdminService {
     }
 
 
-    async rejectLoginRequest(challenge: string, reason: string): Promise<HydraRedirect> {
+    async rejectLoginRequest({challenge, reason}): Promise<HydraRedirect> {
         return this.request(
             'PUT',
             `/admin/oauth2/auth/requests/login/reject?challenge=${challenge}`,

@@ -128,9 +128,21 @@ export class AuthController {
         const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
 
         const identityType = this.resolveIdentityType(loginRequest.client.client_id);
-        if (loginRequest.skip) {
+        console.log("FROM GET LOGIN: "+identityType);
+        if (loginRequest.skip) {            
+            const subjectExists = identityType === 'developer'
+                ? await this.devService.findById(loginRequest.subject)
+                : await this.userService.findById(loginRequest.subject);
+
+            if (!subjectExists) {
+                console.warn(`Skip requested for unknown subject=${loginRequest.subject}, forcing re-login`);
+                const { redirect_to } = await this.hydraAdmin.rejectLoginRequest({challenge, reason: 'Session expired, please log in again.'});
+                return res.redirect(redirect_to);
+            }
+
             console.log("SKIPPED");
-            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: { identityType } });
+            const idTenant = await this.resolveTenantId(loginRequest.client.client_id, identityType);
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: { identityType, idTenant } });
             return res.redirect(redirect_to);
         }
 
@@ -141,10 +153,12 @@ export class AuthController {
 
         // Login to dashboard
         if (identityType === 'developer') {
+            console.log("LOGIN TO DASHBOARD");
             return res.redirect(`${process.env.DASHBOARD_FRONT_URL}/auth?${params.toString()}`);
         }
 
         // Public end-user login
+        console.log("LOGIN TO PUBLIC AUTH");
         const idApp = (await this.appService.findByClientId(loginRequest.client.client_id)).idApplication;
         params.set('id_application', idApp);
         return res.redirect(`${process.env.AUTH_FRONT_URL}/auth?${params.toString()}`);

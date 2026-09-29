@@ -99,8 +99,8 @@ async function bootstrap() {
     console.log('Creation of application user...');
     const [appType] = await db.select().from(applicationTypes);  
     
-    const redirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
-    
+    const redirectUri = process.env.REDIRECT_URI;
+
     const appService = app.get(ApplicationsService);
     const appDto: CreateApplicationDto = ({
         name: 'admin-app',

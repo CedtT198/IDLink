@@ -45,7 +45,8 @@ export class OauthController {
         
         res.cookie('idlink_session', sessionId, { httpOnly: true, secure: process.env.NODE_ENV === 'prod', sameSite: 'lax', maxAge: 600_000 });
 
-        const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
+        const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ clientId, redirectUri,  state, challenge});
+        // const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
         return res.redirect(hydraAuthUrl);
     }
 
