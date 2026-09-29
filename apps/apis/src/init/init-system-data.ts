@@ -100,6 +100,7 @@ async function bootstrap() {
     const [appType] = await db.select().from(applicationTypes);  
     
     const redirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
+    
     const appService = app.get(ApplicationsService);
     const appDto: CreateApplicationDto = ({
         name: 'admin-app',

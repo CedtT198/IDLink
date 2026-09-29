@@ -73,7 +73,7 @@ export class AuthController {
             return res.redirect(redirect_to);
         } catch (error) {
             console.error('Hydra logout error:', error);
-            return res.redirect(`${process.env.FRONT_URL}/login?error=logout_failed`,);
+            return res.redirect(`${process.env.DASHBOARD_FRONT_URL}/login?error=logout_failed`,);
         }
     }
 
@@ -124,23 +124,36 @@ export class AuthController {
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
     async getLogin(@Query('login_challenge') challenge: string, @Res() res: Response) {
         console.log("GET LOGIN CALLED");
+
         const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
-        
+
+        const identityType = this.resolveIdentityType(loginRequest.client.client_id);
         if (loginRequest.skip) {
             console.log("SKIPPED");
-
-            const identityType = this.resolveIdentityType(loginRequest.client.client_id);
-            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: {identityType } });
+            const { redirect_to } = await this.hydraAdmin.acceptLoginRequest(challenge, loginRequest.subject, { context: { identityType } });
             return res.redirect(redirect_to);
         }
 
-        return res.redirect(`${process.env.FRONT_URL}/auth?login_challenge=${challenge}&client_name=${loginRequest.client.client_name}`);
+        const params = new URLSearchParams({
+            login_challenge: challenge,
+            client_name: loginRequest.client.client_name ?? '',
+        });
+
+        // Login to dashboard
+        if (identityType === 'developer') {
+            return res.redirect(`${process.env.DASHBOARD_FRONT_URL}/auth?${params.toString()}`);
+        }
+
+        // Public end-user login
+        const idApp = (await this.appService.findByClientId(loginRequest.client.client_id)).idApplication;
+        params.set('id_application', idApp);
+        return res.redirect(`${process.env.AUTH_FRONT_URL}/auth?${params.toString()}`);
     }
 
 
     
     @Post()
-    @ApiOperation({ summary: "Valid the credentials and confirm login to Hydra" })
+    @ApiOperation({ summary: "Valid the credentials whether from dashboard or public auth and confirm login to Hydra" })
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    
         console.log("POST LOGIN CALLED");
         

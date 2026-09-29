@@ -12,6 +12,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { useToast } from "@/components/providers/ToastProvider";
 import { consumeReturnTo } from "@/components/others/authRedirect";
 import { FacebookSignin } from "@/components/identity-provider/FacebookSignin";
+import { ErrorPage } from "../ErrorPage";
 
 export function Login() {
     const [searchParams] = useSearchParams();
@@ -30,13 +31,8 @@ export function Login() {
     
     const { register, control, watch, handleSubmit} = useForm<LoginDto>();
     
-    
-    const [error, setError] = useState<string>();
-    useEffect(() => {
-        setError(searchParams.get('error') ?? '');
-    }, [searchParams]);
-    
     // Delete global error after a change
+    const [error, setError] = useState<string>();
     useEffect(() => {
         const subscription = watch(() => {
             if (error) setError(undefined);
@@ -80,6 +76,16 @@ export function Login() {
         });
     };
 
+    const logEror = searchParams.get('error');
+    if (logEror) {
+        return (
+            <ErrorPage
+                code="500"
+                title="Internal Server Error"
+                message={logEror}
+            />
+        )
+    }
     return(
     <div className="card">
         <div className="card-body">

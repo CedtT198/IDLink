@@ -32,7 +32,7 @@ export class PasswordResetService {
 
         const devEmail = dev.email!;
         try {
-            const frontUrl = this.config.get<string>('FRONT_URL') ?? 'http://localhost:5173';
+            const frontUrl = this.config.get<string>('DASHBOARD_FRONT_URL') ?? 'http://localhost:5173';
             const token = this.sign({ sub: dev.idDeveloper, purpose: 'password_reset', exp: Date.now() + this.TOKEN_TTL_MS });
 
             const vars = {
@@ -78,7 +78,7 @@ export class PasswordResetService {
     async resetPassword(token: string, newPassword: string): Promise<string> {
         console.log('RESET PASSWORD INSIDE FUNC CALLED');
         
-        const frontUrl = this.config.get<string>('FRONT_URL') ?? 'http://localhost:5173';
+        const frontUrl = this.config.get<string>('DASHBOARD_FRONT_URL') ?? 'http://localhost:5173';
         const payload = this.verify(token);
         await this.credentialsService.setDevPassword(payload.sub, newPassword);
         return `${frontUrl}/login`;

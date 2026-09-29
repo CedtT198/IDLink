@@ -58,6 +58,7 @@ export class OauthController {
         @Res() res: Response
     ) {
         console.log("INTERNAL CALLBACK");
+
         const sessionId = req.cookies['idlink_session'];
         if (!sessionId) {
             throw new UnauthorizedException('Login session expired. Please try again');
@@ -78,7 +79,7 @@ export class OauthController {
         const idlinkCode = generateRandomString(32);
         const codeSession: CodeSession = {
             hydraTokens,
-            developerClientId: session.developerClientId,
+            developerClientId: session.developerClientId
         };
 
         await this.sessionStore.set(`code:${idlinkCode}`, codeSession, { ttlSeconds: 60 });

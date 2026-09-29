@@ -5,17 +5,20 @@ CREATE TYPE "public"."log_status" AS ENUM('SUCCESS', 'FAILURE', 'PENDING');--> s
 CREATE TYPE "public"."log_type" AS ENUM('API_OPERATION', 'AUTH', 'SYSTEM', 'SECURITY');--> statement-breakpoint
 CREATE TABLE "environment" (
 	"id_environment" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" varchar(50) NOT NULL
+	"name" varchar(50) NOT NULL,
+	"img" varchar(500) NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "application_type" (
 	"id_application_type" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name" varchar(50) NOT NULL
+	"name" varchar(50) NOT NULL,
+	"description" varchar(500),
+	"img" varchar(500) NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "developers" (
 	"id_developer" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"email" varchar(255) NOT NULL,
+	"email" varchar(255),
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"name" varchar(50),
 	"first_name" varchar(50),
@@ -33,6 +36,8 @@ CREATE TABLE "tenants" (
 	"friendly_name" varchar(50) NOT NULL,
 	"logo" varchar(500),
 	"is_current" boolean DEFAULT false NOT NULL,
+	"use_mfa_mail" boolean DEFAULT false NOT NULL,
+	"use_mfa_phone_message" boolean DEFAULT false NOT NULL,
 	"id_environment" uuid NOT NULL,
 	"creation_date" timestamp with time zone DEFAULT now() NOT NULL,
 	"update_date" timestamp with time zone DEFAULT now() NOT NULL,
@@ -76,7 +81,6 @@ CREATE TABLE "external_providers" (
 CREATE TABLE "application_connections" (
 	"id_external_providers" uuid NOT NULL,
 	"id_application" uuid NOT NULL,
-	"is_used" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "application_connections_id_external_providers_id_application_pk" PRIMARY KEY("id_external_providers","id_application")
 );
 --> statement-breakpoint
@@ -195,9 +199,17 @@ CREATE TABLE "subscriptions" (
 	CONSTRAINT "subscriptions_id_developer_unique" UNIQUE("id_developer")
 );
 --> statement-breakpoint
+CREATE TABLE "mfa" (
+	"id_mfa" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"name" varchar(50) NOT NULL,
+	"description" varchar(500),
+	"img" varchar(500) NOT NULL,
+	CONSTRAINT "mfa_name_unique" UNIQUE("name")
+);
+--> statement-breakpoint
 CREATE TABLE "users" (
 	"id_user" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"email" varchar(255) NOT NULL,
+	"email" varchar(255),
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"name" varchar(50),
 	"first_name" varchar(50),

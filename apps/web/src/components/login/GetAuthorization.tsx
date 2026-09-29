@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import LoadingScreen from "../ui/LoadingScreen";
 import { useSearchParams } from "react-router-dom";
-import { useToast } from "../providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
 import { ErrorPage } from "@/pages/ErrorPage";
 
