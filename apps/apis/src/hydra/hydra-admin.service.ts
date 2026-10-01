@@ -2,7 +2,6 @@ import { BadRequestException, GoneException, HttpException, Injectable, Internal
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 export type IdentityType = 'user' | 'developer';
 
@@ -67,20 +66,41 @@ interface HydraIntrospection {
     exp?: number;
 }
 
+
+
+export interface HydraInstanceConfig {
+    adminUrl: string;
+    publicUrl: string;
+    clientId: string;
+    clientSecret: string;
+    redirectUri: string;
+}
+
+export const HYDRA_DEVELOPER_CONFIG: HydraInstanceConfig = {
+    adminUrl: process.env.HYDRA_DEVELOPER_ADMIN_URL!,
+    publicUrl: process.env.HYDRA_DEVELOPER_PUBLIC_URL!,
+    clientId: process.env.HYDRA_DEVELOPER_CLIENT_ID!,
+    clientSecret: process.env.HYDRA_DEVELOPER_CLIENT_SECRET!,
+    redirectUri: process.env.HYDRA_DEVELOPER_REDIRECT_URI!,
+};
+
+export const HYDRA_PUBLIC_CONFIG: HydraInstanceConfig = {
+    adminUrl: process.env.HYDRA_PUBLIC_ADMIN_URL!,
+    publicUrl: process.env.HYDRA_PUBLIC_PUBLIC_URL!,
+    clientId: process.env.HYDRA_PUBLIC_CLIENT_ID!,
+    clientSecret: process.env.HYDRA_PUBLIC_CLIENT_SECRET!,
+    redirectUri: process.env.HYDRA_PUBLIC_REDIRECT_URI!,
+};
+
+
 @Injectable()
 export class HydraAdminService {
     private oauth2Api: OAuth2Api;
-    private readonly adminUrl: string;
-    private readonly hydraPublicUrl = process.env.HYDRA_PUBLIC_URL;
-    private readonly hydraCliendId = process.env.HYDRA_CLIENT_ID;
-    private readonly hydraClientSecret = process.env.HYDRA_CLIENT_SECRET;
-    private readonly hydraRedirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
-
-    constructor(private readonly config: ConfigService) {
-        this.adminUrl = this.config.get<string>('HYDRA_ADMIN_URL')!;
+    
+    constructor(private readonly hydraConfig: HydraInstanceConfig) {
         this.oauth2Api = new OAuth2Api(
             new Configuration({
-                basePath: this.adminUrl,
+                basePath: this.hydraConfig.adminUrl,
             }),
         );
     }
@@ -109,11 +129,11 @@ export class HydraAdminService {
         }
 
         await axios.post(
-            `${this.hydraPublicUrl}/oauth2/revoke`,
+            `${this.hydraConfig.publicUrl}/oauth2/revoke`,
             params.toString(),
             {
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!,},
+                auth: {username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret!,},
             }
         );
     }
@@ -127,10 +147,10 @@ export class HydraAdminService {
     
         try {
             const { data } = await axios.post<HydraTokens>(
-                `${this.hydraPublicUrl}/oauth2/token`,
+                `${this.hydraConfig.publicUrl}/oauth2/token`,
                 params,
                 {
-                    auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!},
+                    auth: {username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret!},
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 },
             );
@@ -147,16 +167,16 @@ export class HydraAdminService {
         const params = new URLSearchParams({
             grant_type: 'authorization_code',
             code,
-            redirect_uri: this.hydraRedirectUri!,
+            redirect_uri: this.hydraConfig.redirectUri!,
             code_verifier: codeVerifier
         });
 
         try {
             const response = await axios.post<HydraTokens>(
-                `${this.hydraPublicUrl}/oauth2/token`,
+                `${this.hydraConfig.publicUrl}/oauth2/token`,
                 params,
                 {
-                    auth: { username: this.hydraCliendId!, password: this.hydraClientSecret! },
+                    auth: { username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret! },
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 },
             );
@@ -168,11 +188,11 @@ export class HydraAdminService {
     }
 
 
-    buildAuthorizeUrl({ clientId, redirectUri, state, challenge }): string {
+    buildAuthorizeUrl({ state, challenge }): string {
         console.log("BUILD AUTHORIZE CALLED");
         const params = new URLSearchParams({
-            client_id: clientId,
-            redirect_uri: redirectUri,
+            client_id: this.hydraConfig.clientId!,
+            redirect_uri: this.hydraConfig.redirectUri!,
             response_type: 'code',
             scope: 'openid offline',
             state,
@@ -180,13 +200,13 @@ export class HydraAdminService {
             code_challenge_method: 'S256'
         });
 
-        return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
+        return `${this.hydraConfig.publicUrl}/oauth2/auth?${params}`;
     }
     // buildAuthorizeUrl({ state, challenge }): string {
     //     console.log("BUILD AUTHORIZE CALLED");
     //     const params = new URLSearchParams({
-    //         client_id: this.hydraCliendId!,
-    //         redirect_uri: this.hydraRedirectUri!,
+    //         client_id: this.hydraonfig.clientId!,
+    //         redirect_uri: this.hydraConfig.redirectUri!,
     //         response_type: 'code',
     //         scope: 'openid offline',
     //         state,
@@ -294,7 +314,7 @@ export class HydraAdminService {
     }
 
     async request<T>(method: string, path: string, body?: unknown, isFormEncoded = false,): Promise<T> {
-        const res = await fetch(`${this.adminUrl}${path}`, {
+        const res = await fetch(`${this.hydraConfig.adminUrl}${path}`, {
         method,
         headers: isFormEncoded
             ? { 'Content-Type': 'application/x-www-form-urlencoded' }

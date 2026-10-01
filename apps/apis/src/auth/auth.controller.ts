@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, Get, Inject, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { CredentialsService } from "../credentials/credentials.service";
@@ -14,11 +14,14 @@ import * as jwt from 'jsonwebtoken';
 import { UsersConnectionService } from "../connections/end-users/users-connection.service";
 import { DevelopersConnectionService } from "../connections/developers/developers-connection.service";
 import { AuthenticatedActor } from "./decorator/current-actor.decorator";
+import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
 
 @ApiTags('Authentication')
-@Controller('auth')
+@Controller()
 export class AuthController {
     constructor(
+        @Inject(HYDRA_DEVELOPER_SERVICE) private readonly hydraDeveloper: HydraAdminService,
+        @Inject(HYDRA_PUBLIC_SERVICE) private readonly hydraPublic: HydraAdminService,
         private readonly hydraAdmin: HydraAdminService,
         private readonly credentialsService: CredentialsService,
         private readonly userConnService: UsersConnectionService,
@@ -118,16 +121,30 @@ export class AuthController {
         return this.appService.findTenantIdByHydraClientId(clientId);
     }
 
+    private async withPromptLogin(requestUrl: string): Promise<string> {
+        const url = new URL(requestUrl);
+        url.searchParams.set('prompt', 'login');
+        return url.toString();
+    }
 
-
-    @Get()
+    @Get('developer/auth')
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
-    async getLogin(@Query('login_challenge') challenge: string, @Res() res: Response) {
+    async getLoginDeveloper(@Query('login_challenge') challenge: string, @Res() res: Response) {
+        return this.handleGetLogin(this.hydraDeveloper, 'developer', challenge, res);
+    }
+
+    @Get('public/auth')
+    @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
+    async getLoginPublic(@Query('login_challenge') challenge: string, @Res() res: Response) {
+        return this.handleGetLogin(this.hydraPublic, 'user', challenge, res);
+    }
+
+    private async handleGetLogin(hydra: HydraAdminService, identityType: 'developer' | 'user', challenge: string, res: Response) {
         console.log("GET LOGIN CALLED");
 
         const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
 
-        const identityType = this.resolveIdentityType(loginRequest.client.client_id);
+        // const identityType = this.resolveIdentityType(loginRequest.client.client_id);
         console.log("FROM GET LOGIN: "+identityType);
         if (loginRequest.skip) {            
             const subjectExists = identityType === 'developer'
@@ -136,8 +153,7 @@ export class AuthController {
 
             if (!subjectExists) {
                 console.warn(`Skip requested for unknown subject=${loginRequest.subject}, forcing re-login`);
-                const { redirect_to } = await this.hydraAdmin.rejectLoginRequest({challenge, reason: 'Session expired, please log in again.'});
-                return res.redirect(redirect_to);
+                return res.redirect(await this.withPromptLogin(loginRequest.challenge));
             }
 
             console.log("SKIPPED");
@@ -166,6 +182,7 @@ export class AuthController {
 
 
     
+
     @Post()
     @ApiOperation({ summary: "Valid the credentials whether from dashboard or public auth and confirm login to Hydra" })
     async postLogin(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {    

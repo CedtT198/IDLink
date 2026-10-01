@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, Get, Inject, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
@@ -7,11 +7,14 @@ import { SessionStoreService } from "./redis/session-store.service";
 import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
+import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
 
 @ApiTags('Oauth2')
 @Controller('oauth2')
 export class OauthController {
     constructor(
+        @Inject(HYDRA_DEVELOPER_SERVICE) private readonly hydraDeveloper: HydraAdminService,
+        @Inject(HYDRA_PUBLIC_SERVICE) private readonly hydraPublic: HydraAdminService,
         private readonly sessionStore: SessionStoreService,
         private readonly hydraAdminService: HydraAdminService,
         private readonly appService: ApplicationsService
@@ -26,6 +29,9 @@ export class OauthController {
         @Res() res: Response
     ) {
         console.log("AUTHORIZE CALLED");
+
+        const app = await this.appService.validateApp(clientId); 
+        const hydra = app.name === 'admin-app' ? this.hydraDeveloper : this.hydraPublic;
         await this.appService.validateApp(clientId);
 
         const verifier = generateRandomString(32);
@@ -42,18 +48,27 @@ export class OauthController {
         const options = { ttlSeconds: 600 };
 
         await this.sessionStore.set(sessionId, sessionData, options);
-        
         res.cookie('idlink_session', sessionId, { httpOnly: true, secure: process.env.NODE_ENV === 'prod', sameSite: 'lax', maxAge: 600_000 });
 
-        const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ clientId, redirectUri,  state, challenge});
-        // const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
+        const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
         return res.redirect(hydraAuthUrl);
     }
 
-
-    @Get('internal-callback')
+    @Get('developer/oauth2/internal-callback')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
-    async internalCallback(
+    async callbackDeveloper(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
+        return this.handleCallback(this.hydraDeveloper, code, state, req, res);
+    }
+
+    @Get('public/oauth2/internal-callback')
+    @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
+    async callbackPublic(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
+        return this.handleCallback(this.hydraPublic, code, state, req, res);
+    }
+
+    private async handleCallback(
+        hydra: HydraAdminService,
+        state: string,
         @Query('code') hydraCode: string,
         @Req() req: Request,
         @Res() res: Response
