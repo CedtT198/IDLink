@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { HYDRA_DEVELOPER_CONFIG, HYDRA_PUBLIC_CONFIG, HydraAdminService } from './hydra-admin.service';
 
 export const HYDRA_DEVELOPER_SERVICE = Symbol('HYDRA_DEVELOPER_SERVICE');

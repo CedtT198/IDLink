@@ -3,8 +3,6 @@ import { ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import { ApplicationsService, CreateApplicationResult } from "./applications.service";
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { UpdateApplicationDto } from './dto/update-application.dto';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
 import { ApplicationTypeService } from './type/application-type.service';
 import { Application, ApplicationWithType } from './applications.schema';
 import { ApplicationType } from './type/application-type.schema';
@@ -12,9 +10,9 @@ import { toApiResponse } from '../utils/serialize-dates.util';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('Applications')
-@UseGuards(HydraIntrospectionGuard, RolesGuard)
 @Controller('applications')
 export class ApplicationsController{
     constructor(
@@ -23,7 +21,7 @@ export class ApplicationsController{
     ) {}
 
     @Post()
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Create an application' })
     async create(
@@ -34,7 +32,7 @@ export class ApplicationsController{
     }
 
     @Get()
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all applications in a give tenant' })
     async findAll(@CurrentTenant() idTenant: string): Promise<ApplicationWithType[]> {
@@ -43,6 +41,7 @@ export class ApplicationsController{
     }
     
     @Get('types')
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all application types' })
     async findAllTypes(): Promise<ApplicationType[]> {
@@ -51,7 +50,6 @@ export class ApplicationsController{
     }
 
     @Get(':id')
-    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get application by ID' })
     async findById(
         @Param('id', ParseUUIDPipe) idApp: string,
@@ -62,7 +60,7 @@ export class ApplicationsController{
     }
 
     @Patch(':id')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one application by his ID' })
     async update(
         @Param('id', ParseUUIDPipe) id: string,
@@ -74,7 +72,7 @@ export class ApplicationsController{
     }
 
     @Delete(':id')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Delete one application by his ID' })
     async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
         return await this.applicationsService.deleteForActor(id, actor);

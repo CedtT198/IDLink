@@ -12,9 +12,12 @@ import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.mo
 @Controller()
 export class ConsentController {
     constructor(
-        @Inject(HYDRA_DEVELOPER_SERVICE) private readonly hydraDeveloper: HydraAdminService,
-        @Inject(HYDRA_PUBLIC_SERVICE) private readonly hydraPublic: HydraAdminService,
-        private readonly hydraAdmin: HydraAdminService,
+        @Inject(HYDRA_DEVELOPER_SERVICE)
+        private readonly hydraDeveloper: HydraAdminService,
+        
+        @Inject(HYDRA_PUBLIC_SERVICE)
+        private readonly hydraPublic: HydraAdminService,
+
         private readonly rolesService: RolesService,
         private readonly usersService: UsersService,
         private readonly devService: DevelopersService,
@@ -33,9 +36,9 @@ export class ConsentController {
         return this.handleGetConsent(this.hydraPublic, challenge, res);
     }
 
-    private async handleGetConsent(hydra: HydraAdminService, challenge: string, @Res() res: Response) {
+    private async handleGetConsent(hydra: HydraAdminService, challenge: string, res: Response) {
         console.log("GET CONSENT CALLED");
-        const consentRequest = await this.hydraAdmin.getConsentRequest(challenge);
+        const consentRequest = await hydra.getConsentRequest(challenge);
 
         // SSO
         // if (consentRequest.skip) {
@@ -71,7 +74,7 @@ export class ConsentController {
             };
             const accessTokenClaims = { identityType: 'developer' };
 
-            const { redirect_to } = await this.hydraAdmin.acceptConsentRequest(
+            const { redirect_to } = await hydra.acceptConsentRequest(
                 challenge,
                 consentRequest.requested_scope,
                 idTokenClaims,
@@ -131,7 +134,7 @@ export class ConsentController {
         };
         const accessTokenClaims = { identityType: 'user', idTenant, roles };
 
-        const { redirect_to } = await this.hydraAdmin.acceptConsentRequest(
+        const { redirect_to } = await hydra.acceptConsentRequest(
             challenge,
             consentRequest.requested_scope,
             idTokenClaims,

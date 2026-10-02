@@ -1,5 +1,4 @@
 import { Body, Controller, Param, ParseUUIDPipe, Post, Get, UseGuards, UsePipes } from "@nestjs/common";
-import { HydraIntrospectionGuard } from "../../auth/guards/hydra-introspection.guard";
 import { ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import { LoginDesignService } from "./login-design.service";
 import { LoginDesign } from "./login-design.schema";
@@ -8,6 +7,7 @@ import { type AuthenticatedActor, CurrentActor } from "../../auth/decorator/curr
 import { toApiResponse } from "../../utils/serialize-dates.util";
 import { SkipTenantCheck, TenantGuard, TenantSource } from "../../auth/guards/tenant.guard";
 import { CurrentTenant } from "../../auth/decorator/current-tenant.decorator";
+import { HydraDeveloperIntrospectionGuard } from "../../auth/guards/hydra-developer-introspection.guard";
 
 @ApiTags('Login Design')
 @Controller('login-design')
@@ -15,7 +15,7 @@ export class LoginDesignController {
     constructor(private readonly loginDesignService: LoginDesignService) {}
 
     @Post(':id')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Create or Update the end-user login design ' })

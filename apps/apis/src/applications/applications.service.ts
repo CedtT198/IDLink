@@ -10,6 +10,7 @@ import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { LogsService } from '../logs/logs.service';
 import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 import { applicationTypes } from './type/application-type.schema';
+import { HYDRA_DEVELOPER_SERVICE } from '../hydra/hydra.module';
 
 export interface CreateApplicationResult {
     application: ApplicationRow;
@@ -19,8 +20,12 @@ export interface CreateApplicationResult {
 @Injectable()
 export class ApplicationsService {
     constructor(
-        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        @Inject(DRIZZLE)
+        private readonly db: DrizzleDB,
+        
+        @Inject(HYDRA_DEVELOPER_SERVICE)
         private readonly hydraService: HydraAdminService,
+        
         private readonly logsService: LogsService,
         private readonly devTenantService: DevelopersTenantService,
     ) {}

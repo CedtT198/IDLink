@@ -6,11 +6,11 @@ import { Log } from './logs.schema';
 import { PaginatedResult } from '../utils/paginated-results';
 import { toApiResponse } from '../utils/serialize-dates.util';
 import { ApiPaginatedResponse } from '../utils/api-paginated-response.decorator';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 import { TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('Logs')
 @Controller('logs')
@@ -19,7 +19,7 @@ export class LogsController {
 
     // all tenant logs, doesn't matter who did the action
     @Get('all')
-    @UseGuards(HydraIntrospectionGuard, RolesGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, RolesGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all the logs paginated based on given filter(s)' })
     @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
@@ -35,7 +35,7 @@ export class LogsController {
     @Get()
     @ApiOperation({ summary: 'Get paginated list of a given user logs based on given filter(s)' })
     @ApiPaginatedResponse(Log)
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
     @ApiPaginatedResponse(Log)
@@ -53,7 +53,7 @@ export class LogsController {
     }
 
     @Get(':id')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get details of one log' })
     findOne(@Param('id', ParseUUIDPipe) idLog: string, @CurrentActor() actor: AuthenticatedActor): Promise<Log> {
         const result = this.logsService.findOneForActor(idLog, actor);

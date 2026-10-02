@@ -3,10 +3,10 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApplicationConnectionsService } from './application-connections.service';
 import { ApplicationConnection, ApplicationConnectionWithProvider } from './application-connections.schema';
 import { toApiResponse } from '../../utils/serialize-dates.util';
-import { HydraIntrospectionGuard } from '../../auth/guards/hydra-introspection.guard';
 import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/current-actor.decorator';
 import { ApplicationsService } from '../applications.service';
 import { CreateApplicationConnectionDto } from './dto/create-application-connections.dto';
+import { HydraDeveloperIntrospectionGuard } from '../../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('Application connections')
 @Controller('application')
@@ -17,19 +17,16 @@ export class ApplicationConnectionsController {
     ) {}
 
     @Get('connections/:idApplication')
-    @UseGuards(HydraIntrospectionGuard)
     @ApiOperation({ summary: 'Get all application connections by application ID' })
     async findAllByIdApplication(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,
-        @CurrentActor() actor: AuthenticatedActor
     ): Promise<ApplicationConnectionWithProvider[]> {
-        await this.appService.assertOwnedByActor(idApplication, actor);
         const result = this.applicationConnectionsService.findAllByIdApplication(idApplication);
         return toApiResponse<Promise<ApplicationConnectionWithProvider[]>>(result);
     }
 
     @Post('connections')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create an application connection' })
     async create(
         @Body() dto: CreateApplicationConnectionDto,
@@ -41,7 +38,7 @@ export class ApplicationConnectionsController {
     }
     
     @Delete('connections/:idApplication/:idExternalProviders')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Delete an application connection' })
     async delete(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,

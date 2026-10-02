@@ -3,6 +3,7 @@ export interface AuthorizeSession {
     developerClientId: string;
     developerRedirectUri: string;
     developerState: string;
+    hydraState: string;
 }
 
 export interface CodeSession {

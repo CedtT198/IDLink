@@ -13,10 +13,13 @@ import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.mo
 @Controller('oauth2')
 export class OauthController {
     constructor(
-        @Inject(HYDRA_DEVELOPER_SERVICE) private readonly hydraDeveloper: HydraAdminService,
-        @Inject(HYDRA_PUBLIC_SERVICE) private readonly hydraPublic: HydraAdminService,
+        @Inject(HYDRA_DEVELOPER_SERVICE)
+        private readonly hydraDeveloper: HydraAdminService,
+        
+        @Inject(HYDRA_PUBLIC_SERVICE)
+        private readonly hydraPublic: HydraAdminService,
+
         private readonly sessionStore: SessionStoreService,
-        private readonly hydraAdminService: HydraAdminService,
         private readonly appService: ApplicationsService
     ) {}
 
@@ -44,13 +47,14 @@ export class OauthController {
             developerClientId: clientId,
             developerRedirectUri: redirectUri,
             developerState,
+            hydraState: state,
         };
         const options = { ttlSeconds: 600 };
 
         await this.sessionStore.set(sessionId, sessionData, options);
         res.cookie('idlink_session', sessionId, { httpOnly: true, secure: process.env.NODE_ENV === 'prod', sameSite: 'lax', maxAge: 600_000 });
 
-        const hydraAuthUrl = this.hydraAdminService.buildAuthorizeUrl({ state, challenge});
+        const hydraAuthUrl = hydra.buildAuthorizeUrl({ state, challenge});
         return res.redirect(hydraAuthUrl);
     }
 
@@ -66,27 +70,23 @@ export class OauthController {
         return this.handleCallback(this.hydraPublic, code, state, req, res);
     }
 
-    private async handleCallback(
-        hydra: HydraAdminService,
-        state: string,
-        @Query('code') hydraCode: string,
-        @Req() req: Request,
-        @Res() res: Response
-    ) {
+    private async handleCallback(hydra: HydraAdminService, state: string, hydraCode: string, req: Request, res: Response) {
         console.log("INTERNAL CALLBACK");
 
         const sessionId = req.cookies['idlink_session'];
-        if (!sessionId) {
-            throw new UnauthorizedException('Login session expired. Please try again');
-        }
+        if (!sessionId) throw new UnauthorizedException('Login session expired. Please try again');
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);
-        if (!session) {
-            throw new UnauthorizedException('Cannot find login session or has expired.');
+        if (!session) throw new UnauthorizedException('Cannot find login session or has expired.');
+
+        if (state !== session.hydraState) {
+            await this.sessionStore.delete(sessionId);
+            res.clearCookie('idlink_session');
+            throw new UnauthorizedException('Invalid state parameter.');
         }
 
         // Exchange the hydra code for the real tokens - With the PKCE
-        const hydraTokens = await this.hydraAdminService.exchangeCode({
+        const hydraTokens = await hydra.exchangeCode({
             code: hydraCode,
             codeVerifier: session.verifier,
         });
@@ -97,7 +97,6 @@ export class OauthController {
             hydraTokens,
             developerClientId: session.developerClientId
         };
-
         await this.sessionStore.set(`code:${idlinkCode}`, codeSession, { ttlSeconds: 60 });
         await this.sessionStore.delete(sessionId);
         res.clearCookie('idlink_session');

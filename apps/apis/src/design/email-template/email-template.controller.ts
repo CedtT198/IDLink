@@ -1,5 +1,4 @@
 import { Body, Controller, Post, Get, UseGuards } from "@nestjs/common";
-import { HydraIntrospectionGuard } from "../../auth/guards/hydra-introspection.guard";
 import { ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import { EmailTemplate } from "./email-template.schema";
 import { UpsertEmailTemplateDto } from "./upsert-email-template.dto";
@@ -8,6 +7,7 @@ import { toApiResponse } from "../../utils/serialize-dates.util";
 import { EmailTemplateService } from "./email-template.service";
 import { TenantGuard, TenantSource } from "../../auth/guards/tenant.guard";
 import { CurrentTenant } from "../../auth/decorator/current-tenant.decorator";
+import { HydraDeveloperIntrospectionGuard } from "../../auth/guards/hydra-developer-introspection.guard";
 
 @ApiTags('Email Template')
 @Controller('email-template')
@@ -15,7 +15,7 @@ export class EmailTemplateController {
     constructor(private readonly emailTemplateService: EmailTemplateService) {}
 
     @Post(':id')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: 'Create or Update the email template design' })
@@ -30,7 +30,7 @@ export class EmailTemplateController {
     }
     
     @Get(':id')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: "Get email template design by ID tenant" })

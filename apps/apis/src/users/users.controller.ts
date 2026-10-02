@@ -1,10 +1,9 @@
-import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req, ForbiddenException } from '@nestjs/common';
+import { Body, Controller, UseGuards, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, NotFoundException, Req, ForbiddenException, BadRequestException, Inject } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiQuery } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { SignupDto } from './dto/signup.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CredentialsService } from '../credentials/credentials.service';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { RolesService } from '../roles/roles.service';
 import { User } from './users.schema';
@@ -23,11 +22,18 @@ import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 import { ApplicationsService } from '../applications/applications.service';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
 import { TenantsService } from '../tenants/tenants.service';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { HydraAnyIntrospectionGuard } from '../auth/guards/hydra-any-introspection.guard';
+import { RequestUser } from '../auth/guards/hydra-introspection.util';
+import { HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
 
 @ApiTags('User & dev')
 @Controller()
 export class UsersController {
     constructor(
+        @Inject(HYDRA_PUBLIC_SERVICE)
+        private readonly hydraPublic: HydraAdminService,
+
         private readonly credentialsService: CredentialsService,
         private readonly usersService: UsersService,
         private readonly devService: DevelopersService,
@@ -37,16 +43,15 @@ export class UsersController {
         private readonly passwordResetService: PasswordResetService,
         private readonly appService: ApplicationsService,
         private readonly tenantService: TenantsService,
-        private readonly hydraAdmin: HydraAdminService,
     ) {}
 
     @Get('users/me')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraAnyIntrospectionGuard)
     @ApiOperation({ summary: 'Get the current authenticated identity (user or developer)' })
-    async getCurrentIdentity(@Req() req: Request & { user: { idUser: string; scope: string[]; identityType: 'user' | 'developer' } }) {
+    async getCurrentIdentity(@Req() req: Request & { user: RequestUser }) {
         console.log("GET CURRENT USER CALLED");
 
-        const { idUser, identityType } = req.user;
+        const { idUser, identityType, clientId } = req.user;
         console.log('identity: '+identityType)
 
         if (identityType === 'developer') {
@@ -72,11 +77,7 @@ export class UsersController {
         const foundUser = await this.usersService.findById(idUser);
         if (!foundUser) throw new NotFoundException('User not found.');
 
-        const roles = (await this.rolesService.getRolesForUser(
-            foundUser.idUser,
-            process.env.HYDRA_CLIENT_ID ?? '',
-        )) ?? [];
-
+        const roles = (await this.rolesService.getRolesForUser( foundUser.idUser, clientId ?? '')) ?? [];
         return {
             type: 'user' as const,
             id: foundUser.idUser,
@@ -141,8 +142,8 @@ export class UsersController {
     }
     
     @Patch('developers/:id')
-    @UseGuards(HydraIntrospectionGuard, RolesGuard)
-    @ApiOperation({ summary: 'Edit one user' })
+    @UseGuards(HydraDeveloperIntrospectionGuard, RolesGuard)
+    @ApiOperation({ summary: 'Edit dev ' })
     async updateDev(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() dto: UpdateUserDto,
@@ -163,30 +164,30 @@ export class UsersController {
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Create a new user with email+password' })
     async createEndUser(@Query('login_challenge') challenge: string, @Body() dto: SignupDto): Promise<User>  {
-        console.log('Signup new developer user');
+        console.log('Signup new user');
 
-        const loginRequest = await this.hydraAdmin.getLoginRequest(challenge);
+        let loginRequest;
+        try {
+            loginRequest = await this.hydraPublic.getLoginRequest(challenge);
+        } catch (error) {
+            console.error('Invalid or foreign login_challenge on signup:', error);
+            throw new BadRequestException('Invalid or expired login challenge.');
+        }
 
         const app = await this.appService.findByClientId(loginRequest.client.client_id);
         const tenant = await this.tenantService.findById(app.idTenant);
-
-        // if (tenant.useMfaPhoneMessage) {
-        //     // send phone message verification code
-        // }
 
         const user = await this.usersService.create(dto);
         await this.credentialsService.setUserPassword(user.idUser, dto.password);
         await this.usersAppService.create({idApplication: app.idApplication, idUser: user.idUser});
 
-        if (tenant.useMfaMail) {
-            await this.emailVerificationService.sendConfirmationEmail({
-                kind: 'end-user',
-                id: user.idUser,
-                email: user.email!,
-                firstName: user.firstName,
-                name: user.name,
-            });
-        }
+        // await this.emailVerificationService.sendConfirmationEmail({
+        //     kind: 'end-user',
+        //     id: user.idUser,
+        //     email: user.email!,
+        //     firstName: user.firstName,
+        //     name: user.name,
+        // });
 
         console.log('User created successfuly.');
         return toApiResponse<User>(user);
@@ -207,7 +208,7 @@ export class UsersController {
     }
 
     @Get('end-users')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
     @ApiOperation({ summary: 'Get list of all end-users in tenant' })
@@ -217,8 +218,7 @@ export class UsersController {
     }
 
     @Get('end-users/:id')
-    @UseGuards(HydraIntrospectionGuard)
-    @UseGuards(HydraIntrospectionGuard, RolesGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get one end-user by his ID' })
     async findById(
         @Param('id', ParseUUIDPipe) id: string,
@@ -233,7 +233,7 @@ export class UsersController {
     }
 
     @Patch('end-users/:id')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one user' })
     async update(
         @Param('id', ParseUUIDPipe) id: string,
@@ -245,12 +245,13 @@ export class UsersController {
     }
 
     @Delete('end-users/:id')
-    @UseGuards(HydraIntrospectionGuard)
-    // @Roles('owner', 'developer')
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })
     async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
         console.log("DELETE USER CALLED");
         return await this.usersService.deleteForActor(id, actor);
     }
+
+    // block
 }

@@ -54,10 +54,11 @@ interface HydraRedirect {
 
 interface HydraIntrospectionExt {
     identityType?: 'user' | 'developer';
+    idTenant?: string;
     roles?: string[];
 }
 
-interface HydraIntrospection {
+export interface HydraIntrospection {
     ext?: HydraIntrospectionExt;
     active: boolean;
     sub?: string;
