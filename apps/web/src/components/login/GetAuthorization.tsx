@@ -8,20 +8,6 @@ export function GetAuthorization() {
     const [searchParams] = useSearchParams();
     const error = searchParams.get('error');
     
-    const state = "state";
-
-    const authorizeUrl = `${import.meta.env.VITE_API_URL}/oauth2/authorize?${new URLSearchParams({
-        client_id: import.meta.env.VITE_CLIENT_ID,
-        redirect_uri: `${import.meta.env.VITE_FRONT_URL}/login-callback`,
-        state: state,
-    }).toString()}`;
-
-    const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-    useEffect(() => {
-        if (isAuthenticated) return;
-        window.location.href = authorizeUrl;
-    }, []);
-    
     if (error) {
         return (
             <ErrorPage
@@ -30,6 +16,21 @@ export function GetAuthorization() {
                 message={error}
             />
         );
+    }
+    else {
+        const state = "state";
+
+        const authorizeUrl = `${import.meta.env.VITE_API_URL}/oauth2/authorize?${new URLSearchParams({
+            client_id: import.meta.env.VITE_CLIENT_ID,
+            redirect_uri: `${import.meta.env.VITE_FRONT_URL}/login-callback`,
+            state: state,
+        }).toString()}`;
+
+        const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+        useEffect(() => {
+            if (isAuthenticated) return;
+            window.location.href = authorizeUrl;
+        }, []);
     }
 
     return <LoadingScreen />

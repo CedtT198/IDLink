@@ -32,7 +32,7 @@ export function LoginCallback() {
             },
             onError: (err) => {
                 console.error('Error trying to get tokens', err);
-                navigate('/login?error=token_exchange_failed');
+                navigate(`/login?error=${encodeURIComponent(String(err))}`);
             },
         },
     });
@@ -44,7 +44,7 @@ export function LoginCallback() {
         const code = searchParams.get('code') ?? '';
 
         if (!code) {
-            navigate('/login?error=missing_code');
+            navigate('/login?error=Missing code');
             return;
         }
 

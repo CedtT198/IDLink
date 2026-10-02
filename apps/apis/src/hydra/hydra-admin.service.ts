@@ -67,8 +67,6 @@ export interface HydraIntrospection {
     exp?: number;
 }
 
-
-
 export interface HydraInstanceConfig {
     adminUrl: string;
     publicUrl: string;
@@ -77,28 +75,13 @@ export interface HydraInstanceConfig {
     redirectUri: string;
 }
 
-export const HYDRA_DEVELOPER_CONFIG: HydraInstanceConfig = {
-    adminUrl: process.env.HYDRA_DEVELOPER_ADMIN_URL!,
-    publicUrl: process.env.HYDRA_DEVELOPER_PUBLIC_URL!,
-    clientId: process.env.HYDRA_DEVELOPER_CLIENT_ID!,
-    clientSecret: process.env.HYDRA_DEVELOPER_CLIENT_SECRET!,
-    redirectUri: process.env.HYDRA_DEVELOPER_REDIRECT_URI!,
-};
-
-export const HYDRA_PUBLIC_CONFIG: HydraInstanceConfig = {
-    adminUrl: process.env.HYDRA_PUBLIC_ADMIN_URL!,
-    publicUrl: process.env.HYDRA_PUBLIC_PUBLIC_URL!,
-    clientId: process.env.HYDRA_PUBLIC_CLIENT_ID!,
-    clientSecret: process.env.HYDRA_PUBLIC_CLIENT_SECRET!,
-    redirectUri: process.env.HYDRA_PUBLIC_REDIRECT_URI!,
-};
-
 
 @Injectable()
 export class HydraAdminService {
     private oauth2Api: OAuth2Api;
     
     constructor(private readonly hydraConfig: HydraInstanceConfig) {
+        console.log('HYDRA CONFIG: ', hydraConfig);
         this.oauth2Api = new OAuth2Api(
             new Configuration({
                 basePath: this.hydraConfig.adminUrl,

@@ -21,7 +21,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ConsentControllerGetConsentParams
+  ConsentControllerGetConsentDeveloperParams,
+  ConsentControllerGetConsentPublicParams
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -47,14 +48,14 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token
  */
-export const consentControllerGetConsent = (
-    params: ConsentControllerGetConsentParams,
+export const consentControllerGetConsentDeveloper = (
+    params: ConsentControllerGetConsentDeveloperParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/consent`, method: 'GET',
+      {url: `/developer/consent`, method: 'GET',
         params, signal
     },
       );
@@ -63,69 +64,162 @@ export const consentControllerGetConsent = (
 
 
 
-export const getConsentControllerGetConsentQueryKey = (params?: ConsentControllerGetConsentParams,) => {
+export const getConsentControllerGetConsentDeveloperQueryKey = (params?: ConsentControllerGetConsentDeveloperParams,) => {
     return [
-    `/consent`, ...(params ? [params] : [])
+    `/developer/consent`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getConsentControllerGetConsentQueryOptions = <TData = Awaited<ReturnType<typeof consentControllerGetConsent>>, TError = unknown>(params: ConsentControllerGetConsentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData>>, }
+export const getConsentControllerGetConsentDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError = unknown>(params: ConsentControllerGetConsentDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getConsentControllerGetConsentQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getConsentControllerGetConsentDeveloperQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof consentControllerGetConsent>>> = ({ signal }) => consentControllerGetConsent(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>> = ({ signal }) => consentControllerGetConsentDeveloper(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ConsentControllerGetConsentQueryResult = NonNullable<Awaited<ReturnType<typeof consentControllerGetConsent>>>
-export type ConsentControllerGetConsentQueryError = unknown
+export type ConsentControllerGetConsentDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>>
+export type ConsentControllerGetConsentDeveloperQueryError = unknown
 
 
-export function useConsentControllerGetConsent<TData = Awaited<ReturnType<typeof consentControllerGetConsent>>, TError = unknown>(
- params: ConsentControllerGetConsentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData>> & Pick<
+export function useConsentControllerGetConsentDeveloper<TData = Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError = unknown>(
+ params: ConsentControllerGetConsentDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof consentControllerGetConsent>>,
+          Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof consentControllerGetConsent>>
+          Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConsentControllerGetConsent<TData = Awaited<ReturnType<typeof consentControllerGetConsent>>, TError = unknown>(
- params: ConsentControllerGetConsentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData>> & Pick<
+export function useConsentControllerGetConsentDeveloper<TData = Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError = unknown>(
+ params: ConsentControllerGetConsentDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof consentControllerGetConsent>>,
+          Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof consentControllerGetConsent>>
+          Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useConsentControllerGetConsent<TData = Awaited<ReturnType<typeof consentControllerGetConsent>>, TError = unknown>(
- params: ConsentControllerGetConsentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData>>, }
+export function useConsentControllerGetConsentDeveloper<TData = Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError = unknown>(
+ params: ConsentControllerGetConsentDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token
  */
 
-export function useConsentControllerGetConsent<TData = Awaited<ReturnType<typeof consentControllerGetConsent>>, TError = unknown>(
- params: ConsentControllerGetConsentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsent>>, TError, TData>>, }
+export function useConsentControllerGetConsentDeveloper<TData = Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError = unknown>(
+ params: ConsentControllerGetConsentDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getConsentControllerGetConsentQueryOptions(params,options)
+  const queryOptions = getConsentControllerGetConsentDeveloperQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token
+ */
+export const consentControllerGetConsentPublic = (
+    params: ConsentControllerGetConsentPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/public/consent`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getConsentControllerGetConsentPublicQueryKey = (params?: ConsentControllerGetConsentPublicParams,) => {
+    return [
+    `/public/consent`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getConsentControllerGetConsentPublicQueryOptions = <TData = Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError = unknown>(params: ConsentControllerGetConsentPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getConsentControllerGetConsentPublicQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>> = ({ signal }) => consentControllerGetConsentPublic(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ConsentControllerGetConsentPublicQueryResult = NonNullable<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>>
+export type ConsentControllerGetConsentPublicQueryError = unknown
+
+
+export function useConsentControllerGetConsentPublic<TData = Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError = unknown>(
+ params: ConsentControllerGetConsentPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof consentControllerGetConsentPublic>>,
+          TError,
+          Awaited<ReturnType<typeof consentControllerGetConsentPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useConsentControllerGetConsentPublic<TData = Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError = unknown>(
+ params: ConsentControllerGetConsentPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof consentControllerGetConsentPublic>>,
+          TError,
+          Awaited<ReturnType<typeof consentControllerGetConsentPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useConsentControllerGetConsentPublic<TData = Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError = unknown>(
+ params: ConsentControllerGetConsentPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token
+ */
+
+export function useConsentControllerGetConsentPublic<TData = Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError = unknown>(
+ params: ConsentControllerGetConsentPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof consentControllerGetConsentPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getConsentControllerGetConsentPublicQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

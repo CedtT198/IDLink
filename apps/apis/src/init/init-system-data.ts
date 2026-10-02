@@ -76,7 +76,7 @@ async function bootstrap() {
     
     const password = 'admin';
     const credService = app.get(CredentialsService);
-    credService.setDevPassword(dev.idDeveloper, password);
+    await credService.setDevPassword(dev.idDeveloper, password);
     console.log('Done.\n');
     
     console.log('Creation of tenant admin...');

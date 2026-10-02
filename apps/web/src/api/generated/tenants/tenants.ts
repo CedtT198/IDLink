@@ -560,7 +560,7 @@ export function useTenantsControllerGetCurrentTenant<TData = Awaited<ReturnType<
 
 
 /**
- * @summary Get all tenants for user by his ID
+ * @summary Get all tenants for developer by his ID
  */
 export const tenantsControllerFindAllDevTenants = (
     id: string,
@@ -631,7 +631,7 @@ export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all tenants for user by his ID
+ * @summary Get all tenants for developer by his ID
  */
 
 export function useTenantsControllerFindAllDevTenants<TData = Awaited<ReturnType<typeof tenantsControllerFindAllDevTenants>>, TError = unknown>(

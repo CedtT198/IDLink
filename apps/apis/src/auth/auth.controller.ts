@@ -132,7 +132,7 @@ export class AuthController {
     // }
 
     private resolveIdentityType(clientId: string): IdentityType {
-        return clientId === process.env.HYDRA_CLIENT_ID ? 'developer' : 'user';
+        return clientId === process.env.HYDRA_DEVELOPER_CLIENT_ID ? 'developer' : 'user';
     }
 
     private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string> {
@@ -291,25 +291,39 @@ export class AuthController {
         @Query('code') code: string,
         @Res({ passthrough: true }) res: Response
     ) {
-        console.log("AUTH TOKEN CALLED");
-        const clientSecret = process.env.HYDRA_CLIENT_SECRET;
-        const token = await this.oauthController.token({clientId, clientSecret: clientSecret!, code});
-        
-        console.log(token.refreshToken);
-        res.cookie('refresh_token', token.refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            path: '/auth/token/refresh',
-            maxAge: 7 * 24 * 3600 * 1000,
-        });
+        try {
+            console.log("AUTH TOKEN CALLED");
+            
+            const identityType = this.resolveIdentityType(clientId);
+            console.log(identityType);
+            
+            const isDeveloper = identityType === 'developer';
+            const clientSecret = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_SECRET! : process.env.HYDRA_PUBLIC_CLIENT_SECRET!;
+            const cookieName = isDeveloper ? 'dev_refresh_token' : 'user_refresh_token';
+            const cookiePath = isDeveloper ? '/developer/auth/token/refresh' : '/public/auth/token/refresh';
 
-        return {
-            accessToken: token.accessToken,
-            idToken: token.idToken,
-            tokenType: token.tokenType,
-            expiresIn: token.expiresIn,
-        };
+            const token = await this.oauthController.token({clientId, clientSecret: clientSecret, code});
+            
+            console.log(token.refreshToken);
+            res.cookie(cookieName, token.refreshToken, {
+                httpOnly: true,
+                secure: true,
+                sameSite: 'strict',
+                path: cookiePath,
+                maxAge: 7 * 24 * 3600 * 1000,
+            });
+
+            return {
+                accessToken: token.accessToken,
+                idToken: token.idToken,
+                tokenType: token.tokenType,
+                expiresIn: token.expiresIn,
+            };
+        }
+        catch(err: any) {
+            console.error('Error in token exchange:', err);
+            throw new UnauthorizedException('Token exchange failed.');
+        }
     }
 
 
@@ -401,6 +415,8 @@ export class AuthController {
         try {
             const loginRequest = await hydra.getLoginRequest(challenge);
             const clientId = loginRequest.client.client_id;
+            console.error('CLIENT ID: ', clientId);
+
             const actualIdentityType = this.resolveIdentityType(clientId);
 
             if (actualIdentityType !== expectedIdentityType) {
