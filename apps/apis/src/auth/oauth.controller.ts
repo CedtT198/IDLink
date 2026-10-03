@@ -8,6 +8,7 @@ import { ApplicationsService } from "../applications/applications.service";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
+import { resolveIdentityType } from "./auth.controller";
 
 @ApiTags('Oauth2')
 @Controller()
@@ -33,8 +34,9 @@ export class OauthController {
     ) {
         console.log("AUTHORIZE CALLED");
 
-        const app = await this.appService.validateApp(clientId); 
-        const hydra = app.name === 'admin-app' ? this.hydraDeveloper : this.hydraPublic;
+        await this.appService.validateApp(clientId); 
+        const identityType = resolveIdentityType(clientId);
+        const hydra = identityType === 'developer' ? this.hydraDeveloper : this.hydraPublic;
 
         const verifier = generateRandomString(32);
         const challenge = await generateCodeChallenge(verifier);

@@ -61,11 +61,11 @@ export class ApplicationsController{
         return toApiResponse<Promise<Application>>(result);
     }
     
-    @Get(':id')
-    @UseGuards(HydraDeveloperIntrospectionGuard)
+    @Get('public/:id')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get application by ID (public)' })
     async publicFindById(@Param('id', ParseUUIDPipe) idApp: string): Promise<Application> {
+        console.log('PUBLIC FIND BY ID CALLED');
         const result = await this.applicationsService.findById(idApp);
         return toApiResponse<Promise<Application>>(result);
     }

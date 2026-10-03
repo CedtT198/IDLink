@@ -30,7 +30,10 @@ async function bootstrap() {
     app.use(cookieParser());
     
     app.enableCors({
-        origin: process.env.DASHBOARD_FRONT_URL ,
+        origin: [
+            process.env.DASHBOARD_FRONT_URL,
+            process.env.PUBLIC_AUTH_FRONT_URL,
+        ],
         credentials: true,
     });
     

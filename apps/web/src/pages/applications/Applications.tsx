@@ -24,7 +24,7 @@ export function Applications() {
                 </div>
                 <CreateButton/>
             </div>
-            <p className="text-muted">Setup a mobile, web or IoT application to use Auth0 for authentication.</p>
+            <p className="text-muted">Setup a mobile, web or IoT application to use for authentication.</p>
             <hr />
 
             <div>

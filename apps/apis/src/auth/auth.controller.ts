@@ -15,6 +15,13 @@ import { UsersConnectionService } from "../connections/end-users/users-connectio
 import { DevelopersConnectionService } from "../connections/developers/developers-connection.service";
 import { AuthenticatedActor } from "./decorator/current-actor.decorator";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
+import { AuthorizeSession } from "./oauth-sessions.type";
+import { SessionStoreService } from "./redis/session-store.service";
+
+
+export function resolveIdentityType(clientId: string): IdentityType {
+    return clientId === process.env.HYDRA_DEVELOPER_CLIENT_ID ? 'developer' : 'user';
+}
 
 @ApiTags('Authentication')
 @Controller()
@@ -34,6 +41,7 @@ export class AuthController {
         private readonly userService: UsersService,
         private readonly devService: DevelopersService,
         private readonly logsService: LogsService,
+        private readonly sessionStore: SessionStoreService,
     ) {}
 
     @Get('developer/logout')
@@ -131,13 +139,14 @@ export class AuthController {
     //     return { success: true };
     // }
 
-    private resolveIdentityType(clientId: string): IdentityType {
-        return clientId === process.env.HYDRA_DEVELOPER_CLIENT_ID ? 'developer' : 'user';
-    }
-
     private async resolveTenantId(clientId: string, identityType: IdentityType): Promise<string> {
         // if (identityType === 'developer') return;
         return this.appService.findTenantIdByHydraClientId(clientId);
+    }
+    
+    private errorRedirectFor(identityType: IdentityType, errorCode: string): string {
+        const base = identityType === 'developer' ? process.env.DASHBOARD_FRONT_URL : process.env.PUBLIC_AUTH_FRONT_URL;
+        return `${base}/auth?error=${errorCode}`;
     }
 
     private async withPromptLogin(requestUrl: string): Promise<string> {
@@ -148,22 +157,33 @@ export class AuthController {
 
     @Get('developer/auth')
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
-    async getLoginDeveloper(@Query('login_challenge') challenge: string, @Res() res: Response) {
-        return this.handleGetLogin(this.hydraDeveloper, 'developer', challenge, res);
+    async getLoginDeveloper(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
+        return this.handleGetLogin(this.hydraDeveloper, 'developer', challenge, req, res);
     }
 
     @Get('public/auth')
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
-    async getLoginPublic(@Query('login_challenge') challenge: string, @Res() res: Response) {
-        return this.handleGetLogin(this.hydraPublic, 'user', challenge, res);
+    async getLoginPublic(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
+        return this.handleGetLogin(this.hydraPublic, 'user', challenge, req, res);
     }
 
-    private async handleGetLogin(hydra: HydraAdminService, identityType: IdentityType, challenge: string, res: Response) {
+    private async handleGetLogin(hydra: HydraAdminService, identityType: IdentityType, challenge: string, req: Request, res: Response) {
         console.log("GET LOGIN CALLED");
 
         const loginRequest = await hydra.getLoginRequest(challenge);
+        const sessionId = req.cookies?.['idlink_session'];
+        if (!sessionId) {
+            console.error('No idlink_session cookie found during getLogin.');
+            return res.redirect(this.errorRedirectFor(identityType, 'missing_session'));
+        }
+        
+        const authorizeSession = await this.sessionStore.get<AuthorizeSession>(sessionId);
+        if (!authorizeSession) {
+            console.error('idlink_session cookie present but session expired/not found.');
+            return res.redirect(this.errorRedirectFor(identityType, 'session_expired'));
+        }
+        const realClientId = authorizeSession.developerClientId;
 
-        // const identityType = this.resolveIdentityType(loginRequest.client.client_id);
         console.log("FROM GET LOGIN: "+identityType);
         if (loginRequest.skip) {            
             const subjectExists = identityType === 'developer'
@@ -176,7 +196,7 @@ export class AuthController {
             }
 
             console.log("SKIPPED");
-            const idTenant = await this.resolveTenantId(loginRequest.client.client_id, identityType);
+            const idTenant = await this.resolveTenantId(realClientId, identityType);
             const { redirect_to } = await hydra.acceptLoginRequest(challenge, loginRequest.subject, { context: { identityType, idTenant } });
             return res.redirect(redirect_to);
         }
@@ -194,9 +214,13 @@ export class AuthController {
 
         // Public end-user login
         console.log("LOGIN TO PUBLIC AUTH");
-        const idApp = (await this.appService.findByClientId(loginRequest.client.client_id)).idApplication;
+        const idApp = (await this.appService.findByClientId(realClientId)).idApplication;
         params.set('id_application', idApp);
-        return res.redirect(`${process.env.AUTH_FRONT_URL}/auth?${params.toString()}`);
+
+        const url = `${process.env.PUBLIC_AUTH_FRONT_URL}/auth?${params.toString()}`;
+        console.log(url);
+
+        return res.redirect(url);
     }
 
 
@@ -294,15 +318,16 @@ export class AuthController {
         try {
             console.log("AUTH TOKEN CALLED");
             
-            const identityType = this.resolveIdentityType(clientId);
+            const identityType = resolveIdentityType(clientId);
             console.log(identityType);
             
             const isDeveloper = identityType === 'developer';
+            const hydraClientId = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_ID! : process.env.HYDRA_PUBLIC_CLIENT_ID!;
             const clientSecret = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_SECRET! : process.env.HYDRA_PUBLIC_CLIENT_SECRET!;
             const cookieName = isDeveloper ? 'dev_refresh_token' : 'user_refresh_token';
             const cookiePath = isDeveloper ? '/developer/auth/token/refresh' : '/public/auth/token/refresh';
 
-            const token = await this.oauthController.token({clientId, clientSecret: clientSecret, code});
+            const token = await this.oauthController.token({clientId: hydraClientId, clientSecret: clientSecret, code});
             
             console.log(token.refreshToken);
             res.cookie(cookieName, token.refreshToken, {
@@ -332,7 +357,7 @@ export class AuthController {
     @ApiOperation({ summary: 'Revoke access or refresh token' })
     async revokeToken(@Body() dto: { clientId: string; token: string; tokenTypeHint?: 'access_token' | 'refresh_token' }, @Res({ passthrough: true }) res: Response) {
         await this.appService.validateApp(dto.clientId);
-        const identityType = this.resolveIdentityType(dto.clientId);
+        const identityType = resolveIdentityType(dto.clientId);
         const hydra = identityType === 'developer' ? this.hydraDeveloper : this.hydraPublic;
 
         if (dto.tokenTypeHint === 'refresh_token') {
@@ -417,7 +442,7 @@ export class AuthController {
             const clientId = loginRequest.client.client_id;
             console.error('CLIENT ID: ', clientId);
 
-            const actualIdentityType = this.resolveIdentityType(clientId);
+            const actualIdentityType = resolveIdentityType(clientId);
 
             if (actualIdentityType !== expectedIdentityType) {
                 console.error(`identityType mismatch: route=${expectedIdentityType}, resolved=${actualIdentityType}`);

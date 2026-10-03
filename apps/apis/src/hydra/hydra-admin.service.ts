@@ -173,7 +173,7 @@ export class HydraAdminService {
 
 
     buildAuthorizeUrl({ state, challenge }): string {
-        console.log("BUILD AUTHORIZE CALLED");
+        console.log("BUILD AUTHORIZE CALLED: "+ this.hydraConfig.clientId! + " "+ this.hydraConfig.redirectUri!);
         const params = new URLSearchParams({
             client_id: this.hydraConfig.clientId!,
             redirect_uri: this.hydraConfig.redirectUri!,
@@ -232,7 +232,14 @@ export class HydraAdminService {
 
 
     async getLoginRequest(challenge: string): Promise<HydraLoginRequest> {
-        return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
+            console.log('atp');
+        try {
+            return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
+        }
+        catch (error) {
+            console.log('atp getLoginRequest: ');
+            throw new GoneException('Login session expired, please refresh the page and try again.');
+        }
     }
 
 
@@ -247,10 +254,7 @@ export class HydraAdminService {
             );
         } catch (error) {
             console.log(error);
-            throw new GoneException({
-                error: 'login_challenge_expired',
-                message: 'Login session expired, please refresh the page and try again.',
-            });
+            throw new GoneException('Login session expired, please refresh the page and try again.');
         }
     }
 
@@ -299,21 +303,23 @@ export class HydraAdminService {
 
     async request<T>(method: string, path: string, body?: unknown, isFormEncoded = false,): Promise<T> {
         const res = await fetch(`${this.hydraConfig.adminUrl}${path}`, {
-        method,
-        headers: isFormEncoded
-            ? { 'Content-Type': 'application/x-www-form-urlencoded' }
-            : { 'Content-Type': 'application/json' },
-        body: body
-            ? isFormEncoded
-            ? (body as URLSearchParams)
-            : JSON.stringify(body)
-            : undefined,
-
+            method,
+            headers: isFormEncoded ? { 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/json' },
+            body: body ? isFormEncoded ? (body as URLSearchParams) : JSON.stringify(body) : undefined,
         });
 
         if (!res.ok) {
-            const errorBody = await res.text();
-            throw new HttpException(`Error Hydra Admin API: ${errorBody}`, res.status);
+            const errorText = await res.text();
+
+            let message = `Hydra Admin API request failed (status ${res.status}).`;
+            try {
+                const parsed = JSON.parse(errorText) as { error?: string; error_description?: string };
+                message = parsed.error_description ?? parsed.error ?? message;
+            } catch {
+                if (errorText) message = errorText;
+            }
+
+            throw new HttpException(message, res.status);
         }
         return res.json() as Promise<T>;
     }

@@ -17,6 +17,8 @@ import { externalProviders } from '../database/schemas';
 import { seedSubscriptionCatalog } from '../subscription/subscription.seed';
 import { mfa } from '../mfa/mfa.schema';
 import { length } from 'zod';
+import { HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
+import { HydraAdminService } from '../hydra/hydra-admin.service';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
@@ -102,6 +104,7 @@ async function bootstrap() {
     const [appType] = await db.select().from(applicationTypes);  
     
     const appService = app.get(ApplicationsService);
+    const hydraPublic = app.get<HydraAdminService>(HYDRA_PUBLIC_SERVICE);
     const actor: AuthenticatedActor = {
         type:"developer",
         id: dev.idDeveloper,
@@ -131,7 +134,7 @@ async function bootstrap() {
         idTenant: tenant.idTenant,
         idApplicationType: appType.idApplicationType
     });
-    result = await appService.create(appDto, actor);
+    result = await appService.create(appDto, actor, hydraPublic);
     console.log(result);
 
     console.log('Done. Copy the client_id and the client_secret of both applications above.\n');
