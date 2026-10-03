@@ -110,31 +110,4 @@ export class OauthController {
 
         return res.redirect(redirectUrl.toString());
     }
-    
-
-    @Post('oauth2/token')
-    @ApiOperation({ summary: 'Exchange the ory hydra code for the tokens' })
-    async token(@Body() dto: TokenDto) {
-        console.log("OAUTH2 TOKEN CALLED");
-        console.log("DTO: "+JSON.stringify(dto));
-        await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret);
-
-        const stored = await this.sessionStore.get<CodeSession>(`code:${dto.code}`);
-        console.log("STORED: "+JSON.stringify(stored));
-
-        if (!stored || stored.developerClientId !== dto.clientId) {
-            throw new UnauthorizedException('Invalid code or has expired.');
-        }
-        
-        console.log('avant return finale');
-        await this.sessionStore.delete(`code:${dto.code}`);
-
-        return {
-            accessToken: stored.hydraTokens.access_token,
-            refreshToken: stored.hydraTokens.refresh_token,
-            idToken: stored.hydraTokens.id_token,
-            tokenType: 'Bearer',
-            expiresIn: 3600,
-        };
-    }
 }

@@ -50,7 +50,7 @@ export function LoginCallback() {
 
         mutate({
             params: {
-                clientId: import.meta.env.VITE_CLIENT_ID,
+                // clientId: import.meta.env.VITE_CLIENT_ID,
                 code: code,
             },
         });

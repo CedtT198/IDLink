@@ -15,7 +15,7 @@ import { UsersConnectionService } from "../connections/end-users/users-connectio
 import { DevelopersConnectionService } from "../connections/developers/developers-connection.service";
 import { AuthenticatedActor } from "./decorator/current-actor.decorator";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
-import { AuthorizeSession } from "./oauth-sessions.type";
+import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { SessionStoreService } from "./redis/session-store.service";
 
 
@@ -310,24 +310,26 @@ export class AuthController {
     @Post('auth/token')
     @ApiOperation({ summary: 'Exchanges IDLink code for the tokens' })
     // async token(@Body() dto: {clientId: string; code: string}) {
-    async token(
-        @Query('clientId') clientId: string,
-        @Query('code') code: string,
-        @Res({ passthrough: true }) res: Response
-    ) {
+    async token(@Query('code') code: string, @Res({ passthrough: true }) res: Response) {
         try {
             console.log("AUTH TOKEN CALLED");
             
+            const stored = await this.sessionStore.get<CodeSession>(`code:${code}`);
+            if (!stored) {
+                throw new UnauthorizedException('Invalid or expired code.');
+            }
+
+            const clientId = stored.developerClientId;
             const identityType = resolveIdentityType(clientId);
             console.log(identityType);
             
             const isDeveloper = identityType === 'developer';
             const hydraClientId = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_ID! : process.env.HYDRA_PUBLIC_CLIENT_ID!;
-            const clientSecret = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_SECRET! : process.env.HYDRA_PUBLIC_CLIENT_SECRET!;
+            const hydraClientSecret = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_SECRET! : process.env.HYDRA_PUBLIC_CLIENT_SECRET!;
             const cookieName = isDeveloper ? 'dev_refresh_token' : 'user_refresh_token';
             const cookiePath = isDeveloper ? '/developer/auth/token/refresh' : '/public/auth/token/refresh';
 
-            const token = await this.oauthController.token({clientId: hydraClientId, clientSecret: clientSecret, code});
+            const token = await this.exchangeCodeForTokens({stored, hydraClientId, hydraClientSecret, code});
             
             console.log(token.refreshToken);
             res.cookie(cookieName, token.refreshToken, {
@@ -349,6 +351,23 @@ export class AuthController {
             console.error('Error in token exchange:', err);
             throw new UnauthorizedException('Token exchange failed.');
         }
+    }
+    
+    private async exchangeCodeForTokens({stored, hydraClientId, hydraClientSecret, code}: {stored: CodeSession; hydraClientId: string; hydraClientSecret: string; code: string}) {
+        console.log("DTO: "+JSON.stringify({stored, hydraClientId, hydraClientSecret, code}));
+
+        // await this.appService.validateAppCredentials(stored.clientId, stored.clientSecret);
+        
+        console.log('avant return finale');
+        await this.sessionStore.delete(`code:${code}`);
+
+        return {
+            accessToken: stored.hydraTokens.access_token,
+            refreshToken: stored.hydraTokens.refresh_token,
+            idToken: stored.hydraTokens.id_token,
+            tokenType: 'Bearer',
+            expiresIn: 3600,
+        };
     }
 
 
