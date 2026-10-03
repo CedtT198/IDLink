@@ -7,6 +7,5 @@
  */
 
 export type AuthControllerTokenParams = {
-clientId: string;
 code: string;
 };

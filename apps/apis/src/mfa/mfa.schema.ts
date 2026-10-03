@@ -6,7 +6,7 @@ export const mfa = pgTable('mfa', {
     idMfa: uuid('id_mfa').defaultRandom().primaryKey(),
     name: varchar('name', { length: 50 }).notNull().unique(),
     description: varchar('description', { length: 500 }),
-    img: varchar('name', { length: 500 }).notNull(),
+    img: varchar('img', { length: 500 }).notNull(),
 });
 
 export type MfaRow = typeof mfa.$inferSelect;

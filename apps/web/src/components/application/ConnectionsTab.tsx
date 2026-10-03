@@ -22,7 +22,7 @@ export function ConnectionsTab({idApplication}: Props) {
 
     const { data: providers  = [] as ExternalProvider[], isLoading: loadProv, error: errProv } = useExternalProviderControllerFindAll();
     const { data: appConnections  = [] as ApplicationConnectionWithProvider[], isLoading: loadAppConn, error: errAppConn } = useApplicationConnectionsControllerFindAllByIdApplication(idApplication);
-        
+    
     useErrorToast(errProv);
     useErrorToast(errAppConn);
 

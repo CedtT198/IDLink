@@ -25,7 +25,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             return;
         }
         
-        AXIOS_INSTANCE.post('/auth/token/refresh', {}, { withCredentials: true })
+        AXIOS_INSTANCE.post('/developer/auth/token/refresh', {}, { withCredentials: true })
             .then(async ({ data }) => {
                 useAuthStore.getState().setAuthenticated(data.accessToken);
                 const { data: user } = await AXIOS_INSTANCE.get('/users/me');

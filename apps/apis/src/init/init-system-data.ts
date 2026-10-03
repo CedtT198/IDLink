@@ -16,6 +16,9 @@ import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { externalProviders } from '../database/schemas';
 import { seedSubscriptionCatalog } from '../subscription/subscription.seed';
 import { mfa } from '../mfa/mfa.schema';
+import { length } from 'zod';
+import { HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
+import { HydraAdminService } from '../hydra/hydra-admin.service';
 
 async function bootstrap() {
     const app = await NestFactory.createApplicationContext(AppModule);
@@ -76,7 +79,7 @@ async function bootstrap() {
     
     const password = 'admin';
     const credService = app.get(CredentialsService);
-    credService.setDevPassword(dev.idDeveloper, password);
+    await credService.setDevPassword(dev.idDeveloper, password);
     console.log('Done.\n');
     
     console.log('Creation of tenant admin...');
@@ -96,27 +99,45 @@ async function bootstrap() {
     console.log('Done.\n');
 
     
+    // These two app are created to represent the only Oauth clients who can interact with ory hydra 
     console.log('Creation of application user...');
     const [appType] = await db.select().from(applicationTypes);  
     
-    const redirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
     const appService = app.get(ApplicationsService);
-    const appDto: CreateApplicationDto = ({
-        name: 'admin-app',
-        redirectUris: [redirectUri!],
-        domain: 'admin.app.idlink.com',
-        idTenant: tenant.idTenant,
-        idApplicationType: appType.idApplicationType
-    });
-    
+    const hydraPublic = app.get<HydraAdminService>(HYDRA_PUBLIC_SERVICE);
     const actor: AuthenticatedActor = {
         type:"developer",
         id: dev.idDeveloper,
         roles: []
     };
-    const result = await appService.create(appDto, actor);
+    
+    // default admin app
+    console.log('DEFAULT ADMIN APP');
+    let redirectUri = process.env.HYDRA_DEVELOPER_REDIRECT_URI;
+    let appDto: CreateApplicationDto = ({
+        name: 'default-admin-app',
+        redirectUris: [redirectUri!],
+        domain: 'default.admin.app.idlink.com',
+        idTenant: tenant.idTenant,
+        idApplicationType: appType.idApplicationType
+    });
+    let result = await appService.create(appDto, actor);
     console.log(result);
-    console.log('Done. Copy the client_id and the client_secret above.\n');
+    
+    // default public app
+    console.log('DEFAULT PUBLIC APP');
+    redirectUri = process.env.HYDRA_PUBLIC_REDIRECT_URI;
+    appDto = ({
+        name: 'default-public-app',
+        redirectUris: [redirectUri!],
+        domain: 'default.public.app.idlink.com',
+        idTenant: tenant.idTenant,
+        idApplicationType: appType.idApplicationType
+    });
+    result = await appService.create(appDto, actor, hydraPublic);
+    console.log(result);
+
+    console.log('Done. Copy the client_id and the client_secret of both applications above.\n');
     console.log('PLEASE DON\'T CLOSE THIS SCRIPT MANUALLY. IT WILL IN A FEW SECONDS.');
 
     await app.close();

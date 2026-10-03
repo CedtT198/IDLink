@@ -1,6 +1,6 @@
 export function LogoutButton({className=''}) {
     const handleLogout = async () => {
-        window.location.href = `${import.meta.env.VITE_API_URL}/auth/logout`;
+        window.location.href = `${import.meta.env.VITE_API_URL}/developer/logout`;
     };
 
     return (

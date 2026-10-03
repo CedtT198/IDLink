@@ -7,9 +7,9 @@ import { Param, Query } from '@nestjs/common/decorators/http/route-params.decora
 import { OTPConfig } from './otp-config.schema';
 import { toApiResponse } from '../utils/serialize-dates.util';
 import { ApplicationsService } from '../applications/applications.service';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { ParseIntPipe } from '@nestjs/common';
 import { CurrentActor, type AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('OTP Config')
 @Controller('otp-config')
@@ -21,7 +21,7 @@ export class OTPConfigController {
     ) {}
 
     @Post()
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create OTP configuration for a given application' })
     async create(
         @Query('idApplication', ParseUUIDPipe) idApplication: string,
@@ -34,7 +34,7 @@ export class OTPConfigController {
     }
 
     @Get(':idApplication')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Find OTP configurations for a given application' })
     async findByIdApp(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,

@@ -2,7 +2,6 @@ import { BadRequestException, GoneException, HttpException, Injectable, Internal
 import { ConfigService } from '@nestjs/config';
 import { Configuration, OAuth2Api } from '@ory/client';
 import axios, { AxiosError } from 'axios';
-import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 
 export type IdentityType = 'user' | 'developer';
 
@@ -55,10 +54,11 @@ interface HydraRedirect {
 
 interface HydraIntrospectionExt {
     identityType?: 'user' | 'developer';
+    idTenant?: string;
     roles?: string[];
 }
 
-interface HydraIntrospection {
+export interface HydraIntrospection {
     ext?: HydraIntrospectionExt;
     active: boolean;
     sub?: string;
@@ -67,20 +67,24 @@ interface HydraIntrospection {
     exp?: number;
 }
 
+export interface HydraInstanceConfig {
+    adminUrl: string;
+    publicUrl: string;
+    clientId: string;
+    clientSecret: string;
+    redirectUri: string;
+}
+
+
 @Injectable()
 export class HydraAdminService {
     private oauth2Api: OAuth2Api;
-    private readonly adminUrl: string;
-    private readonly hydraPublicUrl = process.env.HYDRA_PUBLIC_URL;
-    private readonly hydraCliendId = process.env.HYDRA_CLIENT_ID;
-    private readonly hydraClientSecret = process.env.HYDRA_CLIENT_SECRET;
-    private readonly hydraRedirectUri = process.env.HYDRA_INTERNAL_REDIRECT_URI;
-
-    constructor(private readonly config: ConfigService) {
-        this.adminUrl = this.config.get<string>('HYDRA_ADMIN_URL')!;
+    
+    constructor(private readonly hydraConfig: HydraInstanceConfig) {
+        console.log('HYDRA CONFIG: ', hydraConfig);
         this.oauth2Api = new OAuth2Api(
             new Configuration({
-                basePath: this.adminUrl,
+                basePath: this.hydraConfig.adminUrl,
             }),
         );
     }
@@ -109,11 +113,11 @@ export class HydraAdminService {
         }
 
         await axios.post(
-            `${this.hydraPublicUrl}/oauth2/revoke`,
+            `${this.hydraConfig.publicUrl}/oauth2/revoke`,
             params.toString(),
             {
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!,},
+                auth: {username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret!,},
             }
         );
     }
@@ -127,10 +131,10 @@ export class HydraAdminService {
     
         try {
             const { data } = await axios.post<HydraTokens>(
-                `${this.hydraPublicUrl}/oauth2/token`,
+                `${this.hydraConfig.publicUrl}/oauth2/token`,
                 params,
                 {
-                    auth: {username: this.hydraCliendId!, password: this.hydraClientSecret!},
+                    auth: {username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret!},
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 },
             );
@@ -147,16 +151,16 @@ export class HydraAdminService {
         const params = new URLSearchParams({
             grant_type: 'authorization_code',
             code,
-            redirect_uri: this.hydraRedirectUri!,
+            redirect_uri: this.hydraConfig.redirectUri!,
             code_verifier: codeVerifier
         });
 
         try {
             const response = await axios.post<HydraTokens>(
-                `${this.hydraPublicUrl}/oauth2/token`,
+                `${this.hydraConfig.publicUrl}/oauth2/token`,
                 params,
                 {
-                    auth: { username: this.hydraCliendId!, password: this.hydraClientSecret! },
+                    auth: { username: this.hydraConfig.clientId!, password: this.hydraConfig.clientSecret! },
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 },
             );
@@ -169,10 +173,10 @@ export class HydraAdminService {
 
 
     buildAuthorizeUrl({ state, challenge }): string {
-        console.log("BUILD AUTHORIZE CALLED");
+        console.log("BUILD AUTHORIZE CALLED: "+ this.hydraConfig.clientId! + " "+ this.hydraConfig.redirectUri!);
         const params = new URLSearchParams({
-            client_id: this.hydraCliendId!,
-            redirect_uri: this.hydraRedirectUri!,
+            client_id: this.hydraConfig.clientId!,
+            redirect_uri: this.hydraConfig.redirectUri!,
             response_type: 'code',
             scope: 'openid offline',
             state,
@@ -180,8 +184,22 @@ export class HydraAdminService {
             code_challenge_method: 'S256'
         });
 
-        return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
+        return `${this.hydraConfig.publicUrl}/oauth2/auth?${params}`;
     }
+    // buildAuthorizeUrl({ state, challenge }): string {
+    //     console.log("BUILD AUTHORIZE CALLED");
+    //     const params = new URLSearchParams({
+    //         client_id: this.hydraonfig.clientId!,
+    //         redirect_uri: this.hydraConfig.redirectUri!,
+    //         response_type: 'code',
+    //         scope: 'openid offline',
+    //         state,
+    //         code_challenge: challenge,
+    //         code_challenge_method: 'S256'
+    //     });
+
+    //     return `${this.hydraPublicUrl}/oauth2/auth?${params}`;
+    // }
 
 
     async createOAuthClient(params: {
@@ -214,7 +232,14 @@ export class HydraAdminService {
 
 
     async getLoginRequest(challenge: string): Promise<HydraLoginRequest> {
-        return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
+            console.log('atp');
+        try {
+            return this.request('GET', `/admin/oauth2/auth/requests/login?challenge=${challenge}`);
+        }
+        catch (error) {
+            console.log('atp getLoginRequest: ');
+            throw new GoneException('Login session expired, please refresh the page and try again.');
+        }
     }
 
 
@@ -229,15 +254,12 @@ export class HydraAdminService {
             );
         } catch (error) {
             console.log(error);
-            throw new GoneException({
-                error: 'login_challenge_expired',
-                message: 'Login session expired, please refresh the page and try again.',
-            });
+            throw new GoneException('Login session expired, please refresh the page and try again.');
         }
     }
 
 
-    async rejectLoginRequest(challenge: string, reason: string): Promise<HydraRedirect> {
+    async rejectLoginRequest({challenge, reason}): Promise<HydraRedirect> {
         return this.request(
             'PUT',
             `/admin/oauth2/auth/requests/login/reject?challenge=${challenge}`,
@@ -280,22 +302,24 @@ export class HydraAdminService {
     }
 
     async request<T>(method: string, path: string, body?: unknown, isFormEncoded = false,): Promise<T> {
-        const res = await fetch(`${this.adminUrl}${path}`, {
-        method,
-        headers: isFormEncoded
-            ? { 'Content-Type': 'application/x-www-form-urlencoded' }
-            : { 'Content-Type': 'application/json' },
-        body: body
-            ? isFormEncoded
-            ? (body as URLSearchParams)
-            : JSON.stringify(body)
-            : undefined,
-
+        const res = await fetch(`${this.hydraConfig.adminUrl}${path}`, {
+            method,
+            headers: isFormEncoded ? { 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/json' },
+            body: body ? isFormEncoded ? (body as URLSearchParams) : JSON.stringify(body) : undefined,
         });
 
         if (!res.ok) {
-            const errorBody = await res.text();
-            throw new HttpException(`Error Hydra Admin API: ${errorBody}`, res.status);
+            const errorText = await res.text();
+
+            let message = `Hydra Admin API request failed (status ${res.status}).`;
+            try {
+                const parsed = JSON.parse(errorText) as { error?: string; error_description?: string };
+                message = parsed.error_description ?? parsed.error ?? message;
+            } catch {
+                if (errorText) message = errorText;
+            }
+
+            throw new HttpException(message, res.status);
         }
         return res.json() as Promise<T>;
     }

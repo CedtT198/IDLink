@@ -87,7 +87,7 @@ export class EmailVerificationService {
     }
 
     async confirmAndGetRedirectUrl(token: string | undefined): Promise<string> {
-        const frontUrl = this.config.get<string>('FRONT_URL') ?? 'http://localhost:5173';
+        const frontUrl = this.config.get<string>('DASHBOARD_FRONT_URL') ?? 'http://localhost:5173';
         try {
             const payload = this.verify(token);
             const selfActor: AuthenticatedActor = { type: 'developer', id: payload.sub, roles: [] };

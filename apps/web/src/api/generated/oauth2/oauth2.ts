@@ -26,7 +26,8 @@ import type {
 
 import type {
   OauthControllerAuthorizeParams,
-  OauthControllerInternalCallbackParams,
+  OauthControllerCallbackDeveloperParams,
+  OauthControllerCallbackPublicParams,
   TokenDto
 } from '../models';
 
@@ -146,14 +147,14 @@ export function useOauthControllerAuthorize<TData = Awaited<ReturnType<typeof oa
 /**
  * @summary Generate an idlink code for the client used to get the token
  */
-export const oauthControllerInternalCallback = (
-    params: OauthControllerInternalCallbackParams,
+export const oauthControllerCallbackDeveloper = (
+    params: OauthControllerCallbackDeveloperParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/oauth2/internal-callback`, method: 'GET',
+      {url: `/developer/oauth2/internal-callback`, method: 'GET',
         params, signal
     },
       );
@@ -162,69 +163,162 @@ export const oauthControllerInternalCallback = (
 
 
 
-export const getOauthControllerInternalCallbackQueryKey = (params?: OauthControllerInternalCallbackParams,) => {
+export const getOauthControllerCallbackDeveloperQueryKey = (params?: OauthControllerCallbackDeveloperParams,) => {
     return [
-    `/oauth2/internal-callback`, ...(params ? [params] : [])
+    `/developer/oauth2/internal-callback`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getOauthControllerInternalCallbackQueryOptions = <TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(params: OauthControllerInternalCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData>>, }
+export const getOauthControllerCallbackDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError = unknown>(params: OauthControllerCallbackDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getOauthControllerInternalCallbackQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getOauthControllerCallbackDeveloperQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthControllerInternalCallback>>> = ({ signal }) => oauthControllerInternalCallback(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>> = ({ signal }) => oauthControllerCallbackDeveloper(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type OauthControllerInternalCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof oauthControllerInternalCallback>>>
-export type OauthControllerInternalCallbackQueryError = unknown
+export type OauthControllerCallbackDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>>
+export type OauthControllerCallbackDeveloperQueryError = unknown
 
 
-export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(
- params: OauthControllerInternalCallbackParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData>> & Pick<
+export function useOauthControllerCallbackDeveloper<TData = Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError = unknown>(
+ params: OauthControllerCallbackDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof oauthControllerInternalCallback>>,
+          Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof oauthControllerInternalCallback>>
+          Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(
- params: OauthControllerInternalCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData>> & Pick<
+export function useOauthControllerCallbackDeveloper<TData = Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError = unknown>(
+ params: OauthControllerCallbackDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof oauthControllerInternalCallback>>,
+          Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof oauthControllerInternalCallback>>
+          Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(
- params: OauthControllerInternalCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData>>, }
+export function useOauthControllerCallbackDeveloper<TData = Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError = unknown>(
+ params: OauthControllerCallbackDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Generate an idlink code for the client used to get the token
  */
 
-export function useOauthControllerInternalCallback<TData = Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError = unknown>(
- params: OauthControllerInternalCallbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerInternalCallback>>, TError, TData>>, }
+export function useOauthControllerCallbackDeveloper<TData = Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError = unknown>(
+ params: OauthControllerCallbackDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getOauthControllerInternalCallbackQueryOptions(params,options)
+  const queryOptions = getOauthControllerCallbackDeveloperQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Generate an idlink code for the client used to get the token
+ */
+export const oauthControllerCallbackPublic = (
+    params: OauthControllerCallbackPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/public/oauth2/internal-callback`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOauthControllerCallbackPublicQueryKey = (params?: OauthControllerCallbackPublicParams,) => {
+    return [
+    `/public/oauth2/internal-callback`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOauthControllerCallbackPublicQueryOptions = <TData = Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError = unknown>(params: OauthControllerCallbackPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOauthControllerCallbackPublicQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>> = ({ signal }) => oauthControllerCallbackPublic(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OauthControllerCallbackPublicQueryResult = NonNullable<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>>
+export type OauthControllerCallbackPublicQueryError = unknown
+
+
+export function useOauthControllerCallbackPublic<TData = Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError = unknown>(
+ params: OauthControllerCallbackPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthControllerCallbackPublic>>,
+          TError,
+          Awaited<ReturnType<typeof oauthControllerCallbackPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOauthControllerCallbackPublic<TData = Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError = unknown>(
+ params: OauthControllerCallbackPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof oauthControllerCallbackPublic>>,
+          TError,
+          Awaited<ReturnType<typeof oauthControllerCallbackPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOauthControllerCallbackPublic<TData = Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError = unknown>(
+ params: OauthControllerCallbackPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Generate an idlink code for the client used to get the token
+ */
+
+export function useOauthControllerCallbackPublic<TData = Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError = unknown>(
+ params: OauthControllerCallbackPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof oauthControllerCallbackPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOauthControllerCallbackPublicQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

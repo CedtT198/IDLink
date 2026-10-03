@@ -10,6 +10,7 @@ import { AuthenticatedActor } from '../auth/decorator/current-actor.decorator';
 import { LogsService } from '../logs/logs.service';
 import { DevelopersTenantService } from '../tenant-developers/developers-tenant.service';
 import { applicationTypes } from './type/application-type.schema';
+import { HYDRA_DEVELOPER_SERVICE } from '../hydra/hydra.module';
 
 export interface CreateApplicationResult {
     application: ApplicationRow;
@@ -19,8 +20,12 @@ export interface CreateApplicationResult {
 @Injectable()
 export class ApplicationsService {
     constructor(
-        @Inject(DRIZZLE) private readonly db: DrizzleDB,
+        @Inject(DRIZZLE)
+        private readonly db: DrizzleDB,
+        
+        @Inject(HYDRA_DEVELOPER_SERVICE)
         private readonly hydraService: HydraAdminService,
+        
         private readonly logsService: LogsService,
         private readonly devTenantService: DevelopersTenantService,
     ) {}
@@ -121,8 +126,8 @@ export class ApplicationsService {
     }
 
 
-    async create(dto: CreateApplicationDto, actor: AuthenticatedActor): Promise<CreateApplicationResult> {
-        const hydraClient = await this.hydraService.createOAuthClient({
+    async create(dto: CreateApplicationDto, actor: AuthenticatedActor, hydra: HydraAdminService = this.hydraService): Promise<CreateApplicationResult> {
+        const hydraClient = await hydra.createOAuthClient({
             clientName: dto.name,
             redirectUris: dto.redirectUris,
         });
@@ -249,6 +254,13 @@ export class ApplicationsService {
         }
         return app;
     }
+    
+    async findById(idApp: string): Promise<ApplicationRow> {
+        const [app] = await this.db.select().from(applications).where(eq(applications.idApplication, idApp));
+        if (!app) throw new NotFoundException('Application not found.');
+        return app;
+    }
+    
     
 
     private async getActorTenantIds(actor: AuthenticatedActor): Promise<string[]> {

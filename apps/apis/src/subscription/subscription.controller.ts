@@ -3,8 +3,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 import { SubscriptionService } from './subscription.service';
 import { CurrentSubscriptionDto, SubscriptionCatalogDto } from './subscription.dto';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { SkipTenantCheck } from '../auth/guards/tenant.guard';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('Subscription')
 @Controller('subscription')
@@ -20,7 +20,7 @@ export class SubscriptionController {
     }
 
     @Get('current')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ operationId: 'getCurrentSubscription', summary: 'Plan courant du développeur connecté' })
     @ApiOkResponse({ type: CurrentSubscriptionDto })
     getCurrent(@CurrentActor() actor: AuthenticatedActor): Promise<CurrentSubscriptionDto> {

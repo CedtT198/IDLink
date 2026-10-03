@@ -1,14 +1,16 @@
 import { timeAgo } from "@/util/timeAgo";
 import Warning from "../ui/Warning";
 import DeleteButton from "./DeleteButton";
+import type { Developer } from "@/store/auth-store";
 import type { User } from "@/api/generated/models";
 
 interface Props {
-    user: User
+    user: Developer | User
 }
 
 export function ProfileTab({user}: Props) {
     console.log(user);
+    const userId = 'idUser' in user ? user.idUser : user.id;
     return(
         <>
             {/* Profil */}
@@ -29,7 +31,7 @@ export function ProfileTab({user}: Props) {
                     </div>
                     <div className="row">
                         <span className="col-6 fw-semibold">Connection</span>
-                        <span className="col-6">{user.a ?? 'N/A'}</span>
+                        {/* <span className="col-6">{user.a ?? 'N/A'}</span> */}
                     </div>
                     <div className="row">
                         <span className="col-6 fw-semibold">Latest log</span>
@@ -56,7 +58,7 @@ export function ProfileTab({user}: Props) {
                 <div className="bg-label-danger row rounded mb-2">
                     <Warning className="col-12 col-xl-10" type="danger" title="Delete the user" text="Please be aware that deleting this user is irreversible."/>
                     <div className="col-12 col-xl-2 m-auto p-auto">
-                        <DeleteButton id={user.idUser} name={user.name ?? ''}/>
+                        <DeleteButton id={userId} name={user.name ?? ''}/>
                     </div>
                 </div>
                 <div className="bg-label-danger row rounded">

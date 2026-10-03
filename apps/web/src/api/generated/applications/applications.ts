@@ -305,7 +305,7 @@ export function useApplicationsControllerFindAllTypes<TData = Awaited<ReturnType
 
 
 /**
- * @summary Get application by ID
+ * @summary Get application by ID only in a tenant
  */
 export const applicationsControllerFindById = (
     id: string,
@@ -376,7 +376,7 @@ export function useApplicationsControllerFindById<TData = Awaited<ReturnType<typ
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get application by ID
+ * @summary Get application by ID only in a tenant
  */
 
 export function useApplicationsControllerFindById<TData = Awaited<ReturnType<typeof applicationsControllerFindById>>, TError = unknown>(
@@ -529,3 +529,95 @@ export const useApplicationsControllerDelete = <TError = unknown,
       > => {
       return useMutation(getApplicationsControllerDeleteMutationOptions(options), queryClient);
     }
+    /**
+ * @summary Get application by ID (public)
+ */
+export const applicationsControllerPublicFindById = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<Application>(
+      {url: `/applications/public/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getApplicationsControllerPublicFindByIdQueryKey = (id: string,) => {
+    return [
+    `/applications/public/${id}`
+    ] as const;
+    }
+
+
+export const getApplicationsControllerPublicFindByIdQueryOptions = <TData = Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getApplicationsControllerPublicFindByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>> = ({ signal }) => applicationsControllerPublicFindById(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ApplicationsControllerPublicFindByIdQueryResult = NonNullable<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>>
+export type ApplicationsControllerPublicFindByIdQueryError = unknown
+
+
+export function useApplicationsControllerPublicFindById<TData = Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerPublicFindById>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerPublicFindById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApplicationsControllerPublicFindById<TData = Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof applicationsControllerPublicFindById>>,
+          TError,
+          Awaited<ReturnType<typeof applicationsControllerPublicFindById>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApplicationsControllerPublicFindById<TData = Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get application by ID (public)
+ */
+
+export function useApplicationsControllerPublicFindById<TData = Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof applicationsControllerPublicFindById>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getApplicationsControllerPublicFindByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

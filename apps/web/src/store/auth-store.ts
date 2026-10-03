@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
-interface BaseUser {
+export interface Developer {
     id: string;
-    email: string;
+    email: string | null;
     emailVerified: boolean;
     phoneNumber: string | null,
     name: string | null;
@@ -13,23 +13,12 @@ interface BaseUser {
     updateDate: string;
 }
 
-export interface UserIdentity extends BaseUser {
-    type: 'user';
-    roles: string[];
-}
-
-export interface DeveloperIdentity extends BaseUser {
-    type: 'developer';
-}
-
-export type User = UserIdentity | DeveloperIdentity;
-
 interface AuthState {
-    user: User | null;
+    user: Developer | null;
     isAuthenticated: boolean;
     isLoading: boolean;
     accessToken: string | null;
-    setUser: (user: User) => void;
+    setUser: (user: Developer) => void;
     setAuthenticated: (accessToken: string) => void;
     logout: () => void;
     setLoading: (loading: boolean) => void;

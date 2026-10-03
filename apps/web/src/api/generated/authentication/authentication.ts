@@ -25,11 +25,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AuthControllerFacebookAuthParams,
-  AuthControllerGetLoginParams,
-  AuthControllerGetLogoutParams,
-  AuthControllerGoogleAuthParams,
-  AuthControllerPostLoginParams,
+  AuthControllerFacebookAuthDeveloperParams,
+  AuthControllerFacebookAuthPublicParams,
+  AuthControllerGetLoginDeveloperParams,
+  AuthControllerGetLoginPublicParams,
+  AuthControllerGetLogoutDeveloperParams,
+  AuthControllerGetLogoutPublicParams,
+  AuthControllerGoogleAuthDeveloperParams,
+  AuthControllerGoogleAuthPublicParams,
+  AuthControllerPostLoginDeveloperParams,
+  AuthControllerPostLoginPublicParams,
   AuthControllerTokenParams,
   LoginDto
 } from '../models';
@@ -57,14 +62,14 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Revoke token in hydra and remove it from locally, then handle Hydra logout challenge
  */
-export const authControllerGetLogout = (
-    params: AuthControllerGetLogoutParams,
+export const authControllerGetLogoutDeveloper = (
+    params: AuthControllerGetLogoutDeveloperParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/auth/logout`, method: 'GET',
+      {url: `/developer/logout`, method: 'GET',
         params, signal
     },
       );
@@ -73,69 +78,69 @@ export const authControllerGetLogout = (
 
 
 
-export const getAuthControllerGetLogoutQueryKey = (params?: AuthControllerGetLogoutParams,) => {
+export const getAuthControllerGetLogoutDeveloperQueryKey = (params?: AuthControllerGetLogoutDeveloperParams,) => {
     return [
-    `/auth/logout`, ...(params ? [params] : [])
+    `/developer/logout`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getAuthControllerGetLogoutQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLogout>>, TError = unknown>(params: AuthControllerGetLogoutParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData>>, }
+export const getAuthControllerGetLogoutDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError = unknown>(params: AuthControllerGetLogoutDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLogoutQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLogoutDeveloperQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLogout>>> = ({ signal }) => authControllerGetLogout(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>> = ({ signal }) => authControllerGetLogoutDeveloper(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerGetLogoutQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLogout>>>
-export type AuthControllerGetLogoutQueryError = unknown
+export type AuthControllerGetLogoutDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>>
+export type AuthControllerGetLogoutDeveloperQueryError = unknown
 
 
-export function useAuthControllerGetLogout<TData = Awaited<ReturnType<typeof authControllerGetLogout>>, TError = unknown>(
- params: AuthControllerGetLogoutParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData>> & Pick<
+export function useAuthControllerGetLogoutDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLogoutDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetLogout>>,
+          Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetLogout>>
+          Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGetLogout<TData = Awaited<ReturnType<typeof authControllerGetLogout>>, TError = unknown>(
- params: AuthControllerGetLogoutParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData>> & Pick<
+export function useAuthControllerGetLogoutDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLogoutDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetLogout>>,
+          Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetLogout>>
+          Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGetLogout<TData = Awaited<ReturnType<typeof authControllerGetLogout>>, TError = unknown>(
- params: AuthControllerGetLogoutParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData>>, }
+export function useAuthControllerGetLogoutDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLogoutDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Revoke token in hydra and remove it from locally, then handle Hydra logout challenge
  */
 
-export function useAuthControllerGetLogout<TData = Awaited<ReturnType<typeof authControllerGetLogout>>, TError = unknown>(
- params: AuthControllerGetLogoutParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogout>>, TError, TData>>, }
+export function useAuthControllerGetLogoutDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLogoutDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerGetLogoutQueryOptions(params,options)
+  const queryOptions = getAuthControllerGetLogoutDeveloperQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -148,16 +153,16 @@ export function useAuthControllerGetLogout<TData = Awaited<ReturnType<typeof aut
 
 
 /**
- * @summary Receive login_challenge from Hydra
+ * @summary Revoke token in hydra and remove it from locally, then handle Hydra logout challenge
  */
-export const authControllerGetLogin = (
-    params: AuthControllerGetLoginParams,
+export const authControllerGetLogoutPublic = (
+    params: AuthControllerGetLogoutPublicParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/auth`, method: 'GET',
+      {url: `/public/logout`, method: 'GET',
         params, signal
     },
       );
@@ -166,69 +171,69 @@ export const authControllerGetLogin = (
 
 
 
-export const getAuthControllerGetLoginQueryKey = (params?: AuthControllerGetLoginParams,) => {
+export const getAuthControllerGetLogoutPublicQueryKey = (params?: AuthControllerGetLogoutPublicParams,) => {
     return [
-    `/auth`, ...(params ? [params] : [])
+    `/public/logout`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getAuthControllerGetLoginQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLogin>>, TError = unknown>(params: AuthControllerGetLoginParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData>>, }
+export const getAuthControllerGetLogoutPublicQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError = unknown>(params: AuthControllerGetLogoutPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLoginQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLogoutPublicQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLogin>>> = ({ signal }) => authControllerGetLogin(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>> = ({ signal }) => authControllerGetLogoutPublic(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerGetLoginQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLogin>>>
-export type AuthControllerGetLoginQueryError = unknown
+export type AuthControllerGetLogoutPublicQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>>
+export type AuthControllerGetLogoutPublicQueryError = unknown
 
 
-export function useAuthControllerGetLogin<TData = Awaited<ReturnType<typeof authControllerGetLogin>>, TError = unknown>(
- params: AuthControllerGetLoginParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData>> & Pick<
+export function useAuthControllerGetLogoutPublic<TData = Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError = unknown>(
+ params: AuthControllerGetLogoutPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetLogin>>,
+          Awaited<ReturnType<typeof authControllerGetLogoutPublic>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetLogin>>
+          Awaited<ReturnType<typeof authControllerGetLogoutPublic>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGetLogin<TData = Awaited<ReturnType<typeof authControllerGetLogin>>, TError = unknown>(
- params: AuthControllerGetLoginParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData>> & Pick<
+export function useAuthControllerGetLogoutPublic<TData = Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError = unknown>(
+ params: AuthControllerGetLogoutPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGetLogin>>,
+          Awaited<ReturnType<typeof authControllerGetLogoutPublic>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGetLogin>>
+          Awaited<ReturnType<typeof authControllerGetLogoutPublic>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGetLogin<TData = Awaited<ReturnType<typeof authControllerGetLogin>>, TError = unknown>(
- params: AuthControllerGetLoginParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData>>, }
+export function useAuthControllerGetLogoutPublic<TData = Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError = unknown>(
+ params: AuthControllerGetLogoutPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Receive login_challenge from Hydra
+ * @summary Revoke token in hydra and remove it from locally, then handle Hydra logout challenge
  */
 
-export function useAuthControllerGetLogin<TData = Awaited<ReturnType<typeof authControllerGetLogin>>, TError = unknown>(
- params: AuthControllerGetLoginParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogin>>, TError, TData>>, }
+export function useAuthControllerGetLogoutPublic<TData = Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError = unknown>(
+ params: AuthControllerGetLogoutPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLogoutPublic>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerGetLoginQueryOptions(params,options)
+  const queryOptions = getAuthControllerGetLogoutPublicQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -241,17 +246,203 @@ export function useAuthControllerGetLogin<TData = Awaited<ReturnType<typeof auth
 
 
 /**
- * @summary Valid the credentials and confirm login to Hydra
+ * @summary Receive login_challenge from Hydra
  */
-export const authControllerPostLogin = (
+export const authControllerGetLoginDeveloper = (
+    params: AuthControllerGetLoginDeveloperParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/developer/auth`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerGetLoginDeveloperQueryKey = (params?: AuthControllerGetLoginDeveloperParams,) => {
+    return [
+    `/developer/auth`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAuthControllerGetLoginDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError = unknown>(params: AuthControllerGetLoginDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLoginDeveloperQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>> = ({ signal }) => authControllerGetLoginDeveloper(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerGetLoginDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>>
+export type AuthControllerGetLoginDeveloperQueryError = unknown
+
+
+export function useAuthControllerGetLoginDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLoginDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGetLoginDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLoginDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGetLoginDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLoginDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Receive login_challenge from Hydra
+ */
+
+export function useAuthControllerGetLoginDeveloper<TData = Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError = unknown>(
+ params: AuthControllerGetLoginDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginDeveloper>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerGetLoginDeveloperQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Receive login_challenge from Hydra
+ */
+export const authControllerGetLoginPublic = (
+    params: AuthControllerGetLoginPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/public/auth`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerGetLoginPublicQueryKey = (params?: AuthControllerGetLoginPublicParams,) => {
+    return [
+    `/public/auth`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAuthControllerGetLoginPublicQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError = unknown>(params: AuthControllerGetLoginPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetLoginPublicQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetLoginPublic>>> = ({ signal }) => authControllerGetLoginPublic(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerGetLoginPublicQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetLoginPublic>>>
+export type AuthControllerGetLoginPublicQueryError = unknown
+
+
+export function useAuthControllerGetLoginPublic<TData = Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError = unknown>(
+ params: AuthControllerGetLoginPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGetLoginPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGetLoginPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGetLoginPublic<TData = Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError = unknown>(
+ params: AuthControllerGetLoginPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGetLoginPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGetLoginPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGetLoginPublic<TData = Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError = unknown>(
+ params: AuthControllerGetLoginPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Receive login_challenge from Hydra
+ */
+
+export function useAuthControllerGetLoginPublic<TData = Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError = unknown>(
+ params: AuthControllerGetLoginPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGetLoginPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerGetLoginPublicQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Valid the credentials whether from dashboard or public auth and confirm login to Hydra
+ */
+export const authControllerPostLoginDeveloper = (
     loginDto: LoginDto,
-    params: AuthControllerPostLoginParams,
+    params: AuthControllerPostLoginDeveloperParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<string>(
-      {url: `/auth`, method: 'POST',
+      {url: `/developer/login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: loginDto,
         params, signal
@@ -262,13 +453,13 @@ export const authControllerPostLogin = (
 
 
 
-export const getAuthControllerPostLoginMutationKey = () => ['authControllerPostLogin'] as const;
+export const getAuthControllerPostLoginDeveloperMutationKey = () => ['authControllerPostLoginDeveloper'] as const;
 
-export const getAuthControllerPostLoginMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLogin>>, TError,AuthControllerPostLoginMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLogin>>, TError,AuthControllerPostLoginMutationVariables, TContext> => {
+export const getAuthControllerPostLoginDeveloperMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>, TError,AuthControllerPostLoginDeveloperMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>, TError,AuthControllerPostLoginDeveloperMutationVariables, TContext> => {
 
-const mutationKey = getAuthControllerPostLoginMutationKey();
+const mutationKey = getAuthControllerPostLoginDeveloperMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -278,10 +469,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerPostLogin>>, AuthControllerPostLoginMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>, AuthControllerPostLoginDeveloperMutationVariables> = (props) => {
           const {data,params} = props ?? {};
 
-          return  authControllerPostLogin(data,params,)
+          return  authControllerPostLoginDeveloper(data,params,)
         }
 
 
@@ -291,23 +482,92 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type AuthControllerPostLoginMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerPostLogin>>>
-    export type AuthControllerPostLoginMutationBody = LoginDto
-    export type AuthControllerPostLoginMutationError = unknown
-    export type AuthControllerPostLoginMutationVariables = {data: LoginDto;params: AuthControllerPostLoginParams}
+    export type AuthControllerPostLoginDeveloperMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>>
+    export type AuthControllerPostLoginDeveloperMutationBody = LoginDto
+    export type AuthControllerPostLoginDeveloperMutationError = unknown
+    export type AuthControllerPostLoginDeveloperMutationVariables = {data: LoginDto;params: AuthControllerPostLoginDeveloperParams}
 
     /**
- * @summary Valid the credentials and confirm login to Hydra
+ * @summary Valid the credentials whether from dashboard or public auth and confirm login to Hydra
  */
-export const useAuthControllerPostLogin = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLogin>>, TError,AuthControllerPostLoginMutationVariables, TContext>, }
+export const useAuthControllerPostLoginDeveloper = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>, TError,AuthControllerPostLoginDeveloperMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authControllerPostLogin>>,
+        Awaited<ReturnType<typeof authControllerPostLoginDeveloper>>,
         TError,
-        AuthControllerPostLoginMutationVariables,
+        AuthControllerPostLoginDeveloperMutationVariables,
         TContext
       > => {
-      return useMutation(getAuthControllerPostLoginMutationOptions(options), queryClient);
+      return useMutation(getAuthControllerPostLoginDeveloperMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Valid the credentials whether from dashboard or public auth and confirm login to Hydra
+ */
+export const authControllerPostLoginPublic = (
+    loginDto: LoginDto,
+    params: AuthControllerPostLoginPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<string>(
+      {url: `/public/login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: loginDto,
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerPostLoginPublicMutationKey = () => ['authControllerPostLoginPublic'] as const;
+
+export const getAuthControllerPostLoginPublicMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginPublic>>, TError,AuthControllerPostLoginPublicMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginPublic>>, TError,AuthControllerPostLoginPublicMutationVariables, TContext> => {
+
+const mutationKey = getAuthControllerPostLoginPublicMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerPostLoginPublic>>, AuthControllerPostLoginPublicMutationVariables> = (props) => {
+          const {data,params} = props ?? {};
+
+          return  authControllerPostLoginPublic(data,params,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerPostLoginPublicMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerPostLoginPublic>>>
+    export type AuthControllerPostLoginPublicMutationBody = LoginDto
+    export type AuthControllerPostLoginPublicMutationError = unknown
+    export type AuthControllerPostLoginPublicMutationVariables = {data: LoginDto;params: AuthControllerPostLoginPublicParams}
+
+    /**
+ * @summary Valid the credentials whether from dashboard or public auth and confirm login to Hydra
+ */
+export const useAuthControllerPostLoginPublic = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerPostLoginPublic>>, TError,AuthControllerPostLoginPublicMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerPostLoginPublic>>,
+        TError,
+        AuthControllerPostLoginPublicMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthControllerPostLoginPublicMutationOptions(options), queryClient);
     }
     /**
  * @summary Exchanges IDLink code for the tokens
@@ -443,14 +703,14 @@ export const useAuthControllerRevokeToken = <TError = unknown,
     /**
  * @summary Generate new token when old one expired
  */
-export const authControllerRefreshToken = (
+export const authControllerRefreshTokenDeveloper = (
 
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/auth/token/refresh`, method: 'POST', signal
+      {url: `/developer/auth/token/refresh`, method: 'POST', signal
     },
       );
     }
@@ -458,13 +718,13 @@ export const authControllerRefreshToken = (
 
 
 
-export const getAuthControllerRefreshTokenMutationKey = () => ['authControllerRefreshToken'] as const;
+export const getAuthControllerRefreshTokenDeveloperMutationKey = () => ['authControllerRefreshTokenDeveloper'] as const;
 
-export const getAuthControllerRefreshTokenMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,void, TContext> => {
+export const getAuthControllerRefreshTokenDeveloperMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>, TError,void, TContext> => {
 
-const mutationKey = getAuthControllerRefreshTokenMutationKey();
+const mutationKey = getAuthControllerRefreshTokenDeveloperMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -474,10 +734,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerRefreshToken>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>, void> = () => {
 
 
-          return  authControllerRefreshToken()
+          return  authControllerRefreshTokenDeveloper()
         }
 
 
@@ -487,35 +747,100 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type AuthControllerRefreshTokenMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerRefreshToken>>>
+    export type AuthControllerRefreshTokenDeveloperMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>>
 
-    export type AuthControllerRefreshTokenMutationError = unknown
+    export type AuthControllerRefreshTokenDeveloperMutationError = unknown
 
 
     /**
  * @summary Generate new token when old one expired
  */
-export const useAuthControllerRefreshToken = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshToken>>, TError,void, TContext>, }
+export const useAuthControllerRefreshTokenDeveloper = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>, TError,void, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authControllerRefreshToken>>,
+        Awaited<ReturnType<typeof authControllerRefreshTokenDeveloper>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getAuthControllerRefreshTokenMutationOptions(options), queryClient);
+      return useMutation(getAuthControllerRefreshTokenDeveloperMutationOptions(options), queryClient);
     }
     /**
- * @summary Get authorization for google
+ * @summary Generate new token when old one expired
  */
-export const authControllerGoogleAuth = (
-    params: AuthControllerGoogleAuthParams,
+export const authControllerRefreshTokenPublic = (
+
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/auth/google`, method: 'GET',
+      {url: `/public/auth/token/refresh`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerRefreshTokenPublicMutationKey = () => ['authControllerRefreshTokenPublic'] as const;
+
+export const getAuthControllerRefreshTokenPublicMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>, TError,void, TContext> => {
+
+const mutationKey = getAuthControllerRefreshTokenPublicMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>, void> = () => {
+
+
+          return  authControllerRefreshTokenPublic()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerRefreshTokenPublicMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>>
+
+    export type AuthControllerRefreshTokenPublicMutationError = unknown
+
+
+    /**
+ * @summary Generate new token when old one expired
+ */
+export const useAuthControllerRefreshTokenPublic = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerRefreshTokenPublic>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAuthControllerRefreshTokenPublicMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Google callback
+ */
+export const authControllerGoogleAuthDeveloper = (
+    params: AuthControllerGoogleAuthDeveloperParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/auth/developer/google`, method: 'GET',
         params, signal
     },
       );
@@ -524,69 +849,69 @@ export const authControllerGoogleAuth = (
 
 
 
-export const getAuthControllerGoogleAuthQueryKey = (params?: AuthControllerGoogleAuthParams,) => {
+export const getAuthControllerGoogleAuthDeveloperQueryKey = (params?: AuthControllerGoogleAuthDeveloperParams,) => {
     return [
-    `/auth/google`, ...(params ? [params] : [])
+    `/auth/developer/google`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getAuthControllerGoogleAuthQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError = unknown>(params: AuthControllerGoogleAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData>>, }
+export const getAuthControllerGoogleAuthDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError = unknown>(params: AuthControllerGoogleAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGoogleAuthQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGoogleAuthDeveloperQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGoogleAuth>>> = ({ signal }) => authControllerGoogleAuth(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>> = ({ signal }) => authControllerGoogleAuthDeveloper(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerGoogleAuthQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGoogleAuth>>>
-export type AuthControllerGoogleAuthQueryError = unknown
+export type AuthControllerGoogleAuthDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>>
+export type AuthControllerGoogleAuthDeveloperQueryError = unknown
 
 
-export function useAuthControllerGoogleAuth<TData = Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError = unknown>(
- params: AuthControllerGoogleAuthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData>> & Pick<
+export function useAuthControllerGoogleAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerGoogleAuthDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGoogleAuth>>,
+          Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGoogleAuth>>
+          Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGoogleAuth<TData = Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError = unknown>(
- params: AuthControllerGoogleAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData>> & Pick<
+export function useAuthControllerGoogleAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerGoogleAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerGoogleAuth>>,
+          Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerGoogleAuth>>
+          Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerGoogleAuth<TData = Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError = unknown>(
- params: AuthControllerGoogleAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData>>, }
+export function useAuthControllerGoogleAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerGoogleAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get authorization for google
+ * @summary Google callback
  */
 
-export function useAuthControllerGoogleAuth<TData = Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError = unknown>(
- params: AuthControllerGoogleAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuth>>, TError, TData>>, }
+export function useAuthControllerGoogleAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerGoogleAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerGoogleAuthQueryOptions(params,options)
+  const queryOptions = getAuthControllerGoogleAuthDeveloperQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -601,6 +926,96 @@ export function useAuthControllerGoogleAuth<TData = Awaited<ReturnType<typeof au
 /**
  * @summary Google callback
  */
+export const authControllerGoogleAuthPublic = (
+    params: AuthControllerGoogleAuthPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/auth/public/google`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerGoogleAuthPublicQueryKey = (params?: AuthControllerGoogleAuthPublicParams,) => {
+    return [
+    `/auth/public/google`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAuthControllerGoogleAuthPublicQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError = unknown>(params: AuthControllerGoogleAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGoogleAuthPublicQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>> = ({ signal }) => authControllerGoogleAuthPublic(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerGoogleAuthPublicQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>>
+export type AuthControllerGoogleAuthPublicQueryError = unknown
+
+
+export function useAuthControllerGoogleAuthPublic<TData = Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError = unknown>(
+ params: AuthControllerGoogleAuthPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGoogleAuthPublic<TData = Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError = unknown>(
+ params: AuthControllerGoogleAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerGoogleAuthPublic<TData = Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError = unknown>(
+ params: AuthControllerGoogleAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Google callback
+ */
+
+export function useAuthControllerGoogleAuthPublic<TData = Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError = unknown>(
+ params: AuthControllerGoogleAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleAuthPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerGoogleAuthPublicQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const authControllerGoogleCallback = (
 
  signal?: AbortSignal
@@ -669,9 +1084,6 @@ export function useAuthControllerGoogleCallback<TData = Awaited<ReturnType<typeo
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleCallback>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Google callback
- */
 
 export function useAuthControllerGoogleCallback<TData = Awaited<ReturnType<typeof authControllerGoogleCallback>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerGoogleCallback>>, TError, TData>>, }
@@ -691,16 +1103,16 @@ export function useAuthControllerGoogleCallback<TData = Awaited<ReturnType<typeo
 
 
 /**
- * @summary Get authorization for facebook
+ * @summary Facebook callback
  */
-export const authControllerFacebookAuth = (
-    params: AuthControllerFacebookAuthParams,
+export const authControllerFacebookAuthDeveloper = (
+    params: AuthControllerFacebookAuthDeveloperParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<void>(
-      {url: `/auth/facebook`, method: 'GET',
+      {url: `/auth/developer/facebook`, method: 'GET',
         params, signal
     },
       );
@@ -709,69 +1121,69 @@ export const authControllerFacebookAuth = (
 
 
 
-export const getAuthControllerFacebookAuthQueryKey = (params?: AuthControllerFacebookAuthParams,) => {
+export const getAuthControllerFacebookAuthDeveloperQueryKey = (params?: AuthControllerFacebookAuthDeveloperParams,) => {
     return [
-    `/auth/facebook`, ...(params ? [params] : [])
+    `/auth/developer/facebook`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getAuthControllerFacebookAuthQueryOptions = <TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+export const getAuthControllerFacebookAuthDeveloperQueryOptions = <TData = Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError = unknown>(params: AuthControllerFacebookAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerFacebookAuthQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerFacebookAuthDeveloperQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerFacebookAuth>>> = ({ signal }) => authControllerFacebookAuth(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>> = ({ signal }) => authControllerFacebookAuthDeveloper(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type AuthControllerFacebookAuthQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerFacebookAuth>>>
-export type AuthControllerFacebookAuthQueryError = unknown
+export type AuthControllerFacebookAuthDeveloperQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>>
+export type AuthControllerFacebookAuthDeveloperQueryError = unknown
 
 
-export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
- params: AuthControllerFacebookAuthParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>> & Pick<
+export function useAuthControllerFacebookAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerFacebookAuthDeveloperParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerFacebookAuth>>,
+          Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerFacebookAuth>>
+          Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
- params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>> & Pick<
+export function useAuthControllerFacebookAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerFacebookAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authControllerFacebookAuth>>,
+          Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>,
           TError,
-          Awaited<ReturnType<typeof authControllerFacebookAuth>>
+          Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
- params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+export function useAuthControllerFacebookAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerFacebookAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get authorization for facebook
+ * @summary Facebook callback
  */
 
-export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError = unknown>(
- params: AuthControllerFacebookAuthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuth>>, TError, TData>>, }
+export function useAuthControllerFacebookAuthDeveloper<TData = Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError = unknown>(
+ params: AuthControllerFacebookAuthDeveloperParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthDeveloper>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getAuthControllerFacebookAuthQueryOptions(params,options)
+  const queryOptions = getAuthControllerFacebookAuthDeveloperQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -786,6 +1198,96 @@ export function useAuthControllerFacebookAuth<TData = Awaited<ReturnType<typeof 
 /**
  * @summary Facebook callback
  */
+export const authControllerFacebookAuthPublic = (
+    params: AuthControllerFacebookAuthPublicParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/auth/public/facebook`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getAuthControllerFacebookAuthPublicQueryKey = (params?: AuthControllerFacebookAuthPublicParams,) => {
+    return [
+    `/auth/public/facebook`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getAuthControllerFacebookAuthPublicQueryOptions = <TData = Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError = unknown>(params: AuthControllerFacebookAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAuthControllerFacebookAuthPublicQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>> = ({ signal }) => authControllerFacebookAuthPublic(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AuthControllerFacebookAuthPublicQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>>
+export type AuthControllerFacebookAuthPublicQueryError = unknown
+
+
+export function useAuthControllerFacebookAuthPublic<TData = Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError = unknown>(
+ params: AuthControllerFacebookAuthPublicParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookAuthPublic<TData = Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError = unknown>(
+ params: AuthControllerFacebookAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>,
+          TError,
+          Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAuthControllerFacebookAuthPublic<TData = Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError = unknown>(
+ params: AuthControllerFacebookAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Facebook callback
+ */
+
+export function useAuthControllerFacebookAuthPublic<TData = Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError = unknown>(
+ params: AuthControllerFacebookAuthPublicParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookAuthPublic>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAuthControllerFacebookAuthPublicQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const authControllerFacebookCallback = (
 
  signal?: AbortSignal
@@ -854,9 +1356,6 @@ export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typ
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Facebook callback
- */
 
 export function useAuthControllerFacebookCallback<TData = Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authControllerFacebookCallback>>, TError, TData>>, }

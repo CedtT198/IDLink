@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Res, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Inject, Query, Res, UnauthorizedException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type Response } from 'express';
 import { HydraAdminService } from '../hydra/hydra-admin.service';
@@ -6,23 +6,39 @@ import { RolesService } from '../roles/roles.service';
 import { UsersService } from '../users/users.service';
 import { DevelopersService } from '../users/developers/developers.service';
 import { LogsService } from '../logs/logs.service';
+import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
 
 @ApiTags('Hydra consent')
-@Controller('consent')
+@Controller()
 export class ConsentController {
     constructor(
-        private readonly hydraAdmin: HydraAdminService,
+        @Inject(HYDRA_DEVELOPER_SERVICE)
+        private readonly hydraDeveloper: HydraAdminService,
+        
+        @Inject(HYDRA_PUBLIC_SERVICE)
+        private readonly hydraPublic: HydraAdminService,
+
         private readonly rolesService: RolesService,
         private readonly usersService: UsersService,
         private readonly devService: DevelopersService,
         private readonly logsService: LogsService,
     ) {}
-
-    @Get()
+    
+    @Get('developer/consent')
     @ApiOperation({ summary: 'Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token' })
-    async getConsent(@Query('consent_challenge') challenge: string, @Res() res: Response) {
+    async getConsentDeveloper(@Query('consent_challenge') challenge: string, @Res() res: Response) {
+        return this.handleGetConsent(this.hydraDeveloper, challenge, res);
+    }
+
+    @Get('public/consent')
+    @ApiOperation({ summary: 'Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token' })
+    async getConsentPublic(@Query('consent_challenge') challenge: string, @Res() res: Response) {
+        return this.handleGetConsent(this.hydraPublic, challenge, res);
+    }
+
+    private async handleGetConsent(hydra: HydraAdminService, challenge: string, res: Response) {
         console.log("GET CONSENT CALLED");
-        const consentRequest = await this.hydraAdmin.getConsentRequest(challenge);
+        const consentRequest = await hydra.getConsentRequest(challenge);
 
         // SSO
         // if (consentRequest.skip) {
@@ -58,7 +74,7 @@ export class ConsentController {
             };
             const accessTokenClaims = { identityType: 'developer' };
 
-            const { redirect_to } = await this.hydraAdmin.acceptConsentRequest(
+            const { redirect_to } = await hydra.acceptConsentRequest(
                 challenge,
                 consentRequest.requested_scope,
                 idTokenClaims,
@@ -118,7 +134,7 @@ export class ConsentController {
         };
         const accessTokenClaims = { identityType: 'user', idTenant, roles };
 
-        const { redirect_to } = await this.hydraAdmin.acceptConsentRequest(
+        const { redirect_to } = await hydra.acceptConsentRequest(
             challenge,
             consentRequest.requested_scope,
             idTokenClaims,

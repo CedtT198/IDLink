@@ -3,12 +3,12 @@ import { ApiOperation, ApiTags, ApiParam, ApiHeader } from '@nestjs/swagger';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
 import { RolesService } from './roles.service';
-import { HydraIntrospectionGuard } from '../auth/guards/hydra-introspection.guard';
 import { Role } from './roles.schema';
 import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current-actor.decorator';
 import { TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { ApplicationsService } from '../applications/applications.service';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
+import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
 
 @ApiTags('Roles')
 @Controller()
@@ -20,10 +20,10 @@ export class RolesController {
 
 
     @Get('user/:idUser/roles')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
-    @ApiOperation({ summary: "Get all roles in of an user" })
+    @ApiOperation({ summary: "Get all roles of an user" })
     async findUserRoles(
         @Param('idUser', ParseUUIDPipe) idUser: string,
         @CurrentTenant() idTenant: string,
@@ -32,7 +32,7 @@ export class RolesController {
     }
 
     @Post('applications/:idApplication/roles')
-    @UseGuards(HydraIntrospectionGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create role for an application' })
     async create(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,
@@ -44,7 +44,7 @@ export class RolesController {
     }
 
     @Get('tenants/:idTenant/roles')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'idTenant' })
     @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
     @ApiOperation({ summary: "Get all roles in an application by the tenant ID" })
@@ -53,7 +53,7 @@ export class RolesController {
     }
 
     @Get('applications/:idApplication/roles')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @ApiOperation({ summary: "Get all roles in an application by his ID (tenant ID required to check the right application)" })
@@ -68,7 +68,7 @@ export class RolesController {
     }
 
     @Post('applications/:idApplication/users/:idUser/roles/assign')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @ApiOperation({ summary: 'Assign role to an existing user using IDs' })
@@ -84,7 +84,7 @@ export class RolesController {
     }
     
     @Delete('applications/:idApplication/roles/:idRole')
-    @UseGuards(HydraIntrospectionGuard, TenantGuard)
+    @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
     @HttpCode(HttpStatus.NO_CONTENT)

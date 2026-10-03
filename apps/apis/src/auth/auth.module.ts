@@ -3,7 +3,6 @@ import { AuthController } from "./auth.controller";
 import { CredentialsModule } from "../credentials/credentials.module";
 import { HydraModule } from "../hydra/hydra.module";
 import { ConsentController } from "./consent.controller";
-import { HydraIntrospectionGuard } from "./guards/hydra-introspection.guard";
 import { RolesModule } from "../roles/roles.module";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 import { PassportModule } from "@nestjs/passport";
@@ -18,6 +17,9 @@ import { TenantGuard } from "./guards/tenant.guard";
 import { DevelopersTenantModule } from "../tenant-developers/developers-tenant.module";
 import { ConnectionModule } from "../connections/connection.module";
 import { FacebookStrategy } from "./strategies/facebook.strategy";
+import { HydraAnyIntrospectionGuard } from "./guards/hydra-any-introspection.guard";
+import { HydraDeveloperIntrospectionGuard } from "./guards/hydra-developer-introspection.guard";
+import { HydraPublicIntrospectionGuard } from "./guards/hydra-public-introspection.guard";
 
 @Module({
     imports: [
@@ -34,7 +36,7 @@ import { FacebookStrategy } from "./strategies/facebook.strategy";
         ConnectionModule
     ],  
     controllers: [AuthController, ConsentController, OauthController],
-    providers: [HydraIntrospectionGuard, TenantGuard, JwtStrategy, GoogleStrategy, FacebookStrategy, OauthController],
-    exports: [HydraIntrospectionGuard, TenantGuard, PassportModule]
+    providers: [HydraAnyIntrospectionGuard, HydraDeveloperIntrospectionGuard, HydraPublicIntrospectionGuard, TenantGuard, JwtStrategy, GoogleStrategy, FacebookStrategy, OauthController],
+    exports: [HydraAnyIntrospectionGuard, HydraDeveloperIntrospectionGuard, HydraPublicIntrospectionGuard, TenantGuard, PassportModule]
 })
 export class AuthModule {}

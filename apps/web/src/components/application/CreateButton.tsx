@@ -13,7 +13,7 @@ import { getTenantsControllerFindAllApplicationsQueryKey } from "@/api/generated
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function CreatenButton() {
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     // get app types
     const { data: appTypes = [] as ApplicationType[], isLoading: loadTypes, error: errTypes } = useApplicationsControllerFindAllTypes();

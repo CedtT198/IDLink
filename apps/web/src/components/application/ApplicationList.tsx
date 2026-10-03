@@ -21,13 +21,13 @@ export function ApplicationList({apps}: Props) {
                     <tbody className="table-border-bottom-0">
                         {apps.map((app) => {
                             return (
-                                <tr>
+                                <tr key={app.idApplication}>
                                     <td className="d-flex align-items-center">
                                         <div className="mx-1 bg-label-secondary p-2 rounded">
                                             <img src={app.applicationType.img} alt={app.applicationType.name} height={25} />
                                         </div>
                                         <div className="mx-1">
-                                            <Link to={`/dashboard/application/${app.idApplication}`} className="text-primary fw-semibold  d-block mb-0">{app.name}</Link>
+                                            <Link to={`/dashboard/application/${app.idApplication}`} className="text-primary fw-semibold d-block mb-0">{app.name}</Link>
                                             <span className="text-muted m-0">{app.applicationType.name}</span>
                                         </div>
                                     </td>

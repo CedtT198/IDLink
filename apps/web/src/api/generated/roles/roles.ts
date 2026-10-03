@@ -51,7 +51,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * @summary Get all roles in of an user
+ * @summary Get all roles of an user
  */
 export const rolesControllerFindUserRoles = (
     idUser: string,
@@ -122,7 +122,7 @@ export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeo
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all roles in of an user
+ * @summary Get all roles of an user
  */
 
 export function useRolesControllerFindUserRoles<TData = Awaited<ReturnType<typeof rolesControllerFindUserRoles>>, TError = unknown>(
