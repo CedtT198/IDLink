@@ -50,12 +50,23 @@ export class ApplicationsController{
     }
 
     @Get(':id')
-    @ApiOperation({ summary: 'Get application by ID' })
+    @UseGuards(HydraDeveloperIntrospectionGuard)
+    @SkipTenantCheck()
+    @ApiOperation({ summary: 'Get application by ID only in a tenant' })
     async findById(
         @Param('id', ParseUUIDPipe) idApp: string,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Application> {
         const result = await this.applicationsService.findByIdForActor(idApp, actor);
+        return toApiResponse<Promise<Application>>(result);
+    }
+    
+    @Get(':id')
+    @UseGuards(HydraDeveloperIntrospectionGuard)
+    @SkipTenantCheck()
+    @ApiOperation({ summary: 'Get application by ID (public)' })
+    async publicFindById(@Param('id', ParseUUIDPipe) idApp: string): Promise<Application> {
+        const result = await this.applicationsService.findById(idApp);
         return toApiResponse<Promise<Application>>(result);
     }
 

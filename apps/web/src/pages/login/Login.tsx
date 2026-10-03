@@ -1,4 +1,3 @@
-import { useAuthControllerPostLogin } from "@/api/generated/auth/auth";
 import type { LoginDto } from "@/api/generated/models";
 import { GoogleSignin } from "@/components/identity-provider/GoogleSignin";
 import { IDLinkLogo } from "@/components/images/IDLinkLogo";
@@ -13,6 +12,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { consumeReturnTo } from "@/components/others/authRedirect";
 import { FacebookSignin } from "@/components/identity-provider/FacebookSignin";
 import { ErrorPage } from "../ErrorPage";
+import { useAuthControllerPostLoginDeveloper } from "@/api/generated/authentication/authentication";
 
 export function Login() {
     const [searchParams] = useSearchParams();
@@ -43,7 +43,7 @@ export function Login() {
 
     const navigate = useNavigate();
     const { setError: setErrorToast } = useToast();
-    const { mutate, isPending } = useAuthControllerPostLogin({
+    const { mutate, isPending } = useAuthControllerPostLoginDeveloper({
         mutation: {
             onSuccess: (data) => {
                 console.log(data);

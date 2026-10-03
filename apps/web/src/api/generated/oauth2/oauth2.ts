@@ -154,7 +154,7 @@ export const oauthControllerCallbackDeveloper = (
 
 
       return customInstance<void>(
-      {url: `/oauth2/developer/oauth2/internal-callback`, method: 'GET',
+      {url: `/developer/oauth2/internal-callback`, method: 'GET',
         params, signal
     },
       );
@@ -165,7 +165,7 @@ export const oauthControllerCallbackDeveloper = (
 
 export const getOauthControllerCallbackDeveloperQueryKey = (params?: OauthControllerCallbackDeveloperParams,) => {
     return [
-    `/oauth2/developer/oauth2/internal-callback`, ...(params ? [params] : [])
+    `/developer/oauth2/internal-callback`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -247,7 +247,7 @@ export const oauthControllerCallbackPublic = (
 
 
       return customInstance<void>(
-      {url: `/oauth2/public/oauth2/internal-callback`, method: 'GET',
+      {url: `/public/oauth2/internal-callback`, method: 'GET',
         params, signal
     },
       );
@@ -258,7 +258,7 @@ export const oauthControllerCallbackPublic = (
 
 export const getOauthControllerCallbackPublicQueryKey = (params?: OauthControllerCallbackPublicParams,) => {
     return [
-    `/oauth2/public/oauth2/internal-callback`, ...(params ? [params] : [])
+    `/public/oauth2/internal-callback`, ...(params ? [params] : [])
     ] as const;
     }
 

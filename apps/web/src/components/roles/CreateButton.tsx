@@ -12,7 +12,7 @@ type CreateRoleFormValues = CreateRoleDto & { idApplication: string };
 
 export default function CreateButton() {
     // get application
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     const { data: apps = [] as Application[], isLoading: loadApps, error: errApp } = useTenantsControllerFindAllApplications(currentTenant.idTenant);
     useErrorToast(errApp);

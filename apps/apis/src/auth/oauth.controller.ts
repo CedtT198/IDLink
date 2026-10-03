@@ -10,7 +10,7 @@ import { TokenDto } from "./dto/token.dto";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
 
 @ApiTags('Oauth2')
-@Controller('oauth2')
+@Controller()
 export class OauthController {
     constructor(
         @Inject(HYDRA_DEVELOPER_SERVICE)
@@ -23,7 +23,7 @@ export class OauthController {
         private readonly appService: ApplicationsService
     ) {}
 
-    @Get('authorize')
+    @Get('oauth2/authorize')
     @ApiOperation({ summary: "Generate verifier and code challenge then build the authorization link to hydra" })
     async authorize(
         @Query('client_id') clientId: string,
@@ -35,7 +35,6 @@ export class OauthController {
 
         const app = await this.appService.validateApp(clientId); 
         const hydra = app.name === 'admin-app' ? this.hydraDeveloper : this.hydraPublic;
-        await this.appService.validateApp(clientId);
 
         const verifier = generateRandomString(32);
         const challenge = await generateCodeChallenge(verifier);
@@ -61,16 +60,18 @@ export class OauthController {
     @Get('developer/oauth2/internal-callback')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
     async callbackDeveloper(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
+        console.log("CALLBACK DEVELOPER CALLED");
         return this.handleCallback(this.hydraDeveloper, code, state, req, res);
     }
 
     @Get('public/oauth2/internal-callback')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
     async callbackPublic(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
+        console.log("CALLBACK DEVELOPER CALLED");
         return this.handleCallback(this.hydraPublic, code, state, req, res);
     }
 
-    private async handleCallback(hydra: HydraAdminService, state: string, hydraCode: string, req: Request, res: Response) {
+    private async handleCallback(hydra: HydraAdminService, hydraCode: string, state: string, req: Request, res: Response) {
         console.log("INTERNAL CALLBACK");
 
         const sessionId = req.cookies['idlink_session'];
@@ -109,15 +110,15 @@ export class OauthController {
     }
     
 
-    @Post('token')
+    @Post('oauth2/token')
     @ApiOperation({ summary: 'Exchange the ory hydra code for the tokens' })
     async token(@Body() dto: TokenDto) {
         console.log("OAUTH2 TOKEN CALLED");
-        console.log(dto);
+        console.log("DTO: "+JSON.stringify(dto));
         await this.appService.validateAppCredentials(dto.clientId, dto.clientSecret);
 
         const stored = await this.sessionStore.get<CodeSession>(`code:${dto.code}`);
-        console.log(stored);
+        console.log("STORED: "+JSON.stringify(stored));
 
         if (!stored || stored.developerClientId !== dto.clientId) {
             throw new UnauthorizedException('Invalid code or has expired.');

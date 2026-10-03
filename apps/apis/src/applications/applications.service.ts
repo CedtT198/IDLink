@@ -255,6 +255,13 @@ export class ApplicationsService {
         return app;
     }
     
+    async findById(idApp: string): Promise<ApplicationRow> {
+        const [app] = await this.db.select().from(applications).where(eq(applications.idApplication, idApp));
+        if (!app) throw new NotFoundException('Application not found.');
+        return app;
+    }
+    
+    
 
     private async getActorTenantIds(actor: AuthenticatedActor): Promise<string[]> {
         if (actor.type !== 'developer') {

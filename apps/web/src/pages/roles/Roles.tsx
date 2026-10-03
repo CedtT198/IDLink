@@ -8,7 +8,7 @@ import { useTenantStore } from "@/store/tenant-store";
 
 export function Roles() {
     // fetch data
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     const { data: roles = [] as Role[], isLoading: loadRole, error: errRole } = useRolesControllerFindAllRolesInTenant(currentTenant.idTenant);
     useErrorToast(errRole);

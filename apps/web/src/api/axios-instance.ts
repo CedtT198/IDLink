@@ -29,7 +29,7 @@ AXIOS_INSTANCE.interceptors.response.use(
     (response) => response,
     async (error) => {
         const url = error.config?.url ?? '';
-        const isRefreshCall = error.config?.url?.includes('/auth/token/refresh');
+        const isRefreshCall = error.config?.url?.includes('/developer/auth/token/refresh');
         const isAuthEntryPoint = url.includes('/login') || url.includes('/register') || url.includes('/auth');
 
         if (error.response?.status === 401 && !error.config._retry && !isRefreshCall && !isAuthEntryPoint) {
@@ -37,7 +37,7 @@ AXIOS_INSTANCE.interceptors.response.use(
             try {
                 // alert('calling refresh token');
                 const { data } = await AXIOS_INSTANCE.post(
-                    '/auth/token/refresh',
+                    '/developer/auth/token/refresh',
                     {},
                     { withCredentials: true, _retry: true }
                 );

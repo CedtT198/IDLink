@@ -8,7 +8,7 @@ import { UserList } from "@/components/users/UserList";
 
 export function Users() {
     // fetch data
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     const { data: users = [] as User[], isLoading: loadUser, error: errUser } = useTenantsControllerFindAllUsers(currentTenant.idTenant);
     useErrorToast(errUser);

@@ -7,7 +7,7 @@ import { useTenantStore } from "@/store/tenant-store";
 import { ApplicationList } from "@/components/application/ApplicationList";
 
 export function Applications() {
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     const { data: apps = [] as ApplicationWithType[], isLoading: loadApps, error: errApp } = useTenantsControllerFindAllApplications(currentTenant.idTenant);
     const { data: types = [] as ApplicationType[], isLoading: loadTypes, error: errType } = useApplicationsControllerFindAllTypes();

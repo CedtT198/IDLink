@@ -8,7 +8,7 @@ import { useTenantStore } from "@/store/tenant-store";
 export default function DeleteButton({ idApp, idRole, name = '' }: { idApp: string, idRole: string; name?: string }) {
     const { setSuccess, setError } = useToast();
     
-    const currentTenant = useTenantStore.getState().tenant!;
+    const currentTenant = useTenantStore((s) => s.tenant)!;
 
     const queryClient = useQueryClient();
     const { mutate, isPending } = useRolesControllerDelete({

@@ -36,7 +36,7 @@ export function useApplicationSettingsForm(idApp?: string) {
         mutation: {
             onSuccess: async () => {
                 await queryClient.invalidateQueries({
-                queryKey: getApplicationsControllerFindByIdQueryKey(idApp ?? ""),
+                    queryKey: getApplicationsControllerFindByIdQueryKey(idApp ?? ""),
                 });
                 setSuccess("Application updated successfuly");
                 setUpdating(false);

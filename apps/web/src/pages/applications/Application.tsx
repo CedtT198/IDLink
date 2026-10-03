@@ -3,15 +3,12 @@ import type { ApplicationType } from "@/api/generated/models";
 import { Copy } from "@/components/images/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import ApplicationLogo from "@/components/ui/ApplicationLogo";
-import RotateTokenButton from "@/components/application/RotateTokenButton";
 import LoadingScreen from "@/components/ui/LoadingScreen";
-import Warning from "@/components/ui/Warning";
 import { useParams } from "react-router-dom";
 import { SettingsTab } from "../../components/application/SettingsTab";
 import { useApplicationSettingsForm } from "../../components/application/useApplicationSettingsForm";
 import { RolesTab } from "@/components/application/RolesTab";
 import { ConnectionsTab } from "@/components/application/ConnectionsTab";
-import DeleteButton from "@/components/application/DeleteButton";
 import { ErrorPage } from "../ErrorPage";
 
 export function Application() {

@@ -15,7 +15,7 @@ export const HYDRA_PUBLIC_SERVICE = Symbol('HYDRA_PUBLIC_SERVICE');
                 publicUrl: configService.getOrThrow<string>('HYDRA_DEVELOPER_PUBLIC_URL'),
                 clientId: configService.get<string>('HYDRA_DEVELOPER_CLIENT_ID') ?? '',
                 clientSecret: configService.get<string>('HYDRA_DEVELOPER_CLIENT_SECRET') ?? '',
-                redirectUri: configService.getOrThrow<string>('REDIRECT_URI'),
+                redirectUri: configService.getOrThrow<string>('HYDRA_DEVELOPER_REDIRECT_URI'),
             }),
         },
 

@@ -3,6 +3,8 @@ import type { ApplicationConnectionWithProvider, ExternalProvider } from "@/api/
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "../providers/ToastProvider";
 import { getApplicationConnectionsControllerFindAllByIdApplicationQueryKey, useApplicationConnectionsControllerCreate, useApplicationConnectionsControllerDelete } from "@/api/generated";
+import LoadingScreen from "../ui/LoadingScreen";
+import { Spinner } from "../ui/Spinner";
 
 interface Props {
     idApplication: string,
@@ -82,23 +84,21 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
 
                                 {idApplication && <div className="col-3 text-end">
                                     {item.isUsed ? (
-                                        <button
-                                            type="button"
-                                            className="btn btn-icon text-danger"
-                                            disabled={isDeleting}
-                                            onClick={() => handleDelete(item.idExternalProviders)}
-                                        >
-                                            <img src="/img/sidebar/minus.png" alt="Delete" height="25" />
-                                        </button>
+                                        isDeleting ? (
+                                            <Spinner color="primary" />
+                                        ) : (
+                                            <button type="button" className="btn btn-icon text-danger" onClick={() => handleDelete(item.idExternalProviders)}>
+                                                <img src="/img/sidebar/minus.png" alt="Delete" height="25" />
+                                            </button>
+                                        )
                                     ) : (
-                                        <button
-                                            type="button"
-                                            className="btn btn-icon text-secondary"
-                                            disabled={isCreating}
-                                            onClick={() => handleAdd(item.idExternalProviders)}
-                                        >
-                                            <img src="/img/sidebar/plus-sign.png" alt="Add" height="25" />
-                                        </button>
+                                        isCreating ? (
+                                            <Spinner color="primary" />
+                                        ) : (
+                                            <button type="button" className="btn btn-icon text-secondary" onClick={() => handleAdd(item.idExternalProviders)}>
+                                                <img src="/img/sidebar/plus-sign.png" alt="Add" height="25" />
+                                            </button>
+                                        )
                                     )}
                                 </div>}
                             </div>
