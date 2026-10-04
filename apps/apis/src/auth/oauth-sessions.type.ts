@@ -1,9 +1,10 @@
 export interface AuthorizeSession {
     verifier: string;
-    developerClientId: string;
-    developerRedirectUri: string;
-    developerState: string;
+    clientId: string;
+    redirectUri: string;
+    state: string;
     hydraState: string;
+    codeChallenge: string | undefined;
 }
 
 export interface CodeSession {
@@ -14,5 +15,6 @@ export interface CodeSession {
         expires_in: number;
         token_type: string;
     };
-    developerClientId: string;
+    clientId: string;
+    codeChallenge: string | undefined;
 }

@@ -42,16 +42,23 @@ export function LoginCallback() {
         hasRun.current = true;
 
         const code = searchParams.get('code') ?? '';
+        const codeVerifier = sessionStorage.getItem('pkce_verifier');
+        sessionStorage.removeItem('pkce_verifier');
 
         if (!code) {
             navigate('/login?error=Missing code');
             return;
         }
-
+        if (!codeVerifier) {
+            navigate('/login?error=missing_pkce_verifier');
+            return;
+        }
+        
         mutate({
             params: {
                 // clientId: import.meta.env.VITE_CLIENT_ID,
                 code: code,
+                code_verifier: codeVerifier,
             },
         });
     }, [searchParams]);

@@ -126,10 +126,15 @@ export class ApplicationsService {
     }
 
 
-    async create(dto: CreateApplicationDto, actor: AuthenticatedActor, hydra: HydraAdminService = this.hydraService): Promise<CreateApplicationResult> {
+    async create(
+        dto: CreateApplicationDto,
+        actor: AuthenticatedActor,
+        hydra: HydraAdminService = this.hydraService,
+        redirectUris: string[] = [process.env.HYDRA_DEVELOPER_REDIRECT_URI!]
+    ): Promise<CreateApplicationResult> {
         const hydraClient = await hydra.createOAuthClient({
             clientName: dto.name,
-            redirectUris: dto.redirectUris,
+            redirectUris: redirectUris,
         });
         
         const clientId = hydraClient.client_id!;

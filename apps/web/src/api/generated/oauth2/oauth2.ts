@@ -6,20 +6,16 @@
  * OpenAPI spec version: 1.0
  */
 import {
-  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -27,8 +23,7 @@ import type {
 import type {
   OauthControllerAuthorizeParams,
   OauthControllerCallbackDeveloperParams,
-  OauthControllerCallbackPublicParams,
-  TokenDto
+  OauthControllerCallbackPublicParams
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -330,70 +325,3 @@ export function useOauthControllerCallbackPublic<TData = Awaited<ReturnType<type
 
 
 
-/**
- * @summary Exchange the ory hydra code for the tokens
- */
-export const oauthControllerToken = (
-    tokenDto: TokenDto,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<void>(
-      {url: `/oauth2/token`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: tokenDto, signal
-    },
-      );
-    }
-
-
-
-
-export const getOauthControllerTokenMutationKey = () => ['oauthControllerToken'] as const;
-
-export const getOauthControllerTokenMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof oauthControllerToken>>, TError,OauthControllerTokenMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof oauthControllerToken>>, TError,OauthControllerTokenMutationVariables, TContext> => {
-
-const mutationKey = getOauthControllerTokenMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof oauthControllerToken>>, OauthControllerTokenMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  oauthControllerToken(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type OauthControllerTokenMutationResult = NonNullable<Awaited<ReturnType<typeof oauthControllerToken>>>
-    export type OauthControllerTokenMutationBody = TokenDto
-    export type OauthControllerTokenMutationError = unknown
-    export type OauthControllerTokenMutationVariables = {data: TokenDto}
-
-    /**
- * @summary Exchange the ory hydra code for the tokens
- */
-export const useOauthControllerToken = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof oauthControllerToken>>, TError,OauthControllerTokenMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof oauthControllerToken>>,
-        TError,
-        OauthControllerTokenMutationVariables,
-        TContext
-      > => {
-      return useMutation(getOauthControllerTokenMutationOptions(options), queryClient);
-    }

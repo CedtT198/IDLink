@@ -17,6 +17,7 @@ import { AuthenticatedActor } from "./decorator/current-actor.decorator";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { SessionStoreService } from "./redis/session-store.service";
+import { generateCodeChallenge } from "../utils/PKCE";
 
 
 export function resolveIdentityType(clientId: string): IdentityType {
@@ -182,7 +183,7 @@ export class AuthController {
             console.error('idlink_session cookie present but session expired/not found.');
             return res.redirect(this.errorRedirectFor(identityType, 'session_expired'));
         }
-        const realClientId = authorizeSession.developerClientId;
+        const realClientId = authorizeSession.clientId;
 
         console.log("FROM GET LOGIN: "+identityType);
         if (loginRequest.skip) {            
@@ -309,8 +310,7 @@ export class AuthController {
     
     @Post('auth/token')
     @ApiOperation({ summary: 'Exchanges IDLink code for the tokens' })
-    // async token(@Body() dto: {clientId: string; code: string}) {
-    async token(@Query('code') code: string, @Res({ passthrough: true }) res: Response) {
+    async token(@Query('code') code: string, @Query('code_verifier') codeVerifier: string, @Res({ passthrough: true }) res: Response) {
         try {
             console.log("AUTH TOKEN CALLED");
             
@@ -319,17 +319,15 @@ export class AuthController {
                 throw new UnauthorizedException('Invalid or expired code.');
             }
 
-            const clientId = stored.developerClientId;
+            const clientId = stored.clientId;
             const identityType = resolveIdentityType(clientId);
             console.log(identityType);
             
             const isDeveloper = identityType === 'developer';
-            const hydraClientId = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_ID! : process.env.HYDRA_PUBLIC_CLIENT_ID!;
-            const hydraClientSecret = isDeveloper ? process.env.HYDRA_DEVELOPER_CLIENT_SECRET! : process.env.HYDRA_PUBLIC_CLIENT_SECRET!;
             const cookieName = isDeveloper ? 'dev_refresh_token' : 'user_refresh_token';
             const cookiePath = isDeveloper ? '/developer/auth/token/refresh' : '/public/auth/token/refresh';
 
-            const token = await this.exchangeCodeForTokens({stored, hydraClientId, hydraClientSecret, code});
+            const token = await this.exchangeCodeForTokens({stored, codeVerifier, code});
             
             console.log(token.refreshToken);
             res.cookie(cookieName, token.refreshToken, {
@@ -353,11 +351,20 @@ export class AuthController {
         }
     }
     
-    private async exchangeCodeForTokens({stored, hydraClientId, hydraClientSecret, code}: {stored: CodeSession; hydraClientId: string; hydraClientSecret: string; code: string}) {
-        console.log("DTO: "+JSON.stringify({stored, hydraClientId, hydraClientSecret, code}));
-
-        // await this.appService.validateAppCredentials(stored.clientId, stored.clientSecret);
+    private async exchangeCodeForTokens({ stored, codeVerifier, code }: { stored: CodeSession; codeVerifier?: string; code: string }) {
+        console.log("DTO: "+JSON.stringify({stored, code}));
         
+        // check if app actually exists
+        await this.appService.findByClientId(stored.clientId);
+        
+       if (!codeVerifier || !stored.codeChallenge) {
+            throw new UnauthorizedException('Missing code_verifier.');
+        }
+        const computedChallenge = await generateCodeChallenge(codeVerifier);
+        if (computedChallenge !== stored.codeChallenge) {
+            throw new UnauthorizedException('Invalid code_verifier.');
+        }
+                
         console.log('avant return finale');
         await this.sessionStore.delete(`code:${code}`);
 

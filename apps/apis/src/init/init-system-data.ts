@@ -113,10 +113,9 @@ async function bootstrap() {
     
     // default admin app
     console.log('DEFAULT ADMIN APP');
-    let redirectUri = process.env.HYDRA_DEVELOPER_REDIRECT_URI;
     let appDto: CreateApplicationDto = ({
         name: 'default-admin-app',
-        redirectUris: [redirectUri!],
+        redirectUris: [process.env.DASHBOARD_FRONT_URL!+'/login-callback'],
         domain: 'default.admin.app.idlink.com',
         idTenant: tenant.idTenant,
         idApplicationType: appType.idApplicationType
@@ -126,15 +125,14 @@ async function bootstrap() {
     
     // default public app
     console.log('DEFAULT PUBLIC APP');
-    redirectUri = process.env.HYDRA_PUBLIC_REDIRECT_URI;
     appDto = ({
         name: 'default-public-app',
-        redirectUris: [redirectUri!],
+        redirectUris: [process.env.PUBLIC_AUTH_FRONT_URL!+'/login-callback'],
         domain: 'default.public.app.idlink.com',
         idTenant: tenant.idTenant,
         idApplicationType: appType.idApplicationType
     });
-    result = await appService.create(appDto, actor, hydraPublic);
+    result = await appService.create(appDto, actor, hydraPublic, [process.env.HYDRA_PUBLIC_REDIRECT_URI!]);
     console.log(result);
 
     console.log('Done. Copy the client_id and the client_secret of both applications above.\n');
