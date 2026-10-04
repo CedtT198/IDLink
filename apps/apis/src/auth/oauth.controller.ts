@@ -88,8 +88,10 @@ export class OauthController {
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);
         if (!session) throw new UnauthorizedException('Cannot find login session or has expired.');
-
+        
         const app = await this.appService.findByClientId(session.clientId);
+        console.log('SESSION '+JSON.stringify({session}));
+        console.log('APPLICATION'+JSON.stringify({app}));
         if (app.redirectUris.indexOf(session.redirectUri) === -1) {
             await this.sessionStore.delete(sessionId);
             res.clearCookie('idlink_session');

@@ -36,6 +36,7 @@ async function bootstrap() {
         ],
         credentials: true,
     });
+    // REGLER PROBLEME CORS
     
     const config = new DocumentBuilder()
         .setTitle('IAM/SSO API')
