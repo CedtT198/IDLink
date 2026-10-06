@@ -8,4 +8,5 @@
 
 export type AuthControllerTokenParams = {
 code: string;
+code_verifier: string;
 };

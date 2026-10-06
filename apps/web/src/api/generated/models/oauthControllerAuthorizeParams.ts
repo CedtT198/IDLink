@@ -10,4 +10,6 @@ export type OauthControllerAuthorizeParams = {
 client_id: string;
 redirect_uri: string;
 state: string;
+code_challenge_method?: unknown;
+code_challenge?: unknown;
 };

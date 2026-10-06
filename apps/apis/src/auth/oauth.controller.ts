@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Inject, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { Request, Response } from 'express';
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { HydraAdminService } from "../hydra/hydra-admin.service";
@@ -29,15 +29,21 @@ export class OauthController {
     async authorize(
         @Query('client_id') clientId: string,
         @Query('redirect_uri') redirectUri: string,
-        @Query('state') developerState: string,
+        @Query('state') clientState: string,
+        @Query('code_challenge') codeChallenge: string | undefined,
+        @Query('code_challenge_method') codeChallengeMethod: string | undefined,
         @Res() res: Response
     ) {
         console.log("AUTHORIZE CALLED");
 
         await this.appService.validateApp(clientId); 
         const identityType = resolveIdentityType(clientId);
+        
+        if (identityType === 'user' && !codeChallenge) {
+            throw new BadRequestException('code_challenge is required for public clients.');
+        }
+        
         const hydra = identityType === 'developer' ? this.hydraDeveloper : this.hydraPublic;
-
         const verifier = generateRandomString(32);
         const challenge = await generateCodeChallenge(verifier);
         const state = generateRandomString(16);
@@ -45,10 +51,11 @@ export class OauthController {
 
         const sessionData: AuthorizeSession = {
             verifier,
-            developerClientId: clientId,
-            developerRedirectUri: redirectUri,
-            developerState,
+            clientId,
+            redirectUri,
+            state: clientState,
             hydraState: state,
+            codeChallenge
         };
         const options = { ttlSeconds: 600 };
 
@@ -81,6 +88,15 @@ export class OauthController {
 
         const session = await this.sessionStore.get<AuthorizeSession>(sessionId);
         if (!session) throw new UnauthorizedException('Cannot find login session or has expired.');
+        
+        const app = await this.appService.findByClientId(session.clientId);
+        console.log('SESSION '+JSON.stringify({session}));
+        console.log('APPLICATION'+JSON.stringify({app}));
+        if (app.redirectUris.indexOf(session.redirectUri) === -1) {
+            await this.sessionStore.delete(sessionId);
+            res.clearCookie('idlink_session');
+            throw new UnauthorizedException('Invalid redirect_uri.');
+        }
 
         if (state !== session.hydraState) {
             await this.sessionStore.delete(sessionId);
@@ -98,15 +114,16 @@ export class OauthController {
         const idlinkCode = generateRandomString(32);
         const codeSession: CodeSession = {
             hydraTokens,
-            developerClientId: session.developerClientId
+            clientId: session.clientId,
+            codeChallenge: session.codeChallenge,
         };
         await this.sessionStore.set(`code:${idlinkCode}`, codeSession, { ttlSeconds: 60 });
         await this.sessionStore.delete(sessionId);
         res.clearCookie('idlink_session');
 
-        const redirectUrl = new URL(session.developerRedirectUri);
+        const redirectUrl = new URL(session.redirectUri);
         redirectUrl.searchParams.set('code', idlinkCode);
-        redirectUrl.searchParams.set('state', session.developerState);
+        redirectUrl.searchParams.set('state', session.state);
 
         return res.redirect(redirectUrl.toString());
     }
