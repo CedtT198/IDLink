@@ -9,6 +9,7 @@ import { TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { ApplicationsService } from '../applications/applications.service';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('Roles')
 @Controller()
@@ -20,6 +21,7 @@ export class RolesController {
 
 
     @Get('user/:idUser/roles')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
@@ -32,6 +34,7 @@ export class RolesController {
     }
 
     @Post('applications/:idApplication/roles')
+    @RateLimit('CREATE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create role for an application' })
     async create(
@@ -44,6 +47,7 @@ export class RolesController {
     }
 
     @Get('tenants/:idTenant/roles')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'idTenant' })
     @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
@@ -53,6 +57,7 @@ export class RolesController {
     }
 
     @Get('applications/:idApplication/roles')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
@@ -68,6 +73,7 @@ export class RolesController {
     }
 
     @Post('applications/:idApplication/users/:idUser/roles/assign')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })
@@ -84,6 +90,7 @@ export class RolesController {
     }
     
     @Delete('applications/:idApplication/roles/:idRole')
+    @RateLimit('DELETE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'header' })
     @ApiHeader({ name: 'x-tenant-id', required: true, description: 'Tenant ID' })

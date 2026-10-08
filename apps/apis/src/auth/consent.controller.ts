@@ -7,6 +7,7 @@ import { UsersService } from '../users/users.service';
 import { DevelopersService } from '../users/developers/developers.service';
 import { LogsService } from '../logs/logs.service';
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('Hydra consent')
 @Controller()
@@ -25,12 +26,14 @@ export class ConsentController {
     ) {}
     
     @Get('developer/consent')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token' })
     async getConsentDeveloper(@Query('consent_challenge') challenge: string, @Res() res: Response) {
         return this.handleGetConsent(this.hydraDeveloper, challenge, res);
     }
 
     @Get('public/consent')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Receive the consent_challenge from Hydra; Define the claims body and set it into the ID/Access token' })
     async getConsentPublic(@Query('consent_challenge') challenge: string, @Res() res: Response) {
         return this.handleGetConsent(this.hydraPublic, challenge, res);

@@ -18,6 +18,7 @@ import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.mo
 import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { SessionStoreService } from "./redis/session-store.service";
 import { generateCodeChallenge } from "../utils/PKCE";
+import { RateLimit } from "../utils/security/rate-limit";
 
 
 export function resolveIdentityType(clientId: string): IdentityType {
@@ -46,12 +47,14 @@ export class AuthController {
     ) {}
 
     @Get('developer/logout')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Revoke token in hydra and remove it from locally, then handle Hydra logout challenge' })
     async getLogoutDeveloper(@Query('logout_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.handleLogout(this.hydraDeveloper, 'developer', challenge, req, res);
     }
 
     @Get('public/logout')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Revoke token in hydra and remove it from locally, then handle Hydra logout challenge' })
     async getLogoutPublic(@Query('logout_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.handleLogout(this.hydraPublic, 'user', challenge, req, res);
@@ -64,7 +67,7 @@ export class AuthController {
         const cookieName = isDeveloper ? 'dev_refresh_token' : 'user_refresh_token';
         const cookiePath = isDeveloper ? '/developer/auth/token/refresh' : '/public/auth/token/refresh';
         const hydraPublicUrl = isDeveloper ? process.env.HYDRA_DEVELOPER_PUBLIC_URL : process.env.HYDRA_PUBLIC_PUBLIC_URL;
-        const frontUrl = isDeveloper ? process.env.DASHBOARD_FRONT_URL : process.env.AUTH_FRONT_URL;
+        const frontUrl = isDeveloper ? process.env.DASHBOARD_FRONT_URL : process.env.PUBLIC_AUTH_FRONT_URL;
 
         if (!challenge) {
             console.log('redirecting to oauth2/logout...');
@@ -97,8 +100,7 @@ export class AuthController {
         console.log('Refresh token cookie cleared');
 
         try {
-            const logoutRequest = await hydra.getLogoutRequest(challenge);
-            console.log('Hydra logout request:', logoutRequest);
+            await hydra.getLogoutRequest(challenge);
 
             const { redirect_to } = await hydra.acceptLogoutRequest(challenge);
             return res.redirect(redirect_to);
@@ -157,12 +159,14 @@ export class AuthController {
     }
 
     @Get('developer/auth')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
     async getLoginDeveloper(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.handleGetLogin(this.hydraDeveloper, 'developer', challenge, req, res);
     }
 
     @Get('public/auth')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: 'Receive login_challenge from Hydra' })
     async getLoginPublic(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.handleGetLogin(this.hydraPublic, 'user', challenge, req, res);
@@ -227,12 +231,14 @@ export class AuthController {
 
 
     @Post('developer/login')
+    @RateLimit('LOGIN')
     @ApiOperation({ summary: "Valid the credentials whether from dashboard or public auth and confirm login to Hydra" })
     async postLoginDeveloper(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {
         return this.handlePostLogin(this.hydraDeveloper, 'developer', challenge, dto);
     }
 
     @Post('public/login')
+    @RateLimit('LOGIN')
     @ApiOperation({ summary: "Valid the credentials whether from dashboard or public auth and confirm login to Hydra" })
     async postLoginPublic(@Query('login_challenge') challenge: string, @Body() dto: LoginDto) {
         return this.handlePostLogin(this.hydraPublic, 'user', challenge, dto);
@@ -309,12 +315,13 @@ export class AuthController {
     
     
     @Post('auth/token')
+    @RateLimit('TOKEN_EXCHANGE')
     @ApiOperation({ summary: 'Exchanges IDLink code for the tokens' })
     async token(@Query('code') code: string, @Query('code_verifier') codeVerifier: string, @Res({ passthrough: true }) res: Response) {
         try {
             console.log("AUTH TOKEN CALLED");
             
-            const stored = await this.sessionStore.get<CodeSession>(`code:${code}`);
+            const stored = await this.sessionStore.getAndDelete<CodeSession>(`code:${code}`);
             if (!stored) {
                 throw new UnauthorizedException('Invalid or expired code.');
             }
@@ -380,6 +387,7 @@ export class AuthController {
 
 
     @Post('auth/token/revoke')
+    @RateLimit('TOKEN_REVOKE')
     @ApiOperation({ summary: 'Revoke access or refresh token' })
     async revokeToken(@Body() dto: { clientId: string; token: string; tokenTypeHint?: 'access_token' | 'refresh_token' }, @Res({ passthrough: true }) res: Response) {
         await this.appService.validateApp(dto.clientId);
@@ -402,12 +410,14 @@ export class AuthController {
 
 
     @Post('/developer/auth/token/refresh')
+    @RateLimit('TOKEN_REFRESH')
     @ApiOperation({ summary: 'Generate new token when old one expired' })
     async refreshTokenDeveloper(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
         return this.handleRefreshToken(this.hydraDeveloper, 'dev_refresh_token', '/developer/auth/token/refresh', req, res);
     }
 
     @Post('/public/auth/token/refresh')
+    @RateLimit('TOKEN_REFRESH')
     @ApiOperation({ summary: 'Generate new token when old one expired' })
     async refreshTokenPublic(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
         return this.handleRefreshToken(this.hydraPublic, 'user_refresh_token', '/public/auth/token/refresh', req, res);
@@ -447,7 +457,7 @@ export class AuthController {
     }
 
     private verifyState(state: string): { challenge: string; identityType: IdentityType, idTenant?: string } {
-        return jwt.verify(state, process.env.OAUTH_STATE_SECRET!) as any;
+        return jwt.verify(state, process.env.OAUTH_STATE_SECRET!, { algorithms: ['HS256'] }) as any;
     }
 
     private async initiateOAuthProvider(
@@ -491,18 +501,21 @@ export class AuthController {
 
     // GOOGLE
     @Get('auth/developer/google')
+    @RateLimit('SOCIAL_START')
     @ApiOperation({ summary: 'Google callback' })
     async googleAuthDeveloper(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.initiateOAuthProvider(this.hydraDeveloper, 'developer', 'google', challenge, req, res);
     }
 
     @Get('auth/public/google')
+    @RateLimit('SOCIAL_START')
     @ApiOperation({ summary: 'Google callback' })
     async googleAuthPublic(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.initiateOAuthProvider(this.hydraPublic, 'user', 'google', challenge, req, res);
     }
 
     @Get('auth/google/callback')
+    @RateLimit('OAUTH_FLOW')
     googleCallback(@Req() req: Request, @Res() res: Response) {
         passport.authenticate('google', { session: false }, async (err, externalProfile, info) => {
             try {
@@ -548,18 +561,21 @@ export class AuthController {
 
     // FACEBOOK
    @Get('auth/developer/facebook')
+    @RateLimit('SOCIAL_START')
     @ApiOperation({ summary: 'Facebook callback' })
     async facebookAuthDeveloper(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.initiateOAuthProvider(this.hydraDeveloper, 'developer', 'facebook', challenge, req, res);
     }
 
     @Get('auth/public/facebook')
+    @RateLimit('SOCIAL_START')
     @ApiOperation({ summary: 'Facebook callback' })
     async facebookAuthPublic(@Query('login_challenge') challenge: string, @Req() req: Request, @Res() res: Response) {
         return this.initiateOAuthProvider(this.hydraPublic, 'user', 'facebook', challenge, req, res);
     }
 
     @Get('auth/facebook/callback')
+    @RateLimit('OAUTH_FLOW')
     facebookCallback(@Req() req: Request, @Res() res: Response) {
         passport.authenticate('facebook', { session: false }, async (err, externalProfile, info) => {
             try {

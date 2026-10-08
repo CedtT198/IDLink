@@ -26,6 +26,7 @@ import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer
 import { HydraAnyIntrospectionGuard } from '../auth/guards/hydra-any-introspection.guard';
 import { RequestUser } from '../auth/guards/hydra-introspection.util';
 import { HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('User & dev')
 @Controller()
@@ -46,6 +47,7 @@ export class UsersController {
     ) {}
 
     @Get('users/me')
+    @RateLimit('READ')
     @UseGuards(HydraAnyIntrospectionGuard)
     @ApiOperation({ summary: 'Get the current authenticated identity (user or developer)' })
     async getCurrentIdentity(@Req() req: Request & { user: RequestUser }) {
@@ -97,12 +99,14 @@ export class UsersController {
     // DEVELOPER
     @Post('developers/request-reset-password')
     @SkipTenantCheck()
+    @RateLimit('PASSWORD_RESET_REQUEST')
     @ApiOperation({summary:"Request password reset by sending mail",})
     async requestReset(@Body() dto: RequestResetPasswordDto) {
         await this.passwordResetService.requestReset(dto.email);
     }
     
     @Post('developers/reset-password')
+    @RateLimit('PASSWORD_RESET_CONFIRM')
     @SkipTenantCheck()
     @ApiOperation({summary:"Reset password",})
     async resetPassword(@Body() dto: ResetPasswordDto) {
@@ -114,6 +118,7 @@ export class UsersController {
     }
 
     @Get('developers/verify-email')
+    @RateLimit('EMAIL_VERIFY')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Confirm a developer email from the link sent by email, then redirect to the front' })
     async verifyEmail(@Query('token') token: string) {
@@ -122,6 +127,7 @@ export class UsersController {
     }
 
     @Post('developers')
+    @RateLimit('SIGNUP')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Create a new developer with email+password' })
     async createDev(@Body() dto: SignupDto): Promise<Developer>  {
@@ -142,6 +148,7 @@ export class UsersController {
     }
     
     @Patch('developers/:id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, RolesGuard)
     @ApiOperation({ summary: 'Edit dev ' })
     async updateDev(
@@ -161,6 +168,7 @@ export class UsersController {
 
     //END-USER
     @Post('end-users')
+    @RateLimit('SIGNUP')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Create a new user with email+password' })
     async createEndUser(@Query('login_challenge') challenge: string, @Body() dto: SignupDto): Promise<User>  {
@@ -195,10 +203,18 @@ export class UsersController {
 
 
     @Post('applications/:idApplication/end-user')
+    @RateLimit('CREATE')
+    @UseGuards(HydraDeveloperIntrospectionGuard)
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Create new user from UI' })
-    async createEndUserFromUI(@Param('idApplication', ParseUUIDPipe) id: string, @Body() dto: SignupDto): Promise<User>  {
+    async createEndUserFromUI(
+        @Param('idApplication', ParseUUIDPipe) id: string,
+        @Body() dto: SignupDto,
+        @CurrentActor() actor: AuthenticatedActor
+    ): Promise<User>  {
         console.log('Create new user');
+        await this.appService.assertOwnedByActor(id, actor);
+
         const user = await this.usersService.create(dto);
         await this.credentialsService.setUserPassword(user.idUser, dto.password);
         await this.usersAppService.create({idApplication: id, idUser: user.idUser});
@@ -208,6 +224,7 @@ export class UsersController {
     }
 
     @Get('end-users')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiQuery({ name: 'idTenant', required: true, type: String, description: 'Tenant ID' })
@@ -218,6 +235,7 @@ export class UsersController {
     }
 
     @Get('end-users/:id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get one end-user by his ID' })
     async findById(
@@ -233,6 +251,7 @@ export class UsersController {
     }
 
     @Patch('end-users/:id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one user' })
     async update(
@@ -245,6 +264,7 @@ export class UsersController {
     }
 
     @Delete('end-users/:id')
+    @RateLimit('DELETE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @HttpCode(HttpStatus.NO_CONTENT)
     @ApiOperation({ summary: 'Delete one user' })

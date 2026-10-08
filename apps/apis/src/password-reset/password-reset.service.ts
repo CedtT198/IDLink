@@ -1,11 +1,12 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import { MailService } from '../mail-verification/mail.service';
 import { CredentialsService } from '../credentials/credentials.service';
 import { DevelopersService } from '../users/developers/developers.service';
 import { LogsService } from '../logs/logs.service';
 import { DEFAULT_PASSWORD_RESET_EMAIL_TEMPLATE, interpolate, renderEmailHtml, renderEmailText } from '../design/email-template/email-template.model';
+import { SessionStoreService } from '../auth/redis/session-store.service';
 
 
 interface ResetTokenPayload {
@@ -24,6 +25,7 @@ export class PasswordResetService {
         private readonly logsService: LogsService,
         private readonly devService: DevelopersService,
         private readonly credentialsService: CredentialsService,
+        private readonly sessionStore: SessionStoreService,
     ) {}
 
     async requestReset(email: string): Promise<void> {
@@ -80,6 +82,13 @@ export class PasswordResetService {
         
         const frontUrl = this.config.get<string>('DASHBOARD_FRONT_URL') ?? 'http://localhost:5173';
         const payload = this.verify(token);
+        
+        const tokenHash = createHash('sha256').update(token).digest('hex');
+        const ttlSeconds = Math.max(1, Math.ceil((payload.exp - Date.now()) / 1000));
+        const firstUse = await this.sessionStore.client.set(`pwreset-used:${tokenHash}`, '1', 'EX', ttlSeconds, 'NX');
+        if (firstUse !== 'OK') {
+            throw new BadRequestException('This reset link has already been used. Please request a new one.');
+        }
         await this.credentialsService.setDevPassword(payload.sub, newPassword);
         return `${frontUrl}/login`;
     }

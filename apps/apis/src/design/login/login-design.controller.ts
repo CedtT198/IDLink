@@ -8,6 +8,7 @@ import { toApiResponse } from "../../utils/serialize-dates.util";
 import { SkipTenantCheck, TenantGuard, TenantSource } from "../../auth/guards/tenant.guard";
 import { CurrentTenant } from "../../auth/decorator/current-tenant.decorator";
 import { HydraDeveloperIntrospectionGuard } from "../../auth/guards/hydra-developer-introspection.guard";
+import { RateLimit } from "../../utils/security/rate-limit";
 
 @ApiTags('Login Design')
 @Controller('login-design')
@@ -15,6 +16,7 @@ export class LoginDesignController {
     constructor(private readonly loginDesignService: LoginDesignService) {}
 
     @Post(':id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -30,6 +32,7 @@ export class LoginDesignController {
     }
     
     @Get(':id')
+    @RateLimit('PUBLIC_READ')
     @SkipTenantCheck()
     @ApiOperation({ summary: "Get login design by ID tenant" })
     findByTenant(@Param('id', ParseUUIDPipe) idTenant: string): Promise<LoginDesign> {

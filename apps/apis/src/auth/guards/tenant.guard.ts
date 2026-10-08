@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { DevelopersTenantService } from '../../tenant-developers/developers-tenant.service';
 import { AuthenticatedActor } from '../decorator/current-actor.decorator';
+import { isUUID } from 'class-validator';
 
 /**
  * Où aller chercher l'idTenant sur la requête, par ordre de priorité.
@@ -71,6 +72,11 @@ export class TenantGuard implements CanActivate {
         if (!idTenant) {
             throw new BadRequestException('Missing tenant context (idTenant).');
         }
+        
+        // Valeur venant du client : doit être un UUID (évite les tableaux ?idTenant[]=x et les erreurs SQL 500)
+        if (typeof idTenant !== 'string' || !isUUID(idTenant)) {
+            throw new BadRequestException('Invalid tenant id.');
+        }
 
         // Les "developers" sont rattachés à des tenants via DevelopersTenant.
         // Les "users" finaux appartiennent à un tenant via leur application/inscription :
@@ -81,8 +87,9 @@ export class TenantGuard implements CanActivate {
                 throw new ForbiddenException('You do not have access to this tenant.');
             }
         } else {
-            // TODO: brancher la vérification équivalente pour les end-users si nécessaire
-            // (ex: vérifier que l'utilisateur appartient à une application du tenant demandé).
+            // SÉCURITÉ (fail-closed) : avant, tout acteur non-développeur passait ce guard sans aucune vérification.
+            // Les routes protégées par TenantGuard sont des routes d'administration réservées aux développeurs.
+            throw new ForbiddenException('Tenant-scoped routes are restricted to developers.');
         }
 
         // Rendu disponible pour le reste du pipeline (controller, services) via @CurrentTenant().

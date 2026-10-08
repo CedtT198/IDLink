@@ -11,6 +11,7 @@ import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current
 import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('Applications')
 @Controller('applications')
@@ -21,6 +22,7 @@ export class ApplicationsController{
     ) {}
 
     @Post()
+    @RateLimit('CREATE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Create an application' })
@@ -32,6 +34,7 @@ export class ApplicationsController{
     }
 
     @Get()
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all applications in a give tenant' })
@@ -41,6 +44,7 @@ export class ApplicationsController{
     }
     
     @Get('types')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all application types' })
@@ -50,6 +54,7 @@ export class ApplicationsController{
     }
 
     @Get(':id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get application by ID only in a tenant' })
@@ -62,6 +67,7 @@ export class ApplicationsController{
     }
     
     @Get('public/:id')
+    @RateLimit('PUBLIC_READ')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get application by ID (public)' })
     async publicFindById(@Param('id', ParseUUIDPipe) idApp: string): Promise<Application> {
@@ -71,6 +77,7 @@ export class ApplicationsController{
     }
 
     @Patch(':id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Edit one application by his ID' })
     async update(
@@ -83,6 +90,7 @@ export class ApplicationsController{
     }
 
     @Delete(':id')
+    @RateLimit('DELETE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Delete one application by his ID' })
     async delete(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: AuthenticatedActor): Promise<void> {
