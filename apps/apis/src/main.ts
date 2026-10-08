@@ -6,6 +6,7 @@ import { Request, Response } from 'express';
 import passport from 'passport';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { HybridValidationPipe } from './utils/hydra-validation';
 import { NestExpressApplication } from '@nestjs/platform-express';
