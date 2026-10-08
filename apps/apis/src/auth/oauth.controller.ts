@@ -9,6 +9,7 @@ import { AuthorizeSession, CodeSession } from "./oauth-sessions.type";
 import { TokenDto } from "./dto/token.dto";
 import { HYDRA_DEVELOPER_SERVICE, HYDRA_PUBLIC_SERVICE } from "../hydra/hydra.module";
 import { resolveIdentityType } from "./auth.controller";
+import { RateLimit } from "../utils/security/rate-limit";
 
 @ApiTags('Oauth2')
 @Controller()
@@ -25,6 +26,7 @@ export class OauthController {
     ) {}
 
     @Get('oauth2/authorize')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: "Generate verifier and code challenge then build the authorization link to hydra" })
     async authorize(
         @Query('client_id') clientId: string,
@@ -35,8 +37,27 @@ export class OauthController {
         @Res() res: Response
     ) {
         console.log("AUTHORIZE CALLED");
+        
+        if (typeof clientId !== 'string' || !clientId || clientId.length > 128) {
+            throw new BadRequestException('Invalid client_id.');
+        }
+        if (typeof redirectUri !== 'string' || !redirectUri || redirectUri.length > 2048) {
+            throw new BadRequestException('Invalid redirect_uri.');
+        }
+        if (clientState !== undefined && (typeof clientState !== 'string' || clientState.length > 512)) {
+            throw new BadRequestException('Invalid state.');
+        }
+        if (codeChallenge !== undefined && (typeof codeChallenge !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(codeChallenge))) {
+            throw new BadRequestException('Invalid code_challenge.');
+        }
+        if (codeChallengeMethod !== undefined && codeChallengeMethod !== 'S256') {
+            throw new BadRequestException('Only code_challenge_method=S256 is supported.');
+        }
 
-        await this.appService.validateApp(clientId); 
+        const app = await this.appService.validateApp(clientId); 
+        if (!app.redirectUris.includes(redirectUri)) {
+            throw new BadRequestException('redirect_uri is not registered for this application.');
+        } 
         const identityType = resolveIdentityType(clientId);
         
         if (identityType === 'user' && !codeChallenge) {
@@ -67,6 +88,7 @@ export class OauthController {
     }
 
     @Get('developer/oauth2/internal-callback')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
     async callbackDeveloper(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
         console.log("CALLBACK DEVELOPER CALLED");
@@ -74,6 +96,7 @@ export class OauthController {
     }
 
     @Get('public/oauth2/internal-callback')
+    @RateLimit('OAUTH_FLOW')
     @ApiOperation({ summary: "Generate an idlink code for the client used to get the token" })
     async callbackPublic(@Query('code') code: string, @Query('state') state: string, @Req() req: Request, @Res() res: Response) {
         console.log("CALLBACK DEVELOPER CALLED");

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class FilterLogsDto {
@@ -64,6 +64,7 @@ export class FilterLogsDto {
     @IsOptional()
     @Type(() => Number)
     @Min(10)
+    @Max(100)
     limit: number = 10;
 
     @ApiProperty({ example: '2026-01-01T00:00:00.000Z', description: 'Filter logs created on or after this date' })

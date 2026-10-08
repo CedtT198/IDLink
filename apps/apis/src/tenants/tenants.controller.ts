@@ -17,6 +17,8 @@ import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current
 import { SkipTenantCheck, TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { toBoundedInt, toSafeString } from '../utils/security/sanitize';
+import { RateLimit } from '../utils/security/rate-limit';
 
 export class SetCurrentTenantDto {
     @ApiProperty()
@@ -42,6 +44,7 @@ export class TenantsController {
     ) {}
 
     @Post()
+    @RateLimit('CREATE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create a tenant' })
     async create(
@@ -49,6 +52,7 @@ export class TenantsController {
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Tenant> {
         if (actor.type !== 'developer') throw new ForbiddenException('Only developers can create a tenant.');
+        if (dto.idDev !== actor.id) throw new ForbiddenException('Cannot create a tenant on behalf of another developer.');
         
         const result = await this.tenantsService.create(dto);
         await this.devTenantService.create({idDeveloper: dto.idDev, idTenant: result.idTenant});
@@ -58,6 +62,7 @@ export class TenantsController {
     }
 
     @Get()
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get tenants with paginated results' })
     async findAll(
@@ -68,14 +73,15 @@ export class TenantsController {
     ): Promise<PaginatedResult<Tenant>> {
         const results = await this.tenantsService.findAllForActor(
             actor,
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 20,
-            search,
+            toBoundedInt(page, 1, 1, 100_000),
+            toBoundedInt(limit, 20, 1, 100),
+            toSafeString(search, 100),
         );
         return toApiResponse<Promise<PaginatedResult<Tenant>>>(results);
     }
     
     @Get(':id/applications')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -87,6 +93,7 @@ export class TenantsController {
     
     // DUPLICATE FUNCTION, EXACTLY THE SAME AS  USER.CONTROLLER.FINDALL()
     @Get(':id/users')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -97,6 +104,7 @@ export class TenantsController {
     }
     
     @Post('current')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'body', key: 'idTenant' })
     @ApiBody({ schema: { properties: { idTenant: { type: 'string' } }, required: ['idTenant'] } })
@@ -110,6 +118,7 @@ export class TenantsController {
     }
 
     @Get('current/developer/:id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get current tenant' })
     async getCurrentTenant(
@@ -125,6 +134,7 @@ export class TenantsController {
     }
 
     @Get('developer/:id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get all tenants for developer by his ID' })
     async findAllDevTenants(
@@ -140,6 +150,7 @@ export class TenantsController {
     }
     
     @Get('environments')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all tenant environments' })
@@ -149,6 +160,7 @@ export class TenantsController {
     }
 
     @Get(':id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -159,6 +171,7 @@ export class TenantsController {
     }
 
     @Patch(':id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -173,6 +186,7 @@ export class TenantsController {
     }
 
     @Delete(':id')
+    @RateLimit('DELETE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })

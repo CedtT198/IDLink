@@ -8,6 +8,7 @@ import { EmailTemplateService } from "./email-template.service";
 import { TenantGuard, TenantSource } from "../../auth/guards/tenant.guard";
 import { CurrentTenant } from "../../auth/decorator/current-tenant.decorator";
 import { HydraDeveloperIntrospectionGuard } from "../../auth/guards/hydra-developer-introspection.guard";
+import { RateLimit } from "../../utils/security/rate-limit";
 
 @ApiTags('Email Template')
 @Controller('email-template')
@@ -15,6 +16,7 @@ export class EmailTemplateController {
     constructor(private readonly emailTemplateService: EmailTemplateService) {}
 
     @Post(':id')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
@@ -30,6 +32,7 @@ export class EmailTemplateController {
     }
     
     @Get(':id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })

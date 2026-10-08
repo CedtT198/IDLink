@@ -5,6 +5,7 @@ import { SubscriptionService } from './subscription.service';
 import { CurrentSubscriptionDto, SubscriptionCatalogDto } from './subscription.dto';
 import { SkipTenantCheck } from '../auth/guards/tenant.guard';
 import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('Subscription')
 @Controller('subscription')
@@ -12,6 +13,7 @@ export class SubscriptionController {
     constructor(private readonly subscriptionService: SubscriptionService) {}
 
     @Get('catalog')
+    @RateLimit('PUBLIC_READ')
     @SkipTenantCheck()
     @ApiOperation({ operationId: 'getSubscriptionCatalog', summary: 'Plans et tableau comparatif' })
     @ApiOkResponse({ type: SubscriptionCatalogDto })
@@ -20,6 +22,7 @@ export class SubscriptionController {
     }
 
     @Get('current')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ operationId: 'getCurrentSubscription', summary: 'Plan courant du développeur connecté' })
     @ApiOkResponse({ type: CurrentSubscriptionDto })

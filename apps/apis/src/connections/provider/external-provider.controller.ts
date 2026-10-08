@@ -4,6 +4,7 @@ import { ExternalProviderService } from './external-provider.service';
 import { ExternalProvider } from './external-providers.schema';
 import { toApiResponse } from '../../utils/serialize-dates.util';
 import { SkipTenantCheck } from '../../auth/guards/tenant.guard';
+import { RateLimit } from '../../utils/security/rate-limit';
 
 @ApiTags('External providers')
 @Controller('external-providers')
@@ -11,6 +12,7 @@ export class ExternalProviderController {
     constructor(private readonly externalProviderService: ExternalProviderService) {}
 
     @Get()
+    @RateLimit('PUBLIC_READ')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all external providers' })
     findAll(): Promise<ExternalProvider[]> {

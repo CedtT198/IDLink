@@ -11,6 +11,7 @@ import { type AuthenticatedActor, CurrentActor } from '../auth/decorator/current
 import { TenantGuard, TenantSource } from '../auth/guards/tenant.guard';
 import { CurrentTenant } from '../auth/decorator/current-tenant.decorator';
 import { HydraDeveloperIntrospectionGuard } from '../auth/guards/hydra-developer-introspection.guard';
+import { RateLimit } from '../utils/security/rate-limit';
 
 @ApiTags('Logs')
 @Controller('logs')
@@ -19,6 +20,7 @@ export class LogsController {
 
     // all tenant logs, doesn't matter who did the action
     @Get('all')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard, RolesGuard, TenantGuard)
     @TenantSource({ type: 'query', key: 'idTenant' })
     @ApiOperation({ summary: 'Get all the logs paginated based on given filter(s)' })
@@ -33,6 +35,7 @@ export class LogsController {
     
     // all tenant logs for a specified user
     @Get()
+    @RateLimit('READ')
     @ApiOperation({ summary: 'Get paginated list of a given user logs based on given filter(s)' })
     @ApiPaginatedResponse(Log)
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
@@ -53,6 +56,7 @@ export class LogsController {
     }
 
     @Get(':id')
+    @RateLimit('READ')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Get details of one log' })
     findOne(@Param('id', ParseUUIDPipe) idLog: string, @CurrentActor() actor: AuthenticatedActor): Promise<Log> {

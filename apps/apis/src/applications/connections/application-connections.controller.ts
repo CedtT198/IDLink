@@ -7,6 +7,7 @@ import { type AuthenticatedActor, CurrentActor } from '../../auth/decorator/curr
 import { ApplicationsService } from '../applications.service';
 import { CreateApplicationConnectionDto } from './dto/create-application-connections.dto';
 import { HydraDeveloperIntrospectionGuard } from '../../auth/guards/hydra-developer-introspection.guard';
+import { RateLimit } from '../../utils/security/rate-limit';
 
 @ApiTags('Application connections')
 @Controller('application')
@@ -17,6 +18,7 @@ export class ApplicationConnectionsController {
     ) {}
 
     @Get('connections/:idApplication')
+    @RateLimit('PUBLIC_READ')
     @ApiOperation({ summary: 'Get all application connections by application ID' })
     async findAllByIdApplication(
         @Param('idApplication', ParseUUIDPipe) idApplication: string,
@@ -24,8 +26,9 @@ export class ApplicationConnectionsController {
         const result = this.applicationConnectionsService.findAllByIdApplication(idApplication);
         return toApiResponse<Promise<ApplicationConnectionWithProvider[]>>(result);
     }
-
+    
     @Post('connections')
+    @RateLimit('WRITE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Create an application connection' })
     async create(
@@ -38,6 +41,7 @@ export class ApplicationConnectionsController {
     }
     
     @Delete('connections/:idApplication/:idExternalProviders')
+    @RateLimit('DELETE')
     @UseGuards(HydraDeveloperIntrospectionGuard)
     @ApiOperation({ summary: 'Delete an application connection' })
     async delete(
