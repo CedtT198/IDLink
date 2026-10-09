@@ -58,6 +58,7 @@ page?: number;
 /**
  * Number of logs to return per page
  * @minimum 10
+ * @maximum 100
  */
 limit?: number;
 /**

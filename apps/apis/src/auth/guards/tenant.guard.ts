@@ -61,7 +61,9 @@ export class TenantGuard implements CanActivate {
         if (skip) return true;
 
         const req = context.switchToHttp().getRequest();
-        const actor: AuthenticatedActor | undefined = req.actor ?? req.user;
+        const rawUser = req.user;
+
+        const actor: AuthenticatedActor | undefined = rawUser?.idUser && rawUser?.identityType ? { type: rawUser.identityType, id: rawUser.idUser, roles: rawUser.roles ?? [] } : undefined;
 
         if (!actor) {
             // HydraIntrospectionGuard doit tourner AVANT TenantGuard dans la liste des @UseGuards.
@@ -81,6 +83,8 @@ export class TenantGuard implements CanActivate {
         // Les "developers" sont rattachés à des tenants via DevelopersTenant.
         // Les "users" finaux appartiennent à un tenant via leur application/inscription :
         // adapter cette branche à votre modèle si un end-user a directement un idTenant.
+            console.log(actor);
+            console.log(actor.type);
         if (actor.type === 'developer') {
             const hasAccess = await this.devTenantService.hasAccess(actor.id, idTenant);
             if (!hasAccess) {

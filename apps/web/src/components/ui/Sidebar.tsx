@@ -114,6 +114,11 @@ export default function Sidebar() {
                             <Link to={resolveTo(item)} className="menu-link py-2">
                                 <img src={item.icon} alt="" className="me-2" height={IMG_SIDEBAR_HEIGHT} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>
+                                {item.label === 'Security' && (
+                                    <span className="small badge rounded-pill bg-primary ms-auto">
+                                        Soon
+                                    </span>
+                                )}
                             </Link>
                         </li>
                     )

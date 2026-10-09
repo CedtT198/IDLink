@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Delete, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiOperation, ApiTags, ApiParam, ApiHeader } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Delete, UseGuards, HttpCode, HttpStatus, Query } from '@nestjs/common';
+import { ApiOperation, ApiTags, ApiParam, ApiHeader, ApiQuery } from '@nestjs/swagger';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { AssignRoleDto } from './dto/assign-role.dto';
 import { RolesService } from './roles.service';
@@ -51,9 +51,10 @@ export class RolesController {
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'idTenant' })
     @ApiParam({ name: 'idTenant', description: 'Tenant ID', type: String })
+    @ApiQuery({ name: 'search', required: false, description: 'Filter by role name' })
     @ApiOperation({ summary: "Get all roles in an application by the tenant ID" })
-    async findAllRolesInTenant(@CurrentTenant() idTenant: string): Promise<Role[]> {
-        return await this.rolesService.findAllRolesInTenant(idTenant);
+    async findAllRolesInTenant(@CurrentTenant() idTenant: string, @Query('search') search?: string): Promise<Role[]> {
+        return await this.rolesService.findAllRolesInTenant(idTenant, search);
     }
 
     @Get('applications/:idApplication/roles')

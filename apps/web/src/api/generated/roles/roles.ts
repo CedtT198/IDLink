@@ -27,7 +27,8 @@ import type {
 import type {
   AssignRoleDto,
   CreateRoleDto,
-  Role
+  Role,
+  RolesControllerFindAllRolesInTenantParams
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -307,12 +308,14 @@ export function useRolesControllerFindAllRolesInApp<TData = Awaited<ReturnType<t
  */
 export const rolesControllerFindAllRolesInTenant = (
     idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<Role[]>(
-      {url: `/tenants/${idTenant}/roles`, method: 'GET', signal
+      {url: `/tenants/${idTenant}/roles`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -320,23 +323,25 @@ export const rolesControllerFindAllRolesInTenant = (
 
 
 
-export const getRolesControllerFindAllRolesInTenantQueryKey = (idTenant: string,) => {
+export const getRolesControllerFindAllRolesInTenantQueryKey = (idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams,) => {
     return [
-    `/tenants/${idTenant}/roles`
+    `/tenants/${idTenant}/roles`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getRolesControllerFindAllRolesInTenantQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+export const getRolesControllerFindAllRolesInTenantQueryOptions = <TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindAllRolesInTenantQueryKey(idTenant);
+  const queryKey =  queryOptions?.queryKey ?? getRolesControllerFindAllRolesInTenantQueryKey(idTenant,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>> = ({ signal }) => rolesControllerFindAllRolesInTenant(idTenant, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>> = ({ signal }) => rolesControllerFindAllRolesInTenant(idTenant,params, signal);
 
 
 
@@ -350,7 +355,8 @@ export type RolesControllerFindAllRolesInTenantQueryError = unknown
 
 
 export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
- idTenant: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
+ idTenant: string,
+    params: undefined |  RolesControllerFindAllRolesInTenantParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>,
           TError,
@@ -360,7 +366,8 @@ export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnTyp
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
- idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
+ idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>,
           TError,
@@ -370,7 +377,8 @@ export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnTyp
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
- idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+ idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -378,11 +386,12 @@ export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnTyp
  */
 
 export function useRolesControllerFindAllRolesInTenant<TData = Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError = unknown>(
- idTenant: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
+ idTenant: string,
+    params?: RolesControllerFindAllRolesInTenantParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof rolesControllerFindAllRolesInTenant>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getRolesControllerFindAllRolesInTenantQueryOptions(idTenant,options)
+  const queryOptions = getRolesControllerFindAllRolesInTenantQueryOptions(idTenant,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

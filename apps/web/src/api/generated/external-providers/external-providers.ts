@@ -21,7 +21,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ExternalProvider
+  ExternalProvider,
+  ExternalProviderControllerFindAllParams
 } from '../models';
 
 import { customInstance } from '../../axios-instance';
@@ -48,13 +49,14 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
  * @summary Get all external providers
  */
 export const externalProviderControllerFindAll = (
-
+    params?: ExternalProviderControllerFindAllParams,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<ExternalProvider[]>(
-      {url: `/external-providers`, method: 'GET', signal
+      {url: `/external-providers`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -62,23 +64,23 @@ export const externalProviderControllerFindAll = (
 
 
 
-export const getExternalProviderControllerFindAllQueryKey = () => {
+export const getExternalProviderControllerFindAllQueryKey = (params?: ExternalProviderControllerFindAllParams,) => {
     return [
-    `/external-providers`
+    `/external-providers`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getExternalProviderControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
+export const getExternalProviderControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>(params?: ExternalProviderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getExternalProviderControllerFindAllQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getExternalProviderControllerFindAllQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof externalProviderControllerFindAll>>> = ({ signal }) => externalProviderControllerFindAll(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof externalProviderControllerFindAll>>> = ({ signal }) => externalProviderControllerFindAll(params, signal);
 
 
 
@@ -92,7 +94,7 @@ export type ExternalProviderControllerFindAllQueryError = unknown
 
 
 export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>> & Pick<
+ params: undefined |  ExternalProviderControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof externalProviderControllerFindAll>>,
           TError,
@@ -102,7 +104,7 @@ export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>> & Pick<
+ params?: ExternalProviderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof externalProviderControllerFindAll>>,
           TError,
@@ -112,7 +114,7 @@ export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
+ params?: ExternalProviderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -120,11 +122,11 @@ export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<
  */
 
 export function useExternalProviderControllerFindAll<TData = Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
+ params?: ExternalProviderControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof externalProviderControllerFindAll>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getExternalProviderControllerFindAllQueryOptions(options)
+  const queryOptions = getExternalProviderControllerFindAllQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

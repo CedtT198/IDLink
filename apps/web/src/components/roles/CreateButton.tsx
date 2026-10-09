@@ -98,7 +98,7 @@ export default function CreateButton() {
                                             </div>
                                             <div className="mb-3">
                                                 <label htmlFor="description" className="form-label">Short description *</label>
-                                                <input type="text" id="description" className="form-control" {...register('description')} placeholder="Manage users accounts."/>
+                                                <input type="text" id="description" className="form-control" {...register('description')} placeholder="Manage users accounts." required/>
                                             </div>
                                             <input type="hidden" {...register('idTenant')} defaultValue={currentTenant.idTenant}/>
                                         </div>

@@ -8,6 +8,7 @@
 
 export interface ResetPasswordDto {
   /**
+     * @minLength 8
      * @maxLength 255
      * @pattern ^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!_\-$%?])[^\s]+$
      */

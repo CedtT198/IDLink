@@ -1,5 +1,5 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { count, eq, and, inArray, ilike, sql, desc } from 'drizzle-orm';
+import { count, eq, and, inArray, ilike, sql, desc, SQL, or } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewTenantRow, TenantRow, tenants, TenantWithEnvironmentRow } from '../tenants/tenants.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -213,7 +213,15 @@ export class TenantsService {
     }
 
 
-    async findAllDevTenants(idDev: string): Promise<TenantWithEnvironmentRow[]> {
+    async findAllDevTenants(idDev: string, search?: string): Promise<TenantWithEnvironmentRow[]> {
+        const filters: SQL[] = [eq(developersTenant.idDeveloper, idDev)];
+        
+        const term = search?.trim();
+        if (term) {
+            const pattern = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+            filters.push(or(ilike(tenants.name, pattern), ilike(tenants.friendlyName, pattern))!);
+        }
+
         const result = await this.db
             .select({
                 idTenant: tenants.idTenant,
@@ -236,9 +244,8 @@ export class TenantsService {
             .from(tenants)
             .innerJoin(developersTenant, eq(developersTenant.idTenant, tenants.idTenant))
             .innerJoin(environment, eq(environment.idEnvironment, tenants.idEnvironment))
-            .where(eq(developersTenant.idDeveloper, idDev))
+            .where(and(...filters))
             .orderBy(desc(tenants.creationDate));
-            // .where(eq(developersTenant.role, "owner"));
 
         return result;
     }

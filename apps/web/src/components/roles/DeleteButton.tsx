@@ -26,9 +26,11 @@ export default function DeleteButton({ idApp, idRole, name = '' }: { idApp: stri
         },
     });
 
+    console.log(idApp + " " + idRole + " " + name);
+
     return(
         <DeleteModalLike
-            modalId="deleteRoleModal"
+            modalId={`deleteRoleModal${idRole}`}
             textButton="Delete"
             subject="role"
             name={name}

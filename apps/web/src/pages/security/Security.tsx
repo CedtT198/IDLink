@@ -1,3 +1,5 @@
+import Warning from "@/components/ui/Warning";
+
 interface Item {
     icon: string;
     alt: string;
@@ -29,6 +31,12 @@ const list: Item[] = [
 export function Security() {
     return(
         <>
+            <Warning
+                type="info"
+                title="Coming soon"
+                text="Features related to multi-factor authentication are currently under development and will be available in a future release."
+            />
+                                                                
             <div className="d-xl-flex justify-content-between align-items-center">
                 <div>
                     <h1 className="text-dark mb-1">Multi-factor Authentication</h1>
@@ -48,7 +56,7 @@ export function Security() {
                                         <img src={item.icon} alt={item.alt} className="me-3" height="45" />
                                         
                                         <div className="form-check form-switch">
-                                            <input className="form-check-input float-end" type="checkbox" role="switch" />
+                                            <input className="form-check-input float-end" type="checkbox" role="switch" disabled/>
                                         </div>
                                     </div>
                                     <hr />

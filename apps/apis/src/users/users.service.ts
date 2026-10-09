@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { count, eq, and, ilike, SQL } from 'drizzle-orm';
+import { count, eq, and, ilike, SQL, or } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UserRow, users, NewUserRow } from './users.schema';
@@ -20,11 +20,17 @@ export class UsersService {
 
 
     // USER
-    async findAllInTenant(idTenant?: string): Promise<UserRow[]> {
+    async findAllInTenant(idTenant?: string, search?: string): Promise<UserRow[]> {
         const conditions: SQL[] = [];
 
         if (idTenant) {
             conditions.push(eq(applications.idTenant, idTenant));
+        }
+
+        const term = search?.trim();
+        if (term) {
+            const pattern = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+            conditions.push(or(ilike(users.name, pattern), ilike(users.firstName, pattern))!);
         }
 
         return this.db
@@ -43,7 +49,7 @@ export class UsersService {
             .from(users)
             .innerJoin(usersApplication, eq(usersApplication.idUser, users.idUser))
             .innerJoin(applications, eq(applications.idApplication, usersApplication.idApplication))
-            .where(conditions.length ? conditions[0] : undefined);
+            .where(and(...conditions));
     }
 
 
