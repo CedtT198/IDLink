@@ -15,7 +15,7 @@ export default function DeleteModalLike(prop: DeleteModalProps) {
             </button>
 
             {/* Modal */}
-            <div className="modal fade" id={prop.modalId} tabIndex={1} aria-hidden="true">
+            <div className="modal fade text-start" id={prop.modalId} tabIndex={1} aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
                         <div className="modal-header mb-3">

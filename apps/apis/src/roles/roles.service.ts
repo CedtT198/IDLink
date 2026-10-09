@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { and, eq, SQL } from 'drizzle-orm';
+import { and, eq, SQL, ilike, or } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { RoleRow, roles } from './roles.schema';
 import { ApplicationRow, applications } from '../applications/applications.schema';
@@ -79,11 +79,17 @@ export class RolesService {
         }
     }
 
-    async findAllRolesInTenant(idTenant?: string): Promise<RoleRow[]> {
+    async findAllRolesInTenant(idTenant?: string, search?: string): Promise<RoleRow[]> {
         const conditions: SQL[] = [];
 
         if (idTenant) {
             conditions.push(eq(tenants.idTenant, idTenant));
+        }
+
+        const term = search?.trim();
+        if (term) {
+            const pattern = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
+            conditions.push(or(ilike(roles.name, pattern))!);
         }
 
         return this.db
@@ -96,7 +102,7 @@ export class RolesService {
             .from(roles)
             .innerJoin(applications, eq(roles.idApplication, applications.idApplication))
             .innerJoin(tenants, eq(tenants.idTenant, applications.idTenant))
-            .where(conditions.length ? conditions[0] : undefined);
+            .where(and(...conditions));
     }
 
     // check if the application is really from this tenant

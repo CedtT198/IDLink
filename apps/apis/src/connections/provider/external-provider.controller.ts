@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ExternalProviderService } from './external-provider.service';
 import { ExternalProvider } from './external-providers.schema';
@@ -15,8 +15,8 @@ export class ExternalProviderController {
     @RateLimit('PUBLIC_READ')
     @SkipTenantCheck()
     @ApiOperation({ summary: 'Get all external providers' })
-    findAll(): Promise<ExternalProvider[]> {
-        const result = this.externalProviderService.findAll();
+    async findAll(@Query('search') search?: string): Promise<ExternalProvider[]> {
+        const result = await this.externalProviderService.findAll(search?.slice(0, 100));
         return toApiResponse<Promise<ExternalProvider[]>>(result);
     }
 }

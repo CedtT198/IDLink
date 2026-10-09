@@ -336,7 +336,7 @@ export class AuthController {
 
             const token = await this.exchangeCodeForTokens({stored, codeVerifier, code});
             
-            console.log(token.refreshToken);
+            // console.log(token.refreshToken);
             res.cookie(cookieName, token.refreshToken, {
                 httpOnly: true,
                 secure: true,
@@ -359,7 +359,7 @@ export class AuthController {
     }
     
     private async exchangeCodeForTokens({ stored, codeVerifier, code }: { stored: CodeSession; codeVerifier?: string; code: string }) {
-        console.log("DTO: "+JSON.stringify({stored, code}));
+        // console.log("DTO: "+JSON.stringify({stored, code}));
         
         // check if app actually exists
         await this.appService.findByClientId(stored.clientId);
@@ -476,7 +476,7 @@ export class AuthController {
         try {
             const loginRequest = await hydra.getLoginRequest(challenge);
             const clientId = loginRequest.client.client_id;
-            console.error('CLIENT ID: ', clientId);
+            // console.error('CLIENT ID: ', clientId);
 
             const actualIdentityType = resolveIdentityType(clientId);
 

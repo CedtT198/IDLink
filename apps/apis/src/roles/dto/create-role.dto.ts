@@ -9,10 +9,10 @@ export class CreateRoleDto {
     name!: string;
 
     @ApiPropertyOptional({ example: 'Full access to the applcation', description: 'Describe what the role can do' })
-    @IsOptional()
+    @IsNotEmpty({message: "Description cannot be null."})
     @IsString()
     @MaxLength(255)
-    description?: string;
+    description!: string;
     
     // @ApiProperty({ example: 'fiwojef290f23-f2-30f32f-3', description: 'idApplication of the role' })
     // @IsNotEmpty({message: "Application cannot be null."})

@@ -20,7 +20,7 @@ export function RoleList({roles}: Props) {
                     </thead>
                     <tbody className="table-border-bottom-0">
                         {roles.map((role) => (
-                            <tr>
+                            <tr key={role.idRole}>
                                 <td>
                                     <Link to="" className="text-primary d-block fw-semibold">{role.name}</Link>
                                 </td>

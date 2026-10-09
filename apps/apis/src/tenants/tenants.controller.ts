@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags, ApiProperty, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiOperation, ApiTags, ApiProperty, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { TenantsService } from './tenants.service';
 import { Environment } from './env/environment.schema';
@@ -85,9 +85,18 @@ export class TenantsController {
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
+    @ApiQuery({ name: 'search', required: false, description: 'Filter by application name' })
+    @ApiQuery({ name: 'idApplicationType', required: false, description: 'Filter by application type ID' })
     @ApiOperation({ summary: 'Get all applications in a Tenant by his ID' })
-    async findAllApplications(@CurrentTenant() idTenant: string): Promise<ApplicationWithType[]> {
-        const results = await this.appService.findAllByIdTenant(idTenant);
+    async findAllApplications(
+        @CurrentTenant() idTenant: string, 
+        @Query('search') search?: string,
+        @Query('idApplicationType', new ParseUUIDPipe({ optional: true })) idApplicationType?: string,
+    ): Promise<ApplicationWithType[]> {
+        const results = await this.appService.findAllByIdTenant(idTenant, {
+            search: search?.slice(0, 100),
+            idApplicationType,
+        });
         return toApiResponse<Promise<ApplicationWithType[]>>(results);
     }
     
@@ -97,9 +106,13 @@ export class TenantsController {
     @UseGuards(HydraDeveloperIntrospectionGuard, TenantGuard)
     @TenantSource({ type: 'param', key: 'id' })
     @ApiParam({ name: 'id', description: 'Tenant ID', type: String })
+    @ApiQuery({ name: 'search', required: false, description: 'Filter by user name or first name' })
     @ApiOperation({ summary: 'Get all users in a Tenant by his ID' })
-    async findAllUsers(@CurrentTenant() idTenant: string): Promise<User[]> {
-        const results = await this.userService.findAllInTenant(idTenant);
+    async findAllUsers(
+        @CurrentTenant() idTenant: string,
+        @Query('search') search?: string
+    ): Promise<User[]> {
+        const results = await this.userService.findAllInTenant(idTenant, search?.slice(0, 100));
         return toApiResponse<Promise<User[]>>(results);
     }
     
@@ -139,13 +152,14 @@ export class TenantsController {
     @ApiOperation({ summary: 'Get all tenants for developer by his ID' })
     async findAllDevTenants(
         @Param('id', ParseUUIDPipe) idDev: string,
-        @CurrentActor() actor: AuthenticatedActor
+        @CurrentActor() actor: AuthenticatedActor,
+        @Query('search') search?: string
     ): Promise<TenantWithEnvironment[]> {
         if (actor.type !== 'developer' || actor.id !== idDev) {
             throw new ForbiddenException('Cannot read another developer current tenant.');
         }
 
-        const results = await this.tenantsService.findAllDevTenants(idDev);
+        const results = await this.tenantsService.findAllDevTenants(idDev, search);
         return toApiResponse<Promise<TenantWithEnvironment[]>>(results);
     }
     

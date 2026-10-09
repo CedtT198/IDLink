@@ -10,6 +10,7 @@ export interface SignupDto {
   /** @maxLength 255 */
   email: string;
   /**
+     * @minLength 8
      * @maxLength 255
      * @pattern ^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!_\-$%?])[^\s]+$
      */

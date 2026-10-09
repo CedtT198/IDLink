@@ -1,5 +1,5 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { count, eq, and, inArray } from 'drizzle-orm';
+import { count, eq, and, inArray, SQL, ilike } from 'drizzle-orm';
 import { DRIZZLE, type DrizzleDB } from '../database/database.module';
 import { NewApplicationRow, ApplicationRow, applications, ApplicationWithTypeRow } from '../applications/applications.schema';
 import { PaginatedResult } from '../utils/paginated-results';
@@ -203,7 +203,18 @@ export class ApplicationsService {
     }
 
 
-    async findAllByIdTenant(idTenant: string): Promise<ApplicationWithTypeRow[]> {
+    async findAllByIdTenant(idTenant: string, filters?: { search?: string; idApplicationType?: string }): Promise<ApplicationWithTypeRow[]> {
+        const conditions: SQL[] = [eq(applications.idTenant, idTenant)];
+
+        const term = filters?.search?.trim();
+        if (term) {
+            conditions.push(ilike(applications.name, `%${term.replace(/[\\%_]/g, '\\$&')}%`));
+        }
+
+        if (filters?.idApplicationType) {
+            conditions.push(eq(applications.idApplicationType, filters.idApplicationType));
+        }
+
         const result = await this.db
             .select({
                 idApplication: applications.idApplication,
@@ -230,7 +241,7 @@ export class ApplicationsService {
             })
             .from(applications)
             .innerJoin(applicationTypes, eq(applicationTypes.idApplicationType, applications.idApplicationType))
-            .where(eq(applications.idTenant, idTenant));
+            .where(and(...conditions));
 
         return result;
     }
