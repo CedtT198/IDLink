@@ -20,7 +20,12 @@
         "test:cov": "jest --coverage",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
         "test:e2e": "jest --config ./test/jest-e2e.json",
-        "init:system-data": "ts-node ./src/init/init-system-data.ts"
+        "init:system-data": "ts-node ./src/init/init-system-data.ts",
+        "test:unit": "jest --runInBand",
+        "test:ci": "jest --runInBand --coverage --coverageReporters=text --coverageReporters=lcov --coverageReporters=html",
+        "load:smoke": "k6 run -e PROFILE=smoke tests/load/public-api.js",
+        "load:baseline": "k6 run -e PROFILE=baseline tests/load/public-api.js",
+        "load:stress": "k6 run -e PROFILE=stress tests/load/public-api.js"
     },
     "dependencies": {
         "@nestjs/common": "^11.2.3",
