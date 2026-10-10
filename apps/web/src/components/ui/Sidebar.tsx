@@ -73,6 +73,9 @@ function isMenuItem(item: MenuEntry): item is MenuItem {
     return "children" in item;
 }
 
+/** Repère utilisé par le tutoriel : 'User management' -> 'menu-user-management' */
+const tourId = (label: string) => `menu-${label.toLowerCase().replace(/\s+/g, '-')}`;
+
 export default function Sidebar() {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -96,7 +99,7 @@ export default function Sidebar() {
                 if (isMenuItem(item)) {
                     const isOpen = openIndex === index;
                     return (
-                        <li key={item.label} className={`menu-item my-0 ${isOpen ? 'active open' : ''}`}>
+                        <li key={item.label} data-tour={tourId(item.label)} className={`menu-item my-0 ${isOpen ? 'active open' : ''}`}>
                             <a className="menu-link py-2 menu-toggle" onClick={() => toggleMenu(index)}>
                                 <i className={`menu-icon tf-icons bx ${item.icon}`} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>
@@ -115,7 +118,7 @@ export default function Sidebar() {
                 }
                 else {
                     return (
-                        <li key={item.label} className="menu-item my-0 ">
+                        <li key={item.label} data-tour={tourId(item.label)} className="menu-item my-0 ">
                             <Link to={resolveTo(item)} className="menu-link py-2">
                                 <i className={`menu-icon tf-icons bx ${item.icon}`} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>

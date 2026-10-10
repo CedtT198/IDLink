@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { TECHNOLOGIES } from "@/components/application/overview/Quickstarts";
 import { TechIcon } from "@/components/application/overview/TechnologyPicker";
 import "@/components/application/overview/overview.css";
-import "./getting-started.css";
+import "@/components/getting-started/getting-started.css";
+import { Tour, type TourStep } from "@/components/getting-started/Tutorial";
 
 const PLATFORM_NAME = "IDLink"; // TODO: nom affiché de ta plateforme
 const DOCS_URL = "#"; // TODO: lien vers ta documentation
@@ -60,7 +62,43 @@ const NEXT_STEPS: NextStep[] = [
     },
 ];
 
+/** Étapes du tutoriel. Les cibles correspondent aux attributs data-tour du Sidebar. */
+const TUTORIAL_STEPS: TourStep[] = [
+    {
+        target: '[data-tour="menu-applications"]',
+        title: "Create your first application",
+        text: "Everything starts here. Create an application to get your Client ID, then follow its quickstart to add authentication to your app.",
+        placement: "right",
+    },
+    {
+        target: '[data-tour="menu-user-management"]',
+        title: "Manage users and roles",
+        text: "See the users who sign in to your applications and define roles to control what each of them can access.",
+        placement: "right",
+    },
+    {
+        target: '[data-tour="menu-authentication"]',
+        title: "Connect external providers",
+        text: "Let your users log in with the identity provider of their choice.",
+        placement: "right",
+    },
+    {
+        target: '[data-tour="menu-end-user-design"]',
+        title: "Make it yours",
+        text: "Customize your login page and the emails sent to your users to match your brand identity.",
+        placement: "right",
+    },
+    {
+        target: '[data-tour="menu-logs"]',
+        title: "Keep an eye on activity",
+        text: "Review the actions taken in the dashboard and the authentications made by your users. You're all set!",
+        placement: "right",
+    },
+];
+
 export function GettingStarted() {
+    const [tourOpen, setTourOpen] = useState(false);
+
     return (
         <>
             <h1 className="h2 text-dark mb-4">Let's Get Started</h1>
@@ -71,7 +109,13 @@ export function GettingStarted() {
                 <span>
                     New to our platform? Configure your first authentifcation to get started.{" "}
                     {/* New to {PLATFORM_NAME}? Create your first application to get started.{" "} */}
-                    <Link to="/dashboard/applications">Start the tutorial.</Link>
+                    <button
+                        type="button"
+                        className="btn btn-link p-0 align-baseline"
+                        onClick={() => setTourOpen(true)}
+                    >
+                        Start the tutorial.
+                    </button>
                 </span>
             </div>
 
@@ -125,6 +169,9 @@ export function GettingStarted() {
                     </div>
                 ))}
             </div>
+
+            {/* Tutoriel guidé */}
+            <Tour steps={TUTORIAL_STEPS} open={tourOpen} onClose={() => setTourOpen(false)} />
         </>
     );
 }

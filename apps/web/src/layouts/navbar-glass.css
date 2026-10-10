@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Navbar translucide (effet verre dépoli) : le contenu défile derrière la barre
+   et reste visible à travers, légèrement flouté.
+   La couleur suit le thème (clair ou sombre) grâce à --bs-paper-bg-rgb.
+
+   Usage : ajouter la classe `navbar-glass` à la navbar (à la place de `bg-dark`).
+   ========================================================================== */
+
+.layout-navbar.navbar-glass {
+    /* Reste en haut de l'écran pendant le défilement, sinon rien ne passe dessous */
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+
+    /* Fond du thème à 55 % d'opacité. Baisse 0.55 pour voir davantage à travers. */
+    background-color: rgba(var(--bs-paper-bg-rgb, 255, 255, 255), 0.55) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+
+    border-bottom: 1px solid var(--bs-border-color-translucent, rgba(50, 71, 92, 0.08));
+}
+
+/* Navigateurs sans backdrop-filter : fond quasi opaque pour garder le texte lisible */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .layout-navbar.navbar-glass {
+        background-color: rgba(var(--bs-paper-bg-rgb, 255, 255, 255), 0.95) !important;
+    }
+}
