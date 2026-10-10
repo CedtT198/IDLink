@@ -1,7 +1,7 @@
 import { useBrandingStore } from "@/components/end-user/login/login-design.store";
 import { LoginPreview, type PreviewVariant } from "@/components/end-user/login/LoginPreview";
 import { useLoginDesign } from "@/components/end-user/login/use-login-design";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -19,8 +19,8 @@ export function LoginOverview() {
                 </div>
                 
                 <Link to="/dashboard/end-user-login/edit" type="button" className="btn btn-primary d-flex align-items-center">
-                    <div className="me-3 pb-1">
-                        <img src='/img/branding/pencil.png' alt="" className="" height={15} />
+                    <div className="me-2 pb-1">
+                        <i className="bx bx-edit" />
                     </div>
                     <div>Edit</div>
                 </Link>

@@ -1,84 +1,163 @@
-import { Copy } from "@/components/images/Copy";
+import { useState, type ReactNode } from "react";
+import { Copy } from "@/components/ui/buttons/Copy";
 import UserAvatar from "@/components/users/UserAvatar";
-import Warning from "@/components/ui/Warning";
-import DeleteButton from "@/components/users/DeleteButton";
 import { ProfileTab } from "@/components/users/ProfileTab";
 import { useAuthStore } from "@/store/auth-store";
+import DangerZone from "@/components/ui/DangerZone";
+import DeleteButton from "@/components/users/DeleteButton";
+
+interface SettingRowProps {
+    icon: string;
+    title: string;
+    description: string;
+    children: ReactNode;
+}
+
+/** Ligne de réglage réutilisable : icône + texte à gauche, action à droite. */
+function SettingRow({ icon, title, description, children }: SettingRowProps) {
+    return (
+        <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 p-4">
+            <div className="d-flex align-items-start gap-3">
+                <span className="avatar avatar-sm flex-shrink-0">
+                    <span className="avatar-initial rounded bg-label-primary">
+                        <i className={`bx ${icon}`} />
+                    </span>
+                </span>
+                <div>
+                    <h6 className="mb-1">{title}</h6>
+                    <p className="text-muted small mb-0">{description}</p>
+                </div>
+            </div>
+            <div className="flex-shrink-0">{children}</div>
+        </div>
+    );
+}
 
 export function MyProfile() {
-    const currentUser = useAuthStore.getState().user!;
-    
-    return(
-        <>
-            <div className="d-xl-flex justify-content-between align-items-center">
-                <div>
-                    <h1 className="text-dark mb-1">Your profile</h1>
-                </div>
-            </div>
-            <p className="text-muted">View and manage personal settings and sessions for this tenant.</p>
-            <hr className="mb-3"/>
+    // Hook (et non getState) pour que la page se mette à jour si le store change
+    const currentUser = useAuthStore((state) => state.user);
+    const [language, setLanguage] = useState("en");
 
-            <div>
-                {/* Profil */}
-                <div className="mb-4">
-                    <div className="p-3 border rounded mb-4">
-                        <div className="d-flex align-items-center">
-                            <div className="pt-2">
-                                <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
+    if (!currentUser) return null;
+
+    const fullName =
+        [currentUser.firstName, currentUser.name].filter(Boolean).join(" ") ||
+        currentUser.email;
+
+    return (
+        <>
+            <div className="mb-4">
+                <h1 className="h2 text-dark mb-1">Your profile</h1>
+                <p className="text-muted mb-0">
+                    View and manage personal settings and sessions for this tenant.
+                </p>
+            </div>
+
+            {/* Identity card */}
+            <div className="card mb-4 overflow-hidden">
+                <div className="card-body">
+                    <div className="d-flex flex-column flex-sm-row align-items-center align-items-sm-end gap-3 text-center text-sm-start">
+                        <div
+                            className="rounded-circle bg-white p-1 shadow-sm"
+                            style={{ marginTop: -40 }}
+                        >
+                            <UserAvatar
+                                email={currentUser.email}
+                                name={currentUser.name}
+                                avatarUrl={currentUser.avatarUrl}
+                            />
+                        </div>
+
+                        <div className="flex-grow-1">
+                            <h2 className="h4 text-dark mb-1">{fullName}</h2>
+                            <div className="d-flex flex-wrap justify-content-center justify-content-sm-start align-items-center gap-2 text-muted">
+                                <span>
+                                    <i className="bx bx-envelope me-1" />
+                                    {currentUser.email}
+                                </span>
+                                <span
+                                    className={`badge rounded-pill bg-label-${
+                                        currentUser.emailVerified ? "success" : "danger"
+                                    }`}
+                                >
+                                    <i
+                                        className={`bx ${
+                                            currentUser.emailVerified
+                                                ? "bx-check-circle"
+                                                : "bx-error-circle"
+                                        } me-1`}
+                                    />
+                                    {currentUser.emailVerified ? "Verified" : "Unverified"}
+                                </span>
                             </div>
-                            <div className="ms-3">
-                                <h2 className="text-dark mb-1">{currentUser.firstName} {currentUser.name}</h2>
-                                <p className="text-muted mb-0">{currentUser.email}
-                                    <span className={`badge rounded-pill bg-label-${currentUser.emailVerified ? 'success' : 'danger'} rounded mx-1`}>
-                                        {currentUser.emailVerified ? 'Verified' : 'Unverified'}
-                                    </span>
-                                </p>
-                                <p className="text-muted">ID:
-                                    <span className="badge bg-label-secondary mx-1">{currentUser.id}</span>
-                                    <Copy text={currentUser.id} />
-                                </p>
-                            </div>
                         </div>
-                    </div>
-                    <ProfileTab user={currentUser} />
-                </div>
-                {/* Preferences */}
-                <p className="h3">Preferences</p>
-                <div className="mb-4">
-                    <div className="p-3 border rounded container row m-0">
-                        <div className="mb-3 col-12 col-xl-10">
-                            <p className="h5">Language</p>
-                            <p className="text-muted">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsam neque, architecto nesciunt quos rem laborum maiores adipisci rerum deleniti totam ducimus cum eius suscipit excepturi cumque! Totam nihil ullam nostrum.</p>
+
+                        <div className="d-flex align-items-center gap-2 pb-1">
+                            <span className="text-muted small">ID</span>
+                            <code className="badge bg-label-secondary text-truncate" style={{ maxWidth: 260 }}>
+                                {currentUser.id}
+                            </code>
+                            <Copy text={currentUser.id} />
                         </div>
-                        <div className="col-12 col-xl-2">
-                            <select className="form-control">
-                                <option>English</option>
-                                <option>French</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                {/* Security */}
-                <p className="h3">Security</p>
-                <div className="mb-4">
-                    <div className="p-3 border rounded container row m-0">
-                        <div className="mb-3 col-12 col-xl-10">
-                            <p className="h5">Password</p>
-                            <p className="text-muted">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsam neque, architecto nesciunt quos rem laborum maiores adipisci rerum deleniti totam ducimus cum eius suscipit excepturi cumque! Totam nihil ullam nostrum.</p>
-                        </div>
-                        <div className="col-12 col-xl-2">
-                            <button className="btn btn-warning">Change</button>
-                        </div>
-                    </div>
-                </div>
-                <hr className="my-5"/>
-                <div className="bg-label-danger row p-3 rounded">
-                    <Warning className="col-12 col-xl-10" type="danger" title="Delete the app" text="Please be aware that deleting your account is irreversible. And all your tenants, applications,... will be deleted as well."/>
-                    <div className="col-12 col-xl-2 m-auto p-auto">
-                        <DeleteButton id={currentUser.id} name={currentUser.name ?? ''}/>
                     </div>
                 </div>
             </div>
+
+            {/* Information  & Subscription*/}
+            <ProfileTab user={currentUser} />
+
+            {/* Preferences */}
+            <section className="mb-5" aria-labelledby="preferences-title">
+                <h2 id="preferences-title" className="h5 text-dark mb-3">
+                    Preferences
+                </h2>
+                <div className="card">
+                    <SettingRow
+                        icon="bx-globe"
+                        title="Language"
+                        description="Choose the language used across the dashboard."
+                    >
+                        <label htmlFor="language-select" className="visually-hidden">
+                            Language
+                        </label>
+                        <select
+                            id="language-select"
+                            className="form-select"
+                            style={{ minWidth: 160 }}
+                            value={language}
+                            onChange={(e) => setLanguage(e.target.value)}
+                        >
+                            <option value="en">English</option>
+                            <option value="fr">Français</option>
+                        </select>
+                    </SettingRow>
+                </div>
+            </section>
+
+            {/* Security */}
+            <section className="mb-5" aria-labelledby="security-title">
+                <h2 id="security-title" className="h5 text-dark mb-3">
+                    Security
+                </h2>
+                <div className="card">
+                    <SettingRow
+                        icon="bx-lock-alt"
+                        title="Password"
+                        description="Use a strong, unique password and change it regularly to keep your account safe."
+                    >
+                        <button type="button" className="btn btn-warning">
+                            <i className="bx bx-edit-alt me-1" />
+                            Change
+                        </button>
+                    </SettingRow>
+                </div>
+            </section>
+            
+            <DangerZone
+                entity="user"
+                // blockAction={<button type="button" className="btn btn-danger">Block</button>}
+                deleteAction={<DeleteButton id={currentUser.id} name={currentUser.name ?? ""} />}
+            />
         </>
-    )
+    );
 }

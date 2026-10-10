@@ -3,7 +3,7 @@ import { useTenantsControllerFindAllDevTenants } from "@/api/generated/tenants/t
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import CreateButton from "@/components/tenants/CreateButton";
 import { TenantList } from "@/components/tenants/TenantList";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useState, useEffect } from "react";

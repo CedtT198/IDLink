@@ -4,7 +4,7 @@ import { useApplicationsControllerFindAllTypes, useTenantsControllerFindAllAppli
 import type { ApplicationType, ApplicationWithType } from "@/api/generated/models";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import CreateButton from "@/components/application/CreateButton";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { ApplicationList } from "@/components/application/ApplicationList";
 

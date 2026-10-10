@@ -1,6 +1,6 @@
 import type { Application, Role } from "@/api/generated/models";
 import { useErrorToast } from "../providers/ToastProvider";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { useRolesControllerFindAllRolesInApp } from "@/api/generated";
 import { RoleList } from "../roles/RoleList";
 

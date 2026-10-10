@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
-import LoadingScreen from '../ui/LoadingScreen';
+import LoadingScreen from '../ui/loading/LoadingScreen';
 import { useTenantsControllerGetCurrentTenant } from '@/api/generated';
 
 interface TenantProviderProps {

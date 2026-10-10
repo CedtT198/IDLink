@@ -2,7 +2,7 @@ import type { User } from "@/api/generated/models";
 import { Link } from "react-router-dom";
 import UserAvatar from "./UserAvatar";
 import { timeAgo } from "@/util/timeAgo";
-import { Copy } from "../images/Copy";
+import { Copy } from "../ui/buttons/Copy";
 
 interface Props {
     users: User[]

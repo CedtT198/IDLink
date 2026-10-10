@@ -2,7 +2,7 @@ import { useExternalProviderControllerFindAll } from "@/api/generated/external-p
 import type { ExternalProvider } from "@/api/generated/models";
 import { ProviderList } from "@/components/authentication/ProviderList";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";

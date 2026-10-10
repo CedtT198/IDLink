@@ -1,4 +1,4 @@
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { useErrorToast } from "../providers/ToastProvider";
 import { ProviderList } from "../authentication/ProviderList";
 import type { ApplicationConnectionWithProvider, ExternalProvider } from "@/api/generated/models";

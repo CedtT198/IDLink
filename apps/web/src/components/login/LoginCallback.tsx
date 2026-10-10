@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import LoadingScreen from '../ui/LoadingScreen';
+import LoadingScreen from '../ui/loading/LoadingScreen';
 import { useAuthControllerToken } from '@/api/generated/auth/auth';
 import { useAuthStore } from '@/store/auth-store';
 import { AXIOS_INSTANCE } from '@/api/axios-instance';

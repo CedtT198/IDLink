@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import LoadingScreen from '../ui/LoadingScreen';
+import LoadingScreen from '../ui/loading/LoadingScreen';
 
 interface RedirectProps {
     to: string;

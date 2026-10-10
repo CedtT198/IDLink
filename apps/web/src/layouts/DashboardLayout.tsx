@@ -1,6 +1,6 @@
 import { IDLinkLogo } from '@/components/images/IDLinkLogo';
 import { LogoutButton } from '@/components/users/LogoutButton';
-import LoadingScreen from '@/components/ui/LoadingScreen';
+import LoadingScreen from '@/components/ui/loading/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
@@ -201,13 +201,12 @@ export default function DashboardLayout() {
                                                 </div>
                                             </Link>
                                         </li>
-                                        <li><div className="dropdown-divider"></div></li>
-                                        <li>
+                                        {/* <li>
                                             <Link className="dropdown-item d-flex align-items-center" to="me">
                                                 <i className="bx bx-user me-2"></i>
                                                 My profile
                                             </Link>
-                                        </li>
+                                        </li> */}
                                         <li><div className="dropdown-divider"></div></li>
                                         <li><LogoutButton /></li>
                                     </ul>
@@ -235,6 +234,7 @@ export default function DashboardLayout() {
                                                             text="Your email address has not been verified yet. 
                                                                 We’ve sent a verification email to your inbox. Please check your email and follow the link to verify your address.
                                                                 If not visible on the main box, please check your spam."
+                                                                className='mb-4'
                                                         />
                                                     )}
                                                     <Outlet />

@@ -3,7 +3,7 @@ import type { ApplicationConnectionWithProvider, ExternalProvider } from "@/api/
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "../providers/ToastProvider";
 import { getApplicationConnectionsControllerFindAllByIdApplicationQueryKey, useApplicationConnectionsControllerCreate, useApplicationConnectionsControllerDelete } from "@/api/generated";
-import { Spinner } from "../ui/Spinner";
+import { Spinner } from "../ui/loading/Spinner";
 
 interface Props {
     idApplication: string,

@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/store/auth-store";
 import { RoleList } from "../roles/RoleList";
 import { useErrorToast } from "../providers/ToastProvider";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import type { Role } from "@/api/generated/models";
 import { useRolesControllerFindUserRoles } from "@/api/generated";
 
