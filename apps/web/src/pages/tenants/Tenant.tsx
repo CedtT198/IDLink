@@ -3,9 +3,11 @@ import { useTenantsControllerFindAllEnvironments } from "@/api/generated/tenants
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import { SettingsTab } from "@/components/tenants/SettingsTab";
 import { useTenantSettingsForm } from "@/components/tenants/useTenantSettingsForm";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { Link, useParams } from "react-router-dom";
 import { ErrorPage } from "../ErrorPage";
+import DangerZone from "@/components/ui/DangerZone";
+import DeleteButton from "@/components/tenants/DeleteButton";
 
 export function Tenant() {
     // get all environments
@@ -26,6 +28,7 @@ export function Tenant() {
             />
         );
     }
+
     return(
         <form  onSubmit={handleSubmit(submit)}>
             <div className="d-xl-flex justify-content-between align-items-center">

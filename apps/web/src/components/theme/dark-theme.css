@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Thème sombre. Actif quand <html> porte data-bs-theme="dark" (voir util/theme.ts).
+
+   Sneat (Bootstrap 5.3) pilote ses surfaces avec des variables : on les redéfinit
+   ici, puis on adapte les composants qui ont des couleurs en dur.
+   Le sélecteur :root[data-bs-theme="dark"] l'emporte quel que soit l'ordre
+   de chargement des feuilles de style.
+   ========================================================================== */
+
+:root[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    /* Surfaces : fond de page, puis "papier" (cartes, menu, navbar, modales) */
+    --bs-body-bg: #000000;
+    --bs-body-bg-rgb: 0, 0, 0;
+    --bs-paper-bg: #0a0a0a;
+    --bs-paper-bg-rgb: 10, 10, 10;
+    --bs-secondary-bg: #1a1a1a;
+    --bs-secondary-bg-rgb: 26, 26, 26;
+    --bs-tertiary-bg: #111111;
+    --bs-tertiary-bg-rgb: 17, 17, 17;
+
+    /* Texte (gris neutres, sans teinte bleue) */
+    --bs-body-color: #b8b8b8;
+    --bs-body-color-rgb: 184, 184, 184;
+    --bs-base-color: #e8e8e8;
+    --bs-base-color-rgb: 232, 232, 232;
+    --bs-heading-color: #f5f5f5;
+
+    /* Bordures : nécessaires, car les ombres ne se voient plus sur du noir */
+    --bs-border-color: #242424;
+
+    /* Ombres plus profondes sur fond sombre */
+    --bs-box-shadow: 0 0.1875rem 0.5rem 0 rgba(0, 0, 0, 0.35);
+    --bs-box-shadow-xs: 0 0.0625rem 0.3175rem 0 rgba(0, 0, 0, 0.3);
+    --bs-box-shadow-sm: 0 0.125rem 0.375rem 0 rgba(0, 0, 0, 0.32);
+    --bs-box-shadow-lg: 0 0.25rem 0.75rem 0 rgba(0, 0, 0, 0.4);
+    --bs-box-shadow-xl: 0 0.3125rem 1.375rem 0 rgba(0, 0, 0, 0.45);
+    --bs-floating-component-shadow: 0 0.1875rem 0.5rem 0 rgba(0, 0, 0, 0.4);
+    --bs-navbar-box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+
+    /* Menu latéral */
+    --bs-menu-color: #bdc1c5;
+    --bs-menu-color-rgb: 189, 193, 197;
+    --bs-menu-hover-bg: rgba(255, 255, 255, 0.06);
+    --bs-menu-hover-color: #fff;
+    --bs-menu-active-toggle-bg: rgba(255, 255, 255, 0.08);
+    --bs-menu-divider-color: rgba(255, 255, 255, 0.12);
+    --bs-menu-box-shadow: 0 0.125rem 0.375rem 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Classes utilitaires à couleur fixe ---------- */
+
+/* .text-dark reste sombre en Bootstrap 5.3 : on la rend lisible */
+:root[data-bs-theme="dark"] .text-dark {
+    color: var(--bs-heading-color) !important;
+}
+
+/* Sur fond noir, les cartes et le menu se distinguent par une fine bordure */
+:root[data-bs-theme="dark"] .card {
+    --bs-card-border-width: 1px;
+    --bs-card-border-color: var(--bs-border-color);
+}
+:root[data-bs-theme="dark"] .layout-menu {
+    border-right: 1px solid var(--bs-border-color);
+}
+
+/* Bouton sombre inversé pour rester visible sur fond sombre */
+:root[data-bs-theme="dark"] .btn-dark {
+    --bs-btn-color: #0a0a0a;
+    --bs-btn-bg: #e9eaec;
+    --bs-btn-border-color: #e9eaec;
+    --bs-btn-hover-color: #0a0a0a;
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-active-color: #0a0a0a;
+    --bs-btn-active-bg: #ffffff;
+    --bs-btn-active-border-color: #ffffff;
+    --bs-btn-disabled-color: #0a0a0a;
+    --bs-btn-disabled-bg: #e9eaec;
+    --bs-btn-disabled-border-color: #e9eaec;
+}
+
+/* ---------- Page Getting Started ---------- */
+:root[data-bs-theme="dark"] .gs-banner,
+:root[data-bs-theme="dark"] .gs-card {
+    background: var(--bs-paper-bg);
+}
+:root[data-bs-theme="dark"] .gs-hero {
+    background: var(--bs-tertiary-bg);
+}
+/* Les pastilles de technologies restent blanches : leurs logos sont faits pour un fond clair */
+
+/* ---------- Quickstart (onglet Overview) ---------- */
+:root[data-bs-theme="dark"] .qs-search .input-group-text,
+:root[data-bs-theme="dark"] .qs-search .form-control,
+:root[data-bs-theme="dark"] .qs-tech,
+:root[data-bs-theme="dark"] .qs-panel,
+:root[data-bs-theme="dark"] .qs-check,
+:root[data-bs-theme="dark"] .qs-segment button.is-active {
+    background: var(--bs-paper-bg);
+}
+:root[data-bs-theme="dark"] .qs-check.is-done {
+    background: var(--bs-primary);
+}
+:root[data-bs-theme="dark"] .qs-segment,
+:root[data-bs-theme="dark"] .qs-inline-code,
+:root[data-bs-theme="dark"] .qs-step-num,
+:root[data-bs-theme="dark"] .qs-prompt {
+    background: var(--bs-tertiary-bg);
+}
+
+/* ---------- Tutoriel guidé ---------- */
+:root[data-bs-theme="dark"] .tour-tip,
+:root[data-bs-theme="dark"] .tour-tip::before {
+    background: var(--bs-paper-bg);
+}
+:root[data-bs-theme="dark"] .tour-tip {
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.6);
+}
+:root[data-bs-theme="dark"] .tour-spot {
+    box-shadow:
+        0 0 0 2px var(--bs-primary, #696cff),
+        0 0 0 9999px rgba(0, 0, 0, 0.7);
+}

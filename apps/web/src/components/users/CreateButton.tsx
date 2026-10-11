@@ -6,7 +6,7 @@ import type { Application, SignupDto } from "@/api/generated/models";
 import { axiosError } from "@/api/axios-instance";
 import { getTenantsControllerFindAllUsersQueryKey, useTenantsControllerFindAllApplications, useUsersControllerCreateEndUserFromUI } from "@/api/generated";
 import { useTenantStore } from "@/store/tenant-store";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -54,7 +54,7 @@ export default function CreateButton() {
             <div className="my-3">
                 <button type="button" className="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createRoleModal">
                     <div className="me-3 pb-1">
-                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
+                        <i className="bx bx-plus" />
                     </div>
                     <div>Create user</div>
                 </button>

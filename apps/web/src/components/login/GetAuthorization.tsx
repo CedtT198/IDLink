@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { useAuthStore } from "@/store/auth-store";
 import { ErrorPage } from "@/pages/ErrorPage";
 import { generateCodeChallenge, generateRandomString } from "@/util/pkce";

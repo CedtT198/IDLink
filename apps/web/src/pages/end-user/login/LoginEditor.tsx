@@ -7,7 +7,7 @@ import { isThemeDirty, useBrandingStore } from "@/components/end-user/login/logi
 import { LoginPreview, type PreviewForcedState } from "@/components/end-user/login/LoginPreview";
 import { ColorField, Group, RangeField } from "@/components/end-user/EditorControls";
 import { useLoginDesign, useSaveLoginDesign } from "@/components/end-user/login/use-login-design";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 
 type TabId = "colors" | "fonts" | "borders";
 

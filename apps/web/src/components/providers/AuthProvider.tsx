@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/store/auth-store';
 import { useEffect, useRef, type ReactNode } from 'react';
-import LoadingScreen from '../ui/LoadingScreen';
+import LoadingScreen from '../ui/loading/LoadingScreen';
 import { AXIOS_INSTANCE } from '@/api/axios-instance';
 
 // those paths are handling the auth system themselves so no need to call the refresh token

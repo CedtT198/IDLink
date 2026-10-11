@@ -8,9 +8,10 @@ import { useTenantStore } from "@/store/tenant-store";
 import { UrlTagInput } from "@/components/inputs/UrlTagInput";
 import Warning from "../ui/Warning";
 import { Modal } from "bootstrap";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { getTenantsControllerFindAllApplicationsQueryKey } from "@/api/generated";
 import { useQueryClient } from "@tanstack/react-query";
+import { Copy } from "../ui/buttons/Copy";
 
 export default function CreatenButton() {
     const currentTenant = useTenantStore((s) => s.tenant)!;
@@ -84,7 +85,7 @@ export default function CreatenButton() {
             <div className="my-3">
                 <button type="button" className="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createAppModal">
                     <div className="me-3 pb-1">
-                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
+                        <i className="bx bx-plus" />
                     </div>
                     <div>Create application</div>
                 </button>
@@ -202,9 +203,7 @@ export default function CreatenButton() {
                                                 <input type="text" className="form-control" id="clientId"  defaultValue={details.application.clientId} disabled/>
                                             </div>
                                             <div className="col-sm-1">
-                                                <button type="button" className="btn p-0 border-0 bg-transparent" onClick={() => navigator.clipboard.writeText(details.application.clientId ?? '')}>
-                                                    <img src='/img/icons/copy.png' alt="" height={15} />
-                                                </button>
+                                                <Copy />
                                             </div>
                                         </div>
                                         <div className="row mb-3 align-items-center">
@@ -213,10 +212,7 @@ export default function CreatenButton() {
                                                 <input type="text" className="form-control" id="clientSecret" defaultValue={details.clientSecret} disabled/>
                                             </div>
                                             <div className="col-sm-1">
-                                                <button type="button" className="btn p-0 border-0 bg-transparent"
-                                                    onClick={() => navigator.clipboard.writeText(details.clientSecret ?? '')}>
-                                                    <img src='/img/icons/copy.png' alt="" height={15} />
-                                                </button>
+                                                <Copy />
                                             </div>
                                         </div>
                                         <div>

@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Onglets modernes réutilisables : icônes, barre animée, scroll mobile.
+   Compatible avec data-bs-toggle="tab" de Bootstrap.
+
+   Usage :
+     <ul className="nav modern-tabs" role="tablist">
+       <li className="nav-item">
+         <button type="button" className="nav-link active" role="tab"
+                 data-bs-toggle="tab" data-bs-target="#pane-id" aria-selected="true">
+           <i className="bx bx-cog" /> Settings
+         </button>
+       </li>
+       ...
+     </ul>
+
+   À importer une seule fois (ex: main.tsx) pour l'utiliser partout.
+   ========================================================================== */
+
+.modern-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--bs-border-color, #d9dee3);
+    scrollbar-width: none;
+}
+.modern-tabs::-webkit-scrollbar { display: none; }
+
+.modern-tabs .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.15rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0.6rem 0.6rem 0 0;
+    box-shadow: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--bs-secondary-color, #697a8d);
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.modern-tabs .nav-link i {
+    font-size: 1.2rem;
+    transition: transform 0.2s;
+}
+
+/* Barre d'indicateur */
+.modern-tabs .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--bs-primary);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+}
+
+.modern-tabs .nav-link:hover:not(.active) {
+    color: var(--bs-heading-color, #32475c);
+    background: rgba(var(--bs-primary-rgb), 0.06);
+}
+.modern-tabs .nav-link:hover:not(.active) i { transform: translateY(-1px); }
+
+.modern-tabs .nav-link.active {
+    color: var(--bs-primary);
+    background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.1), transparent);
+}
+.modern-tabs .nav-link.active::after { transform: scaleX(1); }
+
+/* Onglet verrouillé (ex: édition en cours) */
+.modern-tabs .nav-link:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: auto; /* garde le title (tooltip) visible */
+}
+
+.modern-tabs .nav-link:focus-visible {
+    outline: 2px solid rgba(var(--bs-primary-rgb), 0.5);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modern-tabs .nav-link,
+    .modern-tabs .nav-link i,
+    .modern-tabs .nav-link::after { transition: none; }
+}
+
+@media (max-width: 575.98px) {
+    .modern-tabs .nav-link { padding: 0.75rem 0.9rem; font-size: 0.85rem; }
+}

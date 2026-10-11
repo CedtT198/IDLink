@@ -3,7 +3,7 @@ import { getRolesControllerFindAllRolesInTenantQueryKey, useRolesControllerCreat
 import type { Application, CreateRoleDto } from "@/api/generated/models";
 import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { useForm } from "react-hook-form";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -51,7 +51,7 @@ export default function CreateButton() {
             <div className="my-3">
                 <button type="button" className="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createRoleModal">
                     <div className="me-3 pb-1">
-                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
+                        <i className="bx bx-plus" />
                     </div>
                     <div>Create role</div>
                 </button>

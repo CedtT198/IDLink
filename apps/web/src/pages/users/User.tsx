@@ -1,12 +1,15 @@
 import { useUsersControllerFindById } from "@/api/generated";
-import { Copy } from "@/components/images/Copy";
+import { Copy } from "@/components/ui/buttons/Copy";
 import { useErrorToast } from "@/components/providers/ToastProvider";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import UserAvatar from "@/components/users/UserAvatar";
 import { ProfileTab } from "@/components/users/ProfileTab";
 import { RolesTab } from "@/components/users/RolesTab";
 import { useParams } from "react-router-dom";
 import { ErrorPage } from "../ErrorPage";
+import DangerZone from "@/components/ui/DangerZone";
+import DeleteButton from "@/components/users/DeleteButton";
+import "@/components/others/modern-tabs.css";
 
 export function User() {
     const { id: idUser } = useParams();
@@ -54,19 +57,18 @@ export function User() {
             </div>
 
             <div className="nav-align-top mb-4">
-                <ul className="nav nav-tabs" role="tablist">
+                <ul className="nav modern-tabs" role="tablist">
                     <li className="nav-item">
-                        <button type="button" className="nav-link active rounded" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-activity" aria-controls="navs-justified-activity" aria-selected="true">
-                            Activity
-                        </button>
-                    </li>
-                    <li className="nav-item">
-                        <button type="button" className="nav-link rounded" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-settings" aria-controls="navs-justified-settings" aria-selected="false">
+                        <button type="button" className="nav-link active" role="tab" data-bs-toggle="tab"
+                                data-bs-target="#user-settings" aria-controls="user-settings" aria-selected="true">
+                            <i className="bx bx-cog" />
                             Settings
                         </button>
                     </li>
                     <li className="nav-item">
-                        <button type="button" className="nav-link rounded" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-roles" aria-controls="navs-justified-roles" aria-selected="false">
+                        <button type="button" className="nav-link" role="tab" data-bs-toggle="tab"
+                                data-bs-target="#user-roles" aria-controls="user-roles" aria-selected="false">
+                            <i className="bx bx-shield-quarter" />
                             Roles
                         </button>
                     </li>
@@ -74,16 +76,16 @@ export function User() {
                 <hr className="my-0"/>
 
                 <div className="tab-content mt-3 p-0">
-                    {/* Activity */}
-                    <div className="tab-pane fade show active" id="navs-justified-activity" role="tabpanel">
-                        {/* <ListLogs /> */}
-                    </div>
-                    {/* Settings */}
-                    <div className="tab-pane fade" id="navs-justified-settings" role="tabpanel">
+                    <div className="tab-pane fade show active" id="user-settings" role="tabpanel">
                         <ProfileTab user={user} />
+                        <DangerZone
+                            entity="user"
+                            blockAction={<button type="button" className="btn text-danger"><i className="bx bx-block" /></button>}
+                            deleteAction={<DeleteButton id={user.idUser} name={user.name ?? ""} />}
+                        />
                     </div>
                     {/* Roles */}
-                    <div className="tab-pane fade" id="navs-justified-roles" role="tabpanel">
+                    <div className="tab-pane fade" id="user-roles" role="tabpanel">
                         <RolesTab />
                     </div>
                 </div>

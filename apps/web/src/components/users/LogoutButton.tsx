@@ -5,7 +5,7 @@ export function LogoutButton({className=''}) {
 
     return (
         <button className={`dropdown-item text-danger ${className}`} onClick={handleLogout}>
-            <img src='/img/sidebar/logout.png' alt="" className="me-3" height={20} />
+            <i className="menu-icon tf-icons bx bx-log-out" />
             <span className="align-middle">Log Out</span>
         </button>
     )

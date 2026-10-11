@@ -4,12 +4,14 @@ import { Link } from 'react-router-dom';
 
 interface Item {
     label: string;
+    /** Classe Boxicons, ex: 'bx-cog' */
     icon: string;
     to: string;
 }
 
 interface MenuItem {
     label: string;
+    /** Classe Boxicons, ex: 'bx-group' */
     icon: string;
     children: { label: string; to: string }[];
 }
@@ -18,13 +20,18 @@ type MenuEntry = Item | MenuItem;
 
 const menuItems: MenuEntry[] = [
     {
+        label: 'Get started',
+        icon: 'bxs-zap',
+        to: ''
+    },
+    {
         label: 'Applications',
-        icon: '/img/sidebar/app.png',
+        icon: 'bx-layer',
         to: 'applications'
     },
     {
         label: 'User management',
-        icon: '/img/sidebar/users.png',
+        icon: 'bx-group',
         children: [
             { label: 'Users', to: 'users' },
             { label: 'Roles', to: 'roles' },
@@ -32,14 +39,14 @@ const menuItems: MenuEntry[] = [
     },
     {
         label: 'Authentication',
-        icon: '/img/sidebar/auth.png',
+        icon: 'bx-key',
         children: [
             { label: 'External provider', to: 'external-providers' },
         ],
     },
     {
         label: 'End-User Design',
-        icon: '/img/sidebar/design.png',
+        icon: 'bx-palette',
         children: [
             { label: 'Login page', to: 'end-user-login/overview' },
             { label: 'Email template', to: 'email-template' },
@@ -47,17 +54,17 @@ const menuItems: MenuEntry[] = [
     },
     {
         label: 'Security',
-        icon: '/img/sidebar/security.png',
+        icon: 'bx-shield-alt-2',
         to: 'security'
     },
     {
         label: 'Logs',
-        icon: '/img/sidebar/logs.png',
+        icon: 'bx-terminal',
         to: 'logs'
     },
     {
         label: 'Settings',
-        icon: '/img/sidebar/settings.png',
+        icon: 'bx-cog',
         to: '/dashboard/tenant'
     },
 ];
@@ -66,16 +73,17 @@ function isMenuItem(item: MenuEntry): item is MenuItem {
     return "children" in item;
 }
 
+/** Repère utilisé par le tutoriel : 'User management' -> 'menu-user-management' */
+const tourId = (label: string) => `menu-${label.toLowerCase().replace(/\s+/g, '-')}`;
+
 export default function Sidebar() {
-    const IMG_SIDEBAR_HEIGHT = 25;
-    
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     const toggleMenu = (index: number) => {
         setOpenIndex(prev => (prev === index ? null : index));
     };
 
-    // add dynamically the idTenant 
+    // add dynamically the idTenant
     const currentTenant = useTenantStore((state) => state.tenant);
 
     const resolveTo = (item: Item) => {
@@ -91,9 +99,9 @@ export default function Sidebar() {
                 if (isMenuItem(item)) {
                     const isOpen = openIndex === index;
                     return (
-                        <li key={item.label} className={`menu-item my-0 ${isOpen ? 'active open' : ''}`}>
+                        <li key={item.label} data-tour={tourId(item.label)} className={`menu-item my-0 ${isOpen ? 'active open' : ''}`}>
                             <a className="menu-link py-2 menu-toggle" onClick={() => toggleMenu(index)}>
-                                <img src={item.icon} alt="" className="me-2" height={IMG_SIDEBAR_HEIGHT} />
+                                <i className={`menu-icon tf-icons bx ${item.icon}`} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>
                             </a>
                             <ul className="menu-sub">
@@ -110,12 +118,12 @@ export default function Sidebar() {
                 }
                 else {
                     return (
-                        <li key={item.label} className="menu-item my-0 ">
+                        <li key={item.label} data-tour={tourId(item.label)} className="menu-item my-0 ">
                             <Link to={resolveTo(item)} className="menu-link py-2">
-                                <img src={item.icon} alt="" className="me-2" height={IMG_SIDEBAR_HEIGHT} />
+                                <i className={`menu-icon tf-icons bx ${item.icon}`} />
                                 <div data-i18n={item.label} className="fw-semibold">{item.label}</div>
                                 {item.label === 'Security' && (
-                                    <span className="small badge rounded-pill bg-primary ms-auto">
+                                    <span className="small badge rounded-pill bg-success ms-auto">
                                         Soon
                                     </span>
                                 )}

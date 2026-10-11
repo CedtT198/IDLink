@@ -4,7 +4,7 @@ import { useTenantsControllerFindAllUsers } from "@/api/generated";
 import type { User } from "@/api/generated/models";
 import { useErrorToast } from "@/components/providers/ToastProvider";
 import CreateButton from "@/components/users/CreateButton";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { useTenantStore } from "@/store/tenant-store";
 import { UserList } from "@/components/users/UserList";
 

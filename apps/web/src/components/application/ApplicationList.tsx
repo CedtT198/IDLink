@@ -1,6 +1,6 @@
 import type { ApplicationWithType } from "@/api/generated/models";
 import { Link } from "react-router-dom";
-import { Copy } from "../images/Copy";
+import { Copy } from "../ui/buttons/Copy";
 
 interface Props {
     apps: ApplicationWithType[]
@@ -37,7 +37,7 @@ export function ApplicationList({apps}: Props) {
                                     </td>
                                     <td className="text-end">
                                         <Link to={`/dashboard/application/${app.idApplication}`}>
-                                            <img src='/img/sidebar/setting.png' alt="" className="" height={14} />
+                                            <i className="bx bx-plus" />
                                         </Link>
                                     </td>
                                 </tr>

@@ -1,6 +1,6 @@
 import { IDLinkLogo } from '@/components/images/IDLinkLogo';
 import { LogoutButton } from '@/components/users/LogoutButton';
-import LoadingScreen from '@/components/ui/LoadingScreen';
+import LoadingScreen from '@/components/ui/loading/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
@@ -10,6 +10,9 @@ import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
+import './navbar-glass.css';
+import '@/components/theme/dark-theme.css';
+import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -144,7 +147,7 @@ export default function DashboardLayout() {
                 {/* Layout container */}
                 <div className="layout-page">
                     {/* Navbar */}
-                    <nav className="layout-navbar navbar navbar-expand-xl align-items-center bg-dark px-3 ps-xl-5 mb-1" id="layout-navbar">
+                    <nav className="layout-navbar navbar navbar-expand-xl align-items-center navbar-glass px-3 ps-xl-5 mb-1" id="layout-navbar">
                         <div className="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
                             <a className="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
                                 <i className="bx bx-menu bx-sm"></i>
@@ -154,7 +157,7 @@ export default function DashboardLayout() {
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
                             <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
                                 <li className="nav-item ps-xl-5">
-                                    <Link to="" className="btn btn-sm btn-label-white text-white d-flex align-items-center">
+                                    <Link to="" className="btn btn-sm btn-label-secondary d-flex align-items-center">
                                         <i className="bx bx-book-open me-1"></i>
                                         Documentation
                                     </Link>
@@ -162,12 +165,17 @@ export default function DashboardLayout() {
                             </ul>
 
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
+                                <li className="nav-item mx-2">
+                                    <ThemeToggle />
+                                </li>
+
                                 <li className="nav-item d-md-block">
                                     <Link to="/dashboard/subscription" className="btn btn-sm btn-warning rounded-pill d-flex align-items-center">
                                         <i className="bx bxs-crown me-1"></i>
                                         Subscription
                                     </Link>
                                 </li>
+                                
 
                                 {/* User */}
                                 <li className="nav-item navbar-dropdown dropdown-user dropdown ms-2">
@@ -175,14 +183,14 @@ export default function DashboardLayout() {
                                         href="javascript:void(0);"
                                         data-bs-toggle="dropdown"
                                     >
-                                        <div className="text-end lh-sm d-none d-lg-block">
-                                            <span className="d-block fw-semibold text-heading my-0">
-                                                {currentUser.firstName} {currentUser.name}
-                                            </span>
-                                            <small className="text-muted my-0">{currentUser.email}</small>
-                                        </div>
                                         <div className="avatar avatar-online">
                                             <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
+                                        </div>
+                                        <div className="text-start lh-sm d-none d-lg-block">
+                                            <span className="d-block fw-semibold text-heading my-0">
+                                                <small className="text-muted my-0">{currentUser.email}</small>
+                                            </span>
+                                            <small className="badge rounded-pill bg-label-primary">{currentUser.roles ?? 'Developer'}</small>
                                         </div>
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end shadow">
@@ -195,19 +203,18 @@ export default function DashboardLayout() {
                                                         </div>
                                                     </div>
                                                     <div className="flex-grow-1">
-                                                        <span className="fw-semibold d-block">{currentUser.firstName} {currentUser.name}</span>
-                                                        <small className="badge rounded-pill bg-label-primary">{currentUser.roles ?? 'Developer'}</small>
+                                                        <span className="fw-semibold d-block mb-0">{currentUser.firstName} {currentUser.name}</span>
+                                                        <small className="text-primary">See profile</small>
                                                     </div>
                                                 </div>
                                             </Link>
                                         </li>
-                                        <li><div className="dropdown-divider"></div></li>
-                                        <li>
+                                        {/* <li>
                                             <Link className="dropdown-item d-flex align-items-center" to="me">
                                                 <i className="bx bx-user me-2"></i>
                                                 My profile
                                             </Link>
-                                        </li>
+                                        </li> */}
                                         <li><div className="dropdown-divider"></div></li>
                                         <li><LogoutButton /></li>
                                     </ul>
@@ -235,6 +242,7 @@ export default function DashboardLayout() {
                                                             text="Your email address has not been verified yet. 
                                                                 We’ve sent a verification email to your inbox. Please check your email and follow the link to verify your address.
                                                                 If not visible on the main box, please check your spam."
+                                                                className='mb-4'
                                                         />
                                                     )}
                                                     <Outlet />

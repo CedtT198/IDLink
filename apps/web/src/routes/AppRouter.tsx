@@ -4,7 +4,7 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
 import { Login } from '@/pages/login/Login'
 import { Register } from '@/pages/login/Register'
-import { Dashboard } from '@/pages/dashboard/Dashboard'
+import { GettingStarted } from '@/pages/getting-started/GettingStarted'
 import { NotFound } from '@/pages/NotFound'
 import { Roles } from '@/pages/roles/Roles'
 import { RequireSearchParams } from '@/components/login/RequireSearchParams'
@@ -54,7 +54,7 @@ export const router = createBrowserRouter([
         children: [
             { path: '/dashboard', element: <DashboardLayout />,
                 children: [
-                    { index: true, element: <Dashboard/> },
+                    { index: true, element: <GettingStarted/> },
                     { path: 'tenants', element: <Tenants/> },
                     { path: 'tenant/:id', element: <Tenant/>},
                     { path: 'applications', element: <Applications/> },
@@ -76,6 +76,6 @@ export const router = createBrowserRouter([
             },
         ],
     },
-    { path: '/', element: <Dashboard /> },
+    { path: '/', element: <GettingStarted /> },
     { path: '*', element: <NotFound/> },
 ])

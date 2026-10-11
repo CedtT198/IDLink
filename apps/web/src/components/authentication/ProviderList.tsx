@@ -3,7 +3,7 @@ import type { ApplicationConnectionWithProvider, ExternalProvider } from "@/api/
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "../providers/ToastProvider";
 import { getApplicationConnectionsControllerFindAllByIdApplicationQueryKey, useApplicationConnectionsControllerCreate, useApplicationConnectionsControllerDelete } from "@/api/generated";
-import { Spinner } from "../ui/Spinner";
+import { Spinner } from "../ui/loading/Spinner";
 
 interface Props {
     idApplication: string,
@@ -78,7 +78,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
                         <div className="card-body position-relative">
                             <div className="d-flex justify-content-between">
                                 <div className="mb-4">
-                                    <img src={`/img/icons/brands/${item.name.toLowerCase()}.png`} alt={`${item.name} logo`} height="45" />
+                                    <img src={`/img/icons/brands/${item.name.toLowerCase()}.webp`} alt={`${item.name} logo`} height="45" />
                                 </div>
 
                                 {idApplication && <div className="col-3 text-end">
@@ -87,7 +87,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
                                             <Spinner color="primary" />
                                         ) : (
                                             <button type="button" className="btn btn-icon text-danger" onClick={() => handleDelete(item.idExternalProviders)}>
-                                                <img src="/img/sidebar/minus.png" alt="Delete" height="25" />
+                                                <i className="bx bx-trash"></i>
                                             </button>
                                         )
                                     ) : (
@@ -95,7 +95,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
                                             <Spinner color="primary" />
                                         ) : (
                                             <button type="button" className="btn btn-icon text-secondary" onClick={() => handleAdd(item.idExternalProviders)}>
-                                                <img src="/img/sidebar/plus-sign.png" alt="Add" height="25" />
+                                                <i className="bx bx-plus"></i>
                                             </button>
                                         )
                                     )}

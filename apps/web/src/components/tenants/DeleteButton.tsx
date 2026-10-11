@@ -1,4 +1,4 @@
-import DeleteModalLike from "../ui/buttons/delete/DeleteModalLike";
+import DeleteModalLike from "../ui/buttons/DeleteModalLike";
 import { useToast } from "@/components/providers/ToastProvider";
 import { axiosError } from "@/api/axios-instance";
 import { useTenantsControllerDelete } from "@/api/generated";

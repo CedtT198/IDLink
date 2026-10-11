@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth-store'
-import LoadingScreen from '@/components/ui/LoadingScreen';
+import LoadingScreen from '@/components/ui/loading/LoadingScreen';
 
 export default function ProtectedRoute() {
     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);

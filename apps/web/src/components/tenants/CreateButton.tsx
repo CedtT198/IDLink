@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { Modal } from "bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
 import Warning from "../ui/Warning";
-import LoadingScreen from "../ui/LoadingScreen";
+import LoadingScreen from "../ui/loading/LoadingScreen";
 
 export default function CreateButton({className="btn btn-primary d-flex align-items-center", active=false, firstTime=false}) {
     const currentUser = useAuthStore.getState().user!;
@@ -74,7 +74,7 @@ export default function CreateButton({className="btn btn-primary d-flex align-it
             <div className="my-3">
                 <button type="button" className={className} data-bs-toggle="modal" data-bs-target="#createTenantModal">
                     <div className="me-3 pb-1">
-                        <img src='/img/icons/plus.png' alt="" className="" height={10} />
+                        <i className="bx bx-plus" />
                     </div>
                     <div className="">Create Tenant</div>
                 </button>

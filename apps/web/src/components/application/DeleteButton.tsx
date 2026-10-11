@@ -1,5 +1,5 @@
 import { useApplicationsControllerDelete } from "@/api/generated";
-import DeleteModalLike from "../ui/buttons/delete/DeleteModalLike";
+import DeleteModalLike from "../ui/buttons/DeleteModalLike";
 import { useToast } from "@/components/providers/ToastProvider";
 import { axiosError } from "@/api/axios-instance";
 import { useNavigate } from "react-router-dom";

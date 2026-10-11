@@ -15,7 +15,7 @@ import {
     type EmailStyle,
 } from "@/components/end-user/email-template/email-template.model";
 import { useEmailTemplate, useSaveEmailTemplate } from "@/components/end-user/email-template/use-email-template";
-import LoadingScreen from "@/components/ui/LoadingScreen";
+import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 
 type TabId = "content" | "colors" | "style";
 type Device = "desktop" | "mobile";
@@ -212,7 +212,8 @@ export function EmailTemplate() {
                             )}
                         </div>
 
-                        <button type="button" className="btn btn-primary" disabled={!dirty || isPublishing} onClick={handlePublish}>
+                        <button type="button" className="d-flex align-items-center btn btn-primary" disabled={!dirty || isPublishing} onClick={handlePublish}>
+                            <i className="bx bx-save me-2" />
                             {isPublishing ? "Publishing..." : "Save and publish"}
                         </button>
                     </div>
