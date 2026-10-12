@@ -2,9 +2,9 @@
 
 # 🔐 IDLink
 
-### Multi-tenant IAM/SSO platform
+### Multi-tenant IAM / SSO platform
 
-*Give any application secure authentication, role-based access control and full audit trails — without building it from scratch.*
+Give applications secure authentication, role-based access control, identity-provider connections, and audit trails without building everything from scratch.
 
 [![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -17,7 +17,7 @@
 
 <!-- 🇫🇷 [French version](README.fr.md) -->
 
-[Features](#-key-features) · [Architecture](#-architecture) · [Auth flow](#-authentication-flow) · [Security](#-security-by-design) · [Quick start](#-quick-start) · [API](#-api-overview) · [Roadmap](#-roadmap)
+[Features](#-key-features) · [Architecture](#-architecture) · [Authentication flow](#-authentication-flow) · [Data model](#-data-model) · [Security](#-security-by-design) · [Quick start](#-quick-start) · [API](#-api-overview)
 
 </div>
 
@@ -25,77 +25,89 @@
 
 ## 📖 Overview
 
-**IDLink** is the backend of an **Identity-as-a-Service platform**, in the spirit of Auth0 or Okta. Developers sign up to a console, create **tenants** and **applications**, and IDLink takes care of everything identity-related for their end-users: login, social sign-in, token issuance, roles and permissions, and a complete activity log.
+**IDLink** is an Identity-as-a-Service (IDaaS) backend inspired by platforms such as Auth0 and Okta. Developers manage workspaces called **tenants**, configure applications inside them, and use IDLink to handle identity-related capabilities for their end-users, including authentication, social sign-in, application roles, token issuance, and activity logging.
 
-The project is built around a clear architectural choice: **IDLink does not reinvent the OAuth 2.0 / OpenID Connect engine.** It delegates protocol compliance to [Ory Hydra](https://www.ory.sh/hydra) — a certified, battle-tested OAuth2 server — and implements everything *around* it: the login & consent providers, multi-tenancy, RBAC, credential management, session orchestration and auditing.
+IDLink delegates OAuth 2.0 and OpenID Connect protocol operations to [Ory Hydra](https://www.ory.sh/hydra). The NestJS API implements the application-specific logic around that engine: developer and end-user identity management, tenant membership, application configuration, credentials, authorization, sessions, and auditing.
 
-> 💡 **The result:** a production-minded identity backend where protocol security is handled by a specialised server, and business logic stays in a clean, modular NestJS codebase.
+The data model also includes foundations for **subscription plans and feature definitions**, **tenant-specific login and email presentation**, and **configurable MFA options**.
 
----
+> **Design principle:** delegate protocol handling to a dedicated OAuth 2.0 / OIDC server while keeping product and identity-domain logic in a modular NestJS application.
 
 ## ✨ Key features
 
-| | Capability | Details |
-|---|---|---|
-| 🔑 | **OAuth 2.0 / OpenID Connect SSO** | Authorization Code flow with **PKCE (S256)**, refresh tokens, token revocation and RP-initiated logout, all orchestrated through Hydra's login / consent / logout challenges |
-| 🏢 | **Multi-tenancy** | Tenants with environments (*Development / Staging / Production*), each holding its own applications, users and roles |
-| 👥 | **Two identity realms** | *Developers* (console users managing tenants) and *end-users* (users of client applications) are stored, authenticated and authorised separately |
-| 🛡️ | **Role-Based Access Control** | Roles are defined **per application**, assigned to users, and embedded as claims in the **ID and access tokens** at consent time |
-| 🌐 | **Social login** | Google sign-in with safe account linking (only merges accounts when the provider confirms the email is verified) |
-| 🧩 | **Application management** | Register web apps, SPAs and machine-to-machine clients — OAuth clients are created in Hydra automatically and secrets are shown **only once** |
-| 📜 | **Structured audit logs** | Every sensitive action is recorded (who, what, when, outcome) and can be queried with filters, full-text search, date ranges and pagination |
-| 📚 | **Self-documented API** | Interactive **OpenAPI / Swagger** documentation generated from the code |
-| ✅ | **Strict validation** | Whitelisted, typed and transformed inputs on every route (`class-validator` + Zod schemas derived from the database) |
+| Capability | Details |
+|---|---|
+| 🔑 **OAuth 2.0 / OpenID Connect SSO** | Authorization Code flow with PKCE, token exchange, refresh and revocation flows orchestrated with Ory Hydra. |
+| 🏢 **Multi-tenancy** | Tenants are associated with an environment and can contain multiple applications. |
+| 👥 **Separate identity domains** | Developer accounts used to manage IDLink and end-users who authenticate to client applications are stored separately. |
+| 🤝 **Tenant team membership** | Developers can belong to tenants through a membership relationship with `owner`, `admin`, or `member` roles. |
+| 🛡️ **Application-level RBAC** | Applications define their own roles; users can be associated with applications and assigned those roles. |
+| 🌐 **External identity providers** | Provider connections can be associated with applications. Developer and end-user external identities are represented separately, with provider IDs and profile metadata. |
+| 🧩 **Application configuration** | Applications include client identifiers and secrets, redirect URIs, application type, domain, and feature flags for MFA, passwordless login, and social connections. |
+| 🎨 **Customizable authentication UI** | Tenant-specific login design settings store colors, fonts, and borders. |
+| ✉️ **Email template configuration** | Tenant-specific email template content, colors, and style are stored as structured JSON. |
+| 💳 **Plans and feature catalog** | Plans, feature sections, feature definitions, plan-specific feature values, and plan inclusions are represented in the schema. |
+| 📋 **Subscriptions** | Developer subscriptions reference a plan and track status, start date, current period end, and cancellation-at-period-end state. |
+| 🔐 **MFA configuration groundwork** | Tenants expose email and SMS MFA flags, and the schema contains an MFA method catalog. These fields describe configuration; they do not by themselves confirm that every MFA method is fully implemented. |
+| 📜 **Structured audit logs** | Logs support status, category, actor, entity, application, user, tenant, developer, request details, duration, IP address, and JSON metadata. |
+| 📚 **API documentation** | OpenAPI / Swagger documentation is generated from the API code. |
+| ✅ **Input validation** | Request validation uses typed DTOs and validation schemas. |
 
 ---
 
 ## 🏗 Architecture
 
-IDLink sits between the client applications and Ory Hydra. It plays the role of Hydra's **login provider** and **consent provider**, and adds a second, IDLink-owned authorization code on top of Hydra's so that tokens are never exposed in browser redirects.
+IDLink sits between client applications and Ory Hydra. It acts as Hydra's login and consent provider while maintaining the application's identity domain, tenant boundaries, application roles, and audit records.
 
 ```mermaid
 flowchart LR
-    subgraph Clients["Client application (built by a developer)"]
-        FE["Frontend (SPA / Web)"]
+    subgraph Clients["Client application"]
+        FE["Frontend"]
         BE["Client backend"]
+        FE <--> BE
     end
 
-    subgraph IDLink["IDLink API (NestJS)"]
-        direction TB
-        AUTH["Auth · OAuth2 · Consent"]
-        CORE["Tenants · Applications · Users · Roles"]
+    subgraph IDLink["IDLink API · NestJS"]
+        AUTH["Authentication · OAuth2 · Consent"]
+        CORE["Developers · Tenants · Applications"]
+        IDENT["End-users · Credentials · Roles"]
+        CONFIG["Login design · Email templates · Plans"]
         AUDIT["Audit logs"]
     end
 
-    HYDRA["Ory Hydra<br/>OAuth2 / OIDC server"]
-    PG[("PostgreSQL<br/>(app data)")]
-    HPG[("PostgreSQL<br/>(Hydra data)")]
-    REDIS[("Redis<br/>short-lived sessions")]
-    GOOGLE["Google OAuth"]
+    HYDRA["Ory Hydra · OAuth2 / OIDC"]
+    PG[("PostgreSQL · IDLink data")]
+    HPG[("PostgreSQL · Hydra data")]
+    REDIS[("Redis · short-lived state")]
+    PROVIDERS["External identity providers"]
 
-    FE <--> BE
     BE <--> AUTH
     FE <--> AUTH
     AUTH <--> HYDRA
-    AUTH <--> GOOGLE
-    AUTH --> REDIS
+    AUTH <--> PROVIDERS
+    AUTH <--> REDIS
     CORE --> PG
+    IDENT --> PG
+    CONFIG --> PG
     AUDIT --> PG
     HYDRA --> HPG
-    AUTH -.uses.-> CORE
-    CORE -.writes.-> AUDIT
+    CORE -. records activity .-> AUDIT
+    IDENT -. records activity .-> AUDIT
 ```
 
-### Design decisions worth highlighting
+### Design decisions
 
-- **Separation of concerns** — the protocol engine (Hydra) and the business domain (IDLink) are independent. Swapping or upgrading one does not affect the other.
-- **Stateless API, stateful where it matters** — the API holds no in-memory sessions; short-lived state (PKCE verifiers, one-time codes) lives in **Redis with TTLs**.
-- **Modular monolith** — a dozen NestJS feature modules with explicit boundaries (`auth`, `hydra`, `tenants`, `applications`, `users`, `roles`, `credentials`, `logs`, …), ready to be split if the platform grows.
-- **Type safety end to end** — the Drizzle schema is the single source of truth: SQL migrations, TypeScript types, Zod validators and Swagger models all derive from it.
+- **Separation of concerns:** Ory Hydra handles OAuth 2.0 / OIDC protocol operations; IDLink handles the product-specific identity and tenant domain.
+- **Short-lived authentication state:** Redis is used for temporary flow state where required, rather than relying on in-memory API sessions.
+- **Modular monolith:** NestJS modules organize authentication, Hydra integration, tenants, applications, users, credentials, roles, logs, and related features.
+- **Relational integrity:** PostgreSQL foreign keys define ownership and relationships across tenants, applications, identities, plans, subscriptions, and audit logs.
+- **Structured configuration:** JSONB fields support flexible login-design, email-template, provider-profile, plan-feature, and log-metadata data.
 
 ---
 
 ## 🔄 Authentication flow
+
+The following illustrates the OAuth 2.0 Authorization Code flow described by the existing API design.
 
 ```mermaid
 sequenceDiagram
@@ -106,90 +118,114 @@ sequenceDiagram
     participant R as Redis
     participant H as Ory Hydra
 
-    Note over F,H: 1 · Authorization request
     F->>B: Start login
-    B->>I: GET /oauth2/authorize (client_id, redirect_uri, state)
-    I->>I: Validate client · generate PKCE verifier + challenge
-    I->>R: Store session (verifier, client, state) — TTL 10 min
-    I->>H: Redirect to /oauth2/auth (code_challenge, S256)
-    H->>I: GET /auth?login_challenge=…
-    I->>F: Redirect to login UI with login_challenge
+    B->>I: GET /oauth2/authorize
+    I->>I: Validate client and create PKCE state
+    I->>R: Store short-lived flow state
+    I->>H: Start Hydra authorization
+    H->>I: Login challenge
+    I->>F: Redirect to login UI
 
-    Note over F,H: 2 · Authentication
-    F->>I: POST /auth?login_challenge=… (credentials)
-    I->>I: Verify password (Argon2id) · write audit log
-    I->>H: Accept login request (subject, identity type)
+    F->>I: Submit login credentials
+    I->>I: Validate credentials
+    I->>H: Accept login request
 
-    Note over F,H: 3 · Consent & claims
-    H->>I: GET /consent?consent_challenge=…
-    I->>I: Load user roles for this application
-    I->>H: Accept consent — inject roles & identity claims into tokens
-    H->>I: Redirect /oauth2/internal-callback?code=hydra_code
+    H->>I: Consent challenge
+    I->>I: Resolve identity and application roles
+    I->>H: Accept consent with claims
+    H->>I: Internal callback with Hydra code
 
-    Note over F,H: 4 · Code exchange
-    I->>H: Exchange hydra_code + PKCE verifier for tokens
-    I->>R: Store tokens under a NEW one-time idlink_code — TTL 60 s
-    I->>F: Redirect to client redirect_uri?code=idlink_code&state=…
-    B->>I: POST /oauth2/token (client_id + client_secret + idlink_code)
-    I->>I: Verify client secret (bcrypt) · consume the code (single use)
-    I-->>F: access_token + id_token · refresh_token in HttpOnly cookie
+    I->>H: Exchange Hydra code
+    I->>R: Store token result under one-time IDLink code
+    I->>F: Redirect to client with IDLink code
+    B->>I: POST /oauth2/token
+    I-->>B: Return tokens
 ```
 
-**Why a second code?** Hydra's authorization code is consumed by IDLink itself and never reaches the client application. The client's redirect only carries an **IDLink-generated, single-use, 60-second code**, redeemable solely with the client's secret — a defence-in-depth layer on top of standard OAuth2.
+The internal callback and token-exchange design keeps Hydra's authorization code on the IDLink side and uses a separate, short-lived IDLink code for the client exchange.
 
 ---
 
 ## 🛡 Security by design
 
-| Area | Implementation |
+| Area | Approach |
 |---|---|
-| **Password storage** | **Argon2id** (64 MiB memory, 3 iterations) — the current OWASP-recommended algorithm |
-| **Client secrets** | Generated by Hydra, returned **once** at creation, stored **bcrypt-hashed** |
-| **PKCE** | Mandatory `S256` code challenge between IDLink and Hydra, with cryptographically random verifiers |
-| **One-time codes** | Redis-backed, **60-second TTL, single use**, bound to the requesting `client_id` |
-| **Refresh tokens** | Delivered in an **`HttpOnly`, `Secure`, `SameSite=Strict`** cookie scoped to the refresh endpoint only — unreachable from JavaScript |
-| **Token validation** | Bearer tokens are checked through Hydra's **introspection endpoint**, so revoked tokens are rejected immediately |
-| **Account enumeration** | Uniform `Invalid credentials` error; a dummy hash is computed for unknown emails to reduce timing differences |
-| **Social account linking** | Existing accounts are linked only if the identity provider reports a **verified email** — preventing account takeover via unverified emails |
-| **Authorization** | Guard-based RBAC (`HydraIntrospectionGuard` + `RolesGuard` + `@Roles()`), with identity-type separation between developers and end-users |
-| **Input validation** | Global `ValidationPipe` with `whitelist` and `forbidNonWhitelisted` — unknown fields are rejected, not silently ignored |
-| **Password policy** | Enforced server-side: digit, lower & upper case, special character, no whitespace |
-| **Ownership checks** | Cross-tenant access is verified (e.g. an application must belong to the tenant it is addressed through) |
-| **Auditability** | Failed logins, invalid client credentials and password changes are logged under a dedicated `SECURITY` category |
-| **Pagination limits** | Page size is capped server-side to prevent expensive queries |
+| **Password storage** | Argon2id password hashing for local credentials. |
+| **OAuth security** | Authorization Code flow with PKCE (`S256`) in the documented flow. |
+| **Client credentials** | Application client credentials are handled by the OAuth integration; secrets should never be exposed in client-side code. |
+| **Short-lived codes** | Redis-backed, one-time codes are used in the documented token-exchange design. |
+| **Refresh tokens** | The documented flow uses an `HttpOnly` cookie for refresh-token handling. Cookie settings must be configured appropriately for the deployment environment. |
+| **Token validation** | Hydra token introspection is used by the API's authentication integration. |
+| **Social identity linking** | Provider identity records are separate from local credentials, supporting explicit account-linking logic. |
+| **Authorization** | Tenant membership and application roles separate workspace access from end-user application permissions. |
+| **Input validation** | DTO/schema validation rejects invalid input at API boundaries. |
+| **Auditability** | Log records can associate activity with actors, affected entities, tenants, applications, and request metadata. |
+| **Referential integrity** | Foreign keys and deletion rules help preserve consistency between related records. |
+
+Security properties depend on implementation and deployment configuration. Review the relevant code and environment settings before treating any deployment as production-ready.
 
 ---
 
 ## 🗄 Data model
 
-Fifteen tables managed through versioned **Drizzle migrations**.
+The current migration defines the following main entities and relationships.
 
 ```mermaid
 erDiagram
-    ENVIRONMENT ||--o{ TENANTS : "classifies"
-    TENANTS ||--o{ DEVELOPERS_TENANT : "has members"
-    DEVELOPERS ||--o{ DEVELOPERS_TENANT : "belongs to"
-    DEVELOPERS ||--|| DEV_CREDENTIALS : "authenticates with"
-    TENANTS ||--o{ APPLICATIONS : "owns"
-    APPLICATION_TYPE ||--o{ APPLICATIONS : "typed as"
-    APPLICATIONS ||--o{ ROLES : "defines"
-    APPLICATIONS ||--o{ USERS_APPLICATION : "registers"
-    USERS ||--o{ USERS_APPLICATION : "joins"
-    USERS ||--o{ ROLES_USER : "is granted"
-    ROLES ||--o{ ROLES_USER : "assigned via"
-    USERS ||--|| USER_CREDENTIALS : "authenticates with"
-    USERS ||--o{ USERS_CONNECTION : "linked identities (Google, local…)"
-    LOGS }o--o| USERS : "about"
-    LOGS }o--o| APPLICATIONS : "about"
-    LOGS }o--o| TENANTS : "about"
+    ENVIRONMENT ||--o{ TENANTS : classifies
+    TENANTS ||--o{ DEVELOPERS_TENANT : has
+    DEVELOPERS ||--o{ DEVELOPERS_TENANT : joins
+    DEVELOPERS ||--|| DEV_CREDENTIALS : authenticates
+    TENANTS ||--o{ APPLICATIONS : owns
+    APPLICATION_TYPE ||--o{ APPLICATIONS : classifies
+    APPLICATIONS ||--o{ ROLES : defines
+    USERS ||--o{ USERS_APPLICATION : joins
+    APPLICATIONS ||--o{ USERS_APPLICATION : registers
+    USERS ||--o{ ROLES_USER : receives
+    ROLES ||--o{ ROLES_USER : assigned
+    USERS ||--|| USER_CREDENTIALS : authenticates
+    USERS ||--o{ USERS_CONNECTION : links
+    DEVELOPERS ||--o{ DEVELOPERS_CONNECTION : links
+    APPLICATIONS ||--o{ APPLICATION_CONNECTIONS : enables
+    EXTERNAL_PROVIDERS ||--o{ APPLICATION_CONNECTIONS : available_to
+    TENANTS ||--o{ LOGIN_DESIGNS : configures
+    TENANTS ||--o{ EMAIL_TEMPLATE : configures
+    PLANS ||--o{ PLAN_FEATURES : defines
+    FEATURES ||--o{ PLAN_FEATURES : included_as
+    PLANS ||--o{ PLAN_INCLUDES : lists
+    DEVELOPERS ||--o| SUBSCRIPTIONS : has
+    PLANS ||--o{ SUBSCRIPTIONS : selected_for
+    APPLICATIONS o|--o{ LOGS : referenced_by
+    USERS o|--o{ LOGS : referenced_by
+    TENANTS o|--o{ LOGS : referenced_by
+    DEVELOPERS o|--o{ LOGS : referenced_by
 ```
 
-| Group | Tables |
-|---|---|
-| **Console side** (developers) | `developers`, `dev_credentials`, `tenants`, `developers_tenant` *(owner / admin / member)*, `environment` |
-| **Application layer** | `applications`, `application_type`, `roles` |
-| **End-user side** | `users`, `user_credentials`, `users_application`, `roles_user`, `users_connection` |
-| **Observability** | `logs`, `feedbacks` |
+### Tables by domain
+
+| Domain | Tables | Purpose |
+|---|---|---|
+| **Environments and tenants** | `environment`, `tenants` | Classify tenants by environment and store tenant-level settings. |
+| **Developer accounts and teams** | `developers`, `dev_credentials`, `developers_tenant`, `developers_connection` | Store developer identities, local credentials, tenant membership and external identity links. Membership roles are `owner`, `admin`, and `member`. |
+| **Applications** | `applications`, `application_type`, `application_connections`, `external_providers` | Configure applications, classify their type, and define which external providers are connected to each application. |
+| **End-user identities** | `users`, `user_credentials`, `users_application`, `users_connection` | Store end-users, local credentials, application membership and external identity links. |
+| **Authorization** | `roles`, `roles_user` | Define roles per application and assign roles to users. |
+| **Login and email presentation** | `login_designs`, `email_template` | Store tenant-specific login styling and email-template configuration as JSONB. |
+| **MFA catalog and settings** | `mfa`, MFA-related tenant/application fields | Represent MFA methods and configuration flags. Schema presence alone does not imply that every method is implemented end to end. |
+| **Plans and subscriptions** | `plans`, `features`, `feature_sections`, `plan_features`, `plan_includes`, `subscriptions` | Model a feature catalog, plan-specific values and inclusions, and developer subscription state. |
+| **Observability and feedback** | `logs`, `feedbacks` | Store structured activity/audit events and developer feedback. |
+
+### Important relationships
+
+- A **tenant** belongs to an environment and can own multiple applications.
+- A **developer** can belong to multiple tenants, with a role assigned for each tenant.
+- An **application** belongs to one tenant and one application type.
+- **Application roles** are defined within an application and can be assigned to end-users.
+- Developer identities and end-user identities have separate credential and external-connection tables.
+- **External providers** are connected to applications through a join table.
+- **Login design** is unique per tenant in the current schema; email-template records are tenant-associated.
+- A **subscription** references a developer and a plan. The current schema enforces one subscription record per developer.
+- **Audit logs** can reference the related application, user, tenant, and developer. Those references are set to `NULL` when the referenced record is deleted, preserving the log record.
 
 ---
 
@@ -197,82 +233,83 @@ erDiagram
 
 | Layer | Technology |
 |---|---|
-| **Language & framework** | TypeScript 5 · NestJS 11 (Express) |
-| **Identity engine** | Ory Hydra v2.2 (OAuth 2.0 & OpenID Connect) via `@ory/client` |
-| **Database & ORM** | PostgreSQL · Drizzle ORM · Drizzle Kit (migrations) |
-| **Cache & sessions** | Redis 7 · ioredis |
-| **Auth libraries** | Passport (Google OAuth 2.0, JWT/JWKS) · argon2 · bcrypt |
-| **Validation** | class-validator · class-transformer · Zod · drizzle-zod · nestjs-zod |
-| **API documentation** | OpenAPI / Swagger (`@nestjs/swagger`) |
-| **Infrastructure** | Docker & Docker Compose |
-| **Quality** | ESLint · Prettier · Jest · Supertest · Postman collections |
+| Language and framework | TypeScript 5 · NestJS 11 |
+| Identity engine | Ory Hydra v2.2 · `@ory/client` |
+| Database and ORM | PostgreSQL · Drizzle ORM · Drizzle Kit |
+| Cache and temporary state | Redis 7 · ioredis |
+| Authentication libraries | Passport · Argon2 · bcrypt · JWT/JWKS tooling |
+| Validation | class-validator · class-transformer · Zod · drizzle-zod · nestjs-zod |
+| API documentation | OpenAPI / Swagger · `@nestjs/swagger` |
+| Infrastructure | Docker · Docker Compose |
+| Quality and testing tools | ESLint · Prettier · Jest · Supertest · Postman collections |
 
 ---
 
 ## 🔌 API overview
 
-Interactive documentation is served by Swagger at **`/api-docs`** once the server is running.
+Interactive API documentation is served at **`/api-docs`** when the server is running.
+
+The routes below summarize the API documented in the project. Confirm the current controllers and Swagger output for the exact methods and request formats.
 
 <details>
-<summary><b>🔐 Authentication & OAuth2</b></summary>
+<summary><b>🔐 Authentication and OAuth2</b></summary>
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/oauth2/authorize` | Start the authorization flow (PKCE generated server-side) |
-| `GET` | `/oauth2/internal-callback` | Receive Hydra's code and issue the IDLink one-time code |
-| `POST` | `/oauth2/token` | Exchange the one-time code for tokens (client authentication) |
-| `GET` | `/auth` | Hydra login challenge handler |
-| `POST` | `/auth` | Validate credentials and accept the login |
-| `GET` | `/consent` | Hydra consent handler — builds ID / access token claims |
-| `POST` | `/auth/token` | Code → access token + `HttpOnly` refresh cookie |
-| `POST` | `/auth/token/refresh` | Renew the access token from the refresh cookie |
-| `POST` | `/auth/token/revoke` | Revoke an access or refresh token |
-| `GET` | `/auth/logout` | Hydra logout challenge + token revocation |
-| `GET` | `/auth/google` · `/auth/google/callback` | Google social login |
+| `GET` | `/oauth2/authorize` | Start the authorization flow. |
+| `GET` | `/oauth2/internal-callback` | Handle Hydra's internal authorization callback. |
+| `POST` | `/oauth2/token` | Exchange the IDLink one-time code for tokens. |
+| `GET` / `POST` | `/auth` | Handle the Hydra login challenge and credential submission. |
+| `GET` | `/consent` | Handle consent and token claims. |
+| `POST` | `/auth/token` | Exchange a code for tokens. |
+| `POST` | `/auth/token/refresh` | Refresh tokens using the refresh cookie. |
+| `POST` | `/auth/token/revoke` | Revoke a token. |
+| `GET` | `/auth/logout` | Handle logout. |
+| `GET` | `/auth/google` · `/auth/google/callback` | Google sign-in flow. |
 
 </details>
 
 <details>
-<summary><b>🏢 Tenants & applications</b></summary>
+<summary><b>🏢 Tenants and applications</b></summary>
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` `GET` | `/tenants` | Create / list tenants (paginated, searchable) |
-| `GET` `PATCH` `DELETE` | `/tenants/:id` | Read / update / delete a tenant |
-| `GET` | `/tenants/:id/applications` · `/tenants/:id/users` | Tenant resources |
-| `GET` `POST` | `/tenants/current` · `/tenants/user/:id` | Current-tenant selection per developer |
-| `GET` | `/tenants/environments` | Available environments |
-| `POST` `GET` | `/applications` | Create (returns the client secret once) / list |
-| `GET` `PATCH` `DELETE` | `/applications/:id` | Manage an application |
-| `GET` | `/applications/types` | Application types |
-
-</details>
-
-<details>
-<summary><b>👥 Users, roles & identities</b></summary>
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/users/me` | Current authenticated identity (developer or end-user) |
-| `GET` | `/users` | List users (paginated, filter by email) |
-| `GET` `PATCH` `DELETE` | `/users/:id` | Manage a user |
-| `POST` | `/applications/:id/user` | Create an end-user inside an application |
-| `POST` `PATCH` | `/developers` · `/developers/:id` | Manage developer accounts |
-| `POST` `GET` | `/applications/:id/roles` | Define / list roles of an application |
-| `GET` | `/tenants/:id/roles` | List roles across a tenant |
-| `POST` | `/applications/:id/users/:userId/roles/assign` | Assign a role to a user |
-| `GET` `DELETE` | `/me/identities` · `/me/identities/:provider` | View / unlink social connections |
+| Endpoint | Purpose |
+|---|---|
+| `/tenants` | Create and list tenants. |
+| `/tenants/:id` | Read, update, or delete a tenant. |
+| `/tenants/:id/applications` | Access a tenant's applications. |
+| `/tenants/:id/users` | Access users associated with a tenant's applications. |
+| `/tenants/current` | Retrieve the current tenant selection. |
+| `/tenants/environments` | List available environments. |
+| `/applications` | Create and list applications. |
+| `/applications/:id` | Read, update, or delete an application. |
+| `/applications/types` | List application types. |
 
 </details>
 
 <details>
-<summary><b>📜 Audit logs & feedback</b></summary>
+<summary><b>👥 Users, developers, roles, and identities</b></summary>
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/logs` | Filter by status, type, actor, entity, tenant, application, date range, free text |
-| `GET` | `/logs/:id` | Log details (with JSON metadata) |
-| `POST` | `/feedbacks` | Collect ratings and comments |
+| Endpoint | Purpose |
+|---|---|
+| `/users/me` | Retrieve the authenticated identity. |
+| `/users` · `/users/:id` | List and manage users. |
+| `/applications/:id/user` | Create an end-user for an application. |
+| `/developers` · `/developers/:id` | Manage developer accounts. |
+| `/applications/:id/roles` | Create or list application roles. |
+| `/tenants/:id/roles` | List roles across a tenant. |
+| `/applications/:id/users/:userId/roles/assign` | Assign a role to a user. |
+| `/me/identities` · `/me/identities/:provider` | View or unlink external identity connections. |
+
+</details>
+
+<details>
+<summary><b>📜 Audit logs and feedback</b></summary>
+
+| Endpoint | Purpose |
+|---|---|
+| `/logs` | Query logs using available filters and pagination. |
+| `/logs/:id` | Retrieve a log record and its metadata. |
+| `/feedbacks` | Submit feedback. |
 
 </details>
 
@@ -280,85 +317,89 @@ Interactive documentation is served by Swagger at **`/api-docs`** once the serve
 
 ## 📁 Project structure
 
-```
+```text
 idlink-api/
 ├── src/
-│   ├── applications/      # OAuth client lifecycle (create, secrets, redirect URIs)
-│   ├── auth/              # Login, consent, OAuth2 flow, guards, strategies, Redis session store
-│   ├── connections/              # External provider to set for applications in tenant
-│   ├── credentials/       # Password hashing & validation
-│   ├── database/          # Drizzle connection & schema barrel
-│   ├── feedbacks/         # User feedback
-│   ├── hydra/             # Typed client for Ory Hydra's admin & public APIs
-│   ├── init/              # System seed script
-│   ├── logs/              # Audit trail with advanced filtering
-│   ├── roles/             # Per-application RBAC
-│   ├── tenants/           # Multi-tenancy & environments
-│   ├── users/             # End-users and developers
-│   ├── users-connection/  # Social identities & account linking
-│   └── utils/             # PKCE, password hashing, pagination, helpers
-├── drizzle/               # Versioned SQL migrations
-├── tests_postman/         # End-to-end flow collections (local & Google login)
-├── docker-compose.yml     # Hydra + its database + Redis
+│   ├── applications/       # Application and OAuth-client management
+│   ├── auth/               # Login, consent, OAuth2 flow, guards and strategies
+│   ├── connections/        # External provider configuration
+│   ├── credentials/        # Password hashing and credential validation
+│   ├── database/           # Drizzle connection and schema
+│   ├── feedbacks/          # Developer feedback
+│   ├── hydra/              # Ory Hydra admin and public API clients
+│   ├── init/               # Seed and initialization scripts
+│   ├── logs/               # Audit logs and filtering
+│   ├── roles/              # Application-level RBAC
+│   ├── tenants/            # Tenants, environments and memberships
+│   ├── users/              # End-users and developer accounts
+│   ├── users-connection/   # External identities and account linking
+│   └── utils/              # PKCE, hashing, pagination and shared helpers
+├── drizzle/                # Versioned SQL migrations
+├── tests_postman/          # Postman collections
+├── docker-compose.yml      # Hydra, its database and Redis
 └── swimlanes-flow-auth.png
 ```
+
+> The tree is representative; update it if the actual module names or folders change.
 
 ---
 
 ## ⚙️ Configuration
 
+Set these values in your environment according to your deployment. Never commit real credentials or secrets.
+
 | Variable | Description |
 |---|---|
-| `PORT` | HTTP port of the API |
-| `FRONT_URL` | Frontend origin (CORS and login-UI redirects) |
-| `NEST_URL` | Public URL of this API |
-| `DATABASE_URL` | PostgreSQL connection string for application data |
-| `HYDRA_ADMIN_URL` | Hydra **admin** API — internal only, never expose publicly |
-| `HYDRA_PUBLIC_URL` | Hydra **public** API (token, authorize, revoke) |
-| `HYDRA_CLIENT_ID` / `HYDRA_CLIENT_SECRET` | IDLink's own OAuth client, produced by the seed script |
-| `HYDRA_INTERNAL_REDIRECT_URI` | Callback used for the Hydra ↔ IDLink code exchange |
-| `REDIS_URL` | Redis connection string |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` | Google social login |
-| `NODE_ENV` | Environment (enables `Secure` cookies in production) |
+| `PORT` | HTTP port for the API. |
+| `FRONT_URL` | Frontend origin for CORS and login-UI redirects. |
+| `NEST_URL` | Public URL of the API. |
+| `DATABASE_URL` | PostgreSQL connection string for IDLink application data. |
+| `HYDRA_ADMIN_URL` | Internal Ory Hydra admin API URL; do not expose publicly. |
+| `HYDRA_PUBLIC_URL` | Ory Hydra public API URL. |
+| `HYDRA_CLIENT_ID` / `HYDRA_CLIENT_SECRET` | IDLink's OAuth client credentials, as configured by the initialization process. |
+| `HYDRA_INTERNAL_REDIRECT_URI` | Callback URL for the Hydra-to-IDLink flow. |
+| `REDIS_URL` | Redis connection string. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` | Google OAuth configuration. |
+| `NODE_ENV` | Runtime environment; used for environment-specific behavior such as secure cookies. |
+
+Use the project's environment example file, if present, as the source of truth for required variables and defaults.
 
 ---
 
-<!-- ## 🧪 Testing
+## 🚀 Quick start
+
+Prerequisites: Node.js, npm, Docker, and Docker Compose, plus valid environment configuration.
 
 ```bash
-npm run test        # unit tests
-npm run test:e2e    # end-to-end tests
-npm run test:cov    # coverage report
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment variables
+# Create/update your local .env file using the project's environment example.
+
+# 3. Start infrastructure services
+docker compose up -d
+
+# 4. Run database migrations using the scripts configured in package.json
+# 5. Start the API using the project's development script
 ```
 
-The `tests_postman/` folder contains ready-to-import **Postman collections** that replay the complete login flows (local credentials and Google) step by step, including the PKCE exchange — a fast way to see the whole system in action.
+The exact migration and development commands depend on the current `package.json` scripts. Check that file before running the final steps. Once the API is running, open `/api-docs` to inspect the available endpoints.
 
---- -->
+---
 
 ## 🎯 What this project demonstrates
 
-- **Designing and implementing OAuth 2.0 / OIDC flows** end to end (Authorization Code + PKCE, refresh, revocation, RP-initiated logout) and integrating a standards-compliant authorization server.
-- **Applying security best practices**: modern password hashing, hashed client secrets, HttpOnly cookies, one-time codes, token introspection, enumeration-resistant errors, safe account linking.
-- **Modelling a multi-tenant domain** with a relational schema, referential integrity and versioned migrations.
-- **Clean, modular back-end architecture** with NestJS: dependency injection, guards, decorators, DTOs, global pipes and filters.
-- **Type-safe data layer** where one schema drives the database, the validators and the API docs.
-- **Operational thinking**: structured audit logging, pagination limits, containerised infrastructure, seed scripts and API documentation.
+- Designing OAuth 2.0 / OIDC login and token flows with a dedicated authorization server.
+- Modelling multi-tenant access, per-tenant team roles, application ownership, and application-level RBAC.
+- Separating developer identities from end-user identities and their credentials.
+- Designing relational schemas, join tables, foreign-key constraints, and versioned migrations.
+- Building a modular NestJS backend with dependency injection, guards, validation, and API documentation.
+- Representing product configuration such as plans, features, subscriptions, tenant login design, and email templates.
+- Creating structured audit logs with actor, entity, request, and metadata fields.
+- Integrating external identity-provider connections into an application-oriented identity platform.
 
 ---
-
-<!-- ## 🗺 Roadmap
-
-- [ ] Multi-factor authentication (TOTP) — groundwork started with an `mfa_type` model
-- [ ] Rate limiting and account lockout against brute force
-- [ ] Email verification and password-reset flows
-- [ ] Additional social providers (GitHub, Microsoft, Apple)
-- [ ] Machine-to-machine (client credentials) flow
-- [ ] Unit / integration test coverage and CI pipeline (GitHub Actions)
-- [ ] Production Dockerfile and Kubernetes manifests
-- [ ] Webhooks and log export
-- [ ] Admin dashboard (frontend) — *in progress / planned*
-
---- -->
 
 ## 👤 Author
 
@@ -366,8 +407,6 @@ The `tests_postman/` folder contains ready-to-import **Postman collections** tha
 
 📍 Antananarivo, Madagascar · 🌍 Open to freelance missions and international opportunities
 
-<!-- [![Portfolio](https://img.shields.io/badge/Portfolio-visit-0A66C2?logo=googlechrome&logoColor=white)](https://your-portfolio.example) -->
-<!-- [![LinkedIn](https://img.shields.io/badge/LinkedIn-connect-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/your-handle) -->
 [![Email](https://img.shields.io/badge/Email-contact-EA4335?logo=gmail&logoColor=white)](mailto:cedrictiavina426@gmail.com)
 [![GitHub](https://img.shields.io/badge/GitHub-follow-181717?logo=github&logoColor=white)](https://github.com/CedtT198)
 
@@ -375,10 +414,10 @@ The `tests_postman/` folder contains ready-to-import **Postman collections** tha
 
 ## 📄 License
 
-Distributed under the **MIT License** — see `LICENSE` for details. *(Adjust to your preference.)*
+Distributed under the **MIT License** — see [`LICENSE`](LICENSE) for details.
 
 <div align="center">
 
-⭐ *If you find this project interesting, feel free to star the repository.*
+⭐ If you find this project interesting, feel free to star the repository.
 
 </div>
