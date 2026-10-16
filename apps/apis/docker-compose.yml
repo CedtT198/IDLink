@@ -1,85 +1,77 @@
 version: '3.8'
 
 services:
+  # dev
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [internal]
+
   hydra-db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_MULTIPLE_DATABASES: hydra_developer,hydra_public
       POSTGRES_USER: hydra
-      POSTGRES_PASSWORD: hydra
-      # POSTGRES_DB: hydra
-    ports:
-      - '5433:5432'
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
     volumes:
-    - ./scripts/create-multiple-dbs.sh:/docker-entrypoint-initdb.d/init.sh
-    - pg_hydra_data:/var/lib/postgresql/data
+      - ./scripts/create-multiple-dbs.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - pg_hydra_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hydra"]
+      interval: 10s
+      retries: 5
+    networks: [internal]
 
-  # hydra-migrate:
-  #   image: oryd/hydra:v2.2
-  #   environment:
-  #     DSN: postgres://hydra:hydra@hydra-db:5432/hydra?sslmode=disable
-  #   command: migrate sql -e --yes
-  #   depends_on:
-  #     - hydra-db
-
-  # hydra:
-  #   image: oryd/hydra:v2.2
-  #   ports:
-  #     - '4444:4444' # API publique — consommée par les clients
-  #     - '4445:4445' # API admin — JAMAIS exposée publiquement en prod
-  #   environment:
-  #     DSN: postgres://hydra:hydra@hydra-db:5432/hydra?sslmode=disable
-  #     URLS_SELF_ISSUER: ${HYDRA_DEVELOPER_PUBLIC_URL}
-  #     URLS_LOGIN: ${NEST_URL}/auth
-  #     URLS_CONSENT: ${NEST_URL}/consent
-  #     URLS_LOGOUT: ${NEST_URL}/auth/logout
-  #     URLS_POST_LOGOUT_REDIRECT: ${DASHBOARD_FRONT_URL}/login
-  #     SECRETS_SYSTEM: change-moi-en-secret-32-caracteres-minimum
-  #     STRATEGIES_ACCESS_TOKEN: jwt
-  #   command: serve all --dev # --dev désactive TLS, à ne JAMAIS garder en prod
-  #   depends_on:
-  #     - hydra-migrate
-
-
-  # ---------- Instance DEVELOPER (dashboard) ----------
   hydra-developer-migrate:
     image: oryd/hydra:v2.2
     environment:
       DSN: postgres://hydra:hydra@hydra-db:5432/hydra_developer?sslmode=disable
     command: migrate sql -e --yes
-    depends_on: [hydra-db]
+    depends_on:
+      hydra-db: { condition: service_healthy }
+    networks: [internal]
 
   hydra-developer:
     image: oryd/hydra:v2.2
+    restart: unless-stopped
     environment:
       DSN: postgres://hydra:hydra@hydra-db:5432/hydra_developer?sslmode=disable
       SECRETS_SYSTEM: ${HYDRA_DEVELOPER_SECRET}
       URLS_SELF_ISSUER: ${HYDRA_DEVELOPER_PUBLIC_URL}
-      # URLS_LOGIN: ${BACKEND_URL}/login/developer
       URLS_LOGIN: ${NEST_URL}/developer/auth
       URLS_CONSENT: ${NEST_URL}/developer/consent
       URLS_LOGOUT: ${NEST_URL}/developer/logout
       URLS_POST_LOGOUT_REDIRECT: ${DASHBOARD_FRONT_URL}/login
       SERVE_COOKIES_NAMES_LOGIN_CSRF: idlink_dev_login_csrf
       SERVE_COOKIES_NAMES_SESSION: idlink_dev_session
-    command: serve all --dev
-    ports:
-      - "4444:4444"  # public
-      - "4445:4445"  # admin
+      SERVE_TLS_ALLOW_TERMINATION_FROM: 172.16.0.0/12
+    command: serve all # --dev
+    expose: ["4444", "4445"]   
+    # ports:
+    #   - "4444:4444"  # public
+    #   - "4445:4445"  # admin
     depends_on:
-      hydra-developer-migrate:
-        condition: service_completed_successfully
+      hydra-developer-migrate: { condition: service_completed_successfully }
+    networks: [internal]
 
-  # ---------- Instance PUBLIC (end-users) ----------
+
   hydra-public-migrate:
     image: oryd/hydra:v2.2
     environment:
       DSN: postgres://hydra:hydra@hydra-db:5432/hydra_public?sslmode=disable
     command: migrate sql -e --yes
-    depends_on: [hydra-db]
+    depends_on:
+      hydra-db: { condition: service_healthy }
+    networks: [internal]
 
   hydra-public:
     image: oryd/hydra:v2.2
+    restart: unless-stopped
     environment:
       DSN: postgres://hydra:hydra@hydra-db:5432/hydra_public?sslmode=disable
       SECRETS_SYSTEM: ${HYDRA_PUBLIC_SECRET}
@@ -90,29 +82,36 @@ services:
       URLS_POST_LOGOUT_REDIRECT: ${PUBLIC_AUTH_FRONT_URL}/auth
       SERVE_COOKIES_NAMES_LOGIN_CSRF: idlink_pub_login_csrf
       SERVE_COOKIES_NAMES_SESSION: idlink_pub_session
-    command: serve all --dev
-    ports:
-      - "4454:4444"
-      - "4455:4445"
+    command: serve all # --dev
+    expose: ["4454", "4455"]
+    # ports:
+    #   - "4454:4444"
+    #   - "4455:4445"
     depends_on:
-      hydra-public-migrate:
-        condition: service_completed_successfully
+      hydra-public-migrate: { condition: service_completed_successfully }
+    networks: [internal]
 
 
   redis:
     image: redis:7-alpine
     ports:
       - '6379:6379'
-    # command: redis-server --requirepass change-moi-aussi
-    command: redis-server
-    volumes:
-      - redis-data:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes: [redis-data:/data]
     healthcheck:
-      test: ['CMD', 'redis-cli', '-a', 'change-moi-aussi', 'ping']
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
       interval: 10s
-      timeout: 5s
-      retries: 5
+      # timeout: 5s
+      # retries: 5
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [internal]
+
+
+networks:
+  internal:
 
 volumes:
   pg_hydra_data:
   redis-data:
+  caddy_data:
