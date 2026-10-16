@@ -19,7 +19,7 @@ export const developers = pgTable('developers', {
 export type DeveloperRow = typeof developers.$inferSelect;
 export type NewDeveloperRow = typeof developers.$inferInsert;
 
-const developerSchema = createSelectSchema(developers, {
+export const developerSchema = createSelectSchema(developers, {
     creationDate: timestampOverride,
     updateDate: timestampOverride,
     latestLog: timestampOverride,

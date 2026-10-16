@@ -6,6 +6,7 @@ import { UpdateUserDto } from "../dto/update-user.dto";
 import { DeveloperRow, developers, NewDeveloperRow } from "./developers.schema";
 import { LogsService } from "../../logs/logs.service";
 import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
+import { UpdateDeveloperDto } from "./dto/update-developer.dto";
 
 @Injectable()
 export class DevelopersService {
@@ -86,16 +87,13 @@ export class DevelopersService {
         }
     }
     
-    async update(idDev: string, dto: UpdateUserDto, actor: AuthenticatedActor): Promise<DeveloperRow> {
+    async update(idDev: string, dto: UpdateDeveloperDto, actor: AuthenticatedActor): Promise<DeveloperRow> {
         await this.findById(idDev);
 
         try {
             const [updated] = await this.db
                 .update(developers)
-                .set({
-                    ...dto,
-                    updateDate: new Date(),
-                })
+                .set({ ...dto, updateDate: new Date() })
                 .where(eq(developers.idDeveloper, idDev))
                 .returning();
 
