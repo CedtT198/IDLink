@@ -61,7 +61,7 @@ async function bootstrap() {
 
     // check if  admin already exists
     console.log('Checking existing  Admin profile....');
-    const email = 'admin@gmail.com';
+    const email = process.env.ADMIN_EMAIL ?? 'admin@gmail.com';
     const existingDev = await db.select().from(developers).where(eq(developers.email, email));
     if (existingDev.length > 0) {
         console.log('Admin already exists, stopping seed.');
@@ -77,7 +77,9 @@ async function bootstrap() {
     });
     const dev = await devService.create(userDto);
     
-    const password = 'admin';
+    const password = process.env.ADMIN_PASSWORD!;
+    if (!password) throw new Error('ADMIN_PASSWORD manquant');
+    
     const credService = app.get(CredentialsService);
     await credService.setDevPassword(dev.idDeveloper, password);
     console.log('Done.\n');
