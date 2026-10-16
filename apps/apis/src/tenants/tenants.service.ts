@@ -268,9 +268,14 @@ export class TenantsService {
        await this.findById(idTenant);
 
         try {
+            const rest = { ...dto };
+            
             const [updated] = await this.db
                 .update(tenants)
-                .set({ ...dto, updateDate: new Date() })
+                .set({
+                    ...rest,
+                    updateDate: new Date(),
+                })
                 .where(eq(tenants.idTenant, idTenant))
                 .returning();
             

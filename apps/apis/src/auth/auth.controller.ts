@@ -256,7 +256,7 @@ export class AuthController {
             const dev = await this.credentialsService.validateDevCredentials(dto.email, dto.password);
             
             const selfActor: AuthenticatedActor = { type: 'developer', id: dev.idDeveloper, roles: [] };
-            await this.devService.update(dev.idDeveloper, { latestLog: new Date() }, selfActor);
+            await this.devService.update(dev.idDeveloper, { latestLog: new Date().toISOString() }, selfActor);
             await this.devConnService.link({
                 idDeveloper: dev.idDeveloper,
                 provider: 'local',

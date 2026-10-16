@@ -90,9 +90,14 @@ export class DevelopersService {
         await this.findById(idDev);
 
         try {
+            const rest = { ...dto };
+
             const [updated] = await this.db
                 .update(developers)
-                .set({ ...dto, updateDate: new Date() })
+                .set({
+                    ...rest,
+                    updateDate: new Date(),
+                })
                 .where(eq(developers.idDeveloper, idDev))
                 .returning();
 
