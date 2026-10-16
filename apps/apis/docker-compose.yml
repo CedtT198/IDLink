@@ -12,10 +12,14 @@ services:
     networks: [internal]
 
   hydra-db:
+    command: >
+      postgres -c shared_buffers=64MB -c max_connections=30
+      -c work_mem=2MB -c maintenance_work_mem=32MB -c effective_cache_size=192MB
+    mem_limit: 200m
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_MULTIPLE_DATABASES: hydra_developer,hydra_public
+      POSTGRES_MULTIPLE_DATABASES: hydra_developer,hydra_public,idlink
       POSTGRES_USER: hydra
       POSTGRES_PASSWORD: ${PG_PASSWORD}
     volumes:
@@ -30,17 +34,18 @@ services:
   hydra-developer-migrate:
     image: oryd/hydra:v2.2
     environment:
-      DSN: postgres://hydra:hydra@hydra-db:5432/hydra_developer?sslmode=disable
+      DSN: postgres://hydra:${PG_PASSWORD}@hydra-db:5432/hydra_developer?sslmode=disable
     command: migrate sql -e --yes
     depends_on:
       hydra-db: { condition: service_healthy }
     networks: [internal]
 
   hydra-developer:
+    mem_limit: 128m
     image: oryd/hydra:v2.2
     restart: unless-stopped
     environment:
-      DSN: postgres://hydra:hydra@hydra-db:5432/hydra_developer?sslmode=disable
+      DSN: postgres://hydra:${PG_PASSWORD}@hydra-db:5432/hydra_developer?sslmode=disable
       SECRETS_SYSTEM: ${HYDRA_DEVELOPER_SECRET}
       URLS_SELF_ISSUER: ${HYDRA_DEVELOPER_PUBLIC_URL}
       URLS_LOGIN: ${NEST_URL}/developer/auth
@@ -63,17 +68,18 @@ services:
   hydra-public-migrate:
     image: oryd/hydra:v2.2
     environment:
-      DSN: postgres://hydra:hydra@hydra-db:5432/hydra_public?sslmode=disable
+      DSN: postgres://hydra:${PG_PASSWORD}@hydra-db:5432/hydra_public?sslmode=disable
     command: migrate sql -e --yes
     depends_on:
       hydra-db: { condition: service_healthy }
     networks: [internal]
 
   hydra-public:
+    mem_limit: 128m
     image: oryd/hydra:v2.2
     restart: unless-stopped
     environment:
-      DSN: postgres://hydra:hydra@hydra-db:5432/hydra_public?sslmode=disable
+      DSN: postgres://hydra:${PG_PASSWORD}@hydra-db:5432/hydra_public?sslmode=disable
       SECRETS_SYSTEM: ${HYDRA_PUBLIC_SECRET}
       URLS_SELF_ISSUER: ${HYDRA_PUBLIC_PUBLIC_URL}
       URLS_LOGIN: ${NEST_URL}/public/auth
@@ -82,8 +88,9 @@ services:
       URLS_POST_LOGOUT_REDIRECT: ${PUBLIC_AUTH_FRONT_URL}/auth
       SERVE_COOKIES_NAMES_LOGIN_CSRF: idlink_pub_login_csrf
       SERVE_COOKIES_NAMES_SESSION: idlink_pub_session
+      SERVE_TLS_ALLOW_TERMINATION_FROM: 172.16.0.0/12
     command: serve all # --dev
-    expose: ["4454", "4455"]
+    expose: ["4444", "4445"]
     # ports:
     #   - "4454:4444"
     #   - "4455:4445"
@@ -94,9 +101,10 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - '6379:6379'
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    # ports:
+    #   - '6379:6379'
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 48mb --maxmemory-policy allkeys-lru
+    mem_limit: 64m
     volumes: [redis-data:/data]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
@@ -105,6 +113,18 @@ services:
       # retries: 5
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [internal]
+    
+  nest:
+    image: ghcr.io/cedtt198/nest-iam:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_OPTIONS: --max-old-space-size=200
+    expose: ["3000"]
+    mem_limit: 280m
+    depends_on:
+      hydra-db: { condition: service_healthy }
     networks: [internal]
 
 
