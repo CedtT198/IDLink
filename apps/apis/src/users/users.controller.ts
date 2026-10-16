@@ -27,6 +27,7 @@ import { HydraAnyIntrospectionGuard } from '../auth/guards/hydra-any-introspecti
 import { RequestUser } from '../auth/guards/hydra-introspection.util';
 import { HYDRA_PUBLIC_SERVICE } from '../hydra/hydra.module';
 import { RateLimit } from '../utils/security/rate-limit';
+import { UpdateDeveloperDto } from './developers/dto/update-developer.dto';
 
 @ApiTags('User & dev')
 @Controller()
@@ -153,7 +154,7 @@ export class UsersController {
     @ApiOperation({ summary: 'Edit dev ' })
     async updateDev(
         @Param('id', ParseUUIDPipe) id: string,
-        @Body() dto: UpdateUserDto,
+        @Body() dto: DeveloperUpdate,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Developer>  {
         if (actor.type !== 'developer' || actor.id !== id) {

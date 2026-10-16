@@ -8,7 +8,7 @@ import { LogsService } from "../../logs/logs.service";
 import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
 import { UpdateDeveloperDto } from "./dto/update-developer.dto";
 
-type DeveloperUpdate = Partial<
+export type DeveloperUpdate = Partial<
     Omit<NewDeveloperRow, 'idDeveloper' | 'creationDate' | 'updateDate'>
 >;
 
