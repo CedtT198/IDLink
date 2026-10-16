@@ -1,0 +1,9 @@
+auth-dev.idlink.duckdns.org {
+  reverse_proxy hydra-developer:4444
+}
+auth-pub.idlink.duckdns.org {
+  reverse_proxy hydra-public:4444
+}
+api.idlink.duckdns.org {
+  reverse_proxy nest:3000
+}
