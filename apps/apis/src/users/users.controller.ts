@@ -154,7 +154,7 @@ export class UsersController {
     @ApiOperation({ summary: 'Edit dev ' })
     async updateDev(
         @Param('id', ParseUUIDPipe) id: string,
-        @Body() dto: DeveloperUpdate,
+        @Body() dto: UpdateDeveloperDto ,
         @CurrentActor() actor: AuthenticatedActor
     ): Promise<Developer>  {
         if (actor.type !== 'developer' || actor.id !== id) {
