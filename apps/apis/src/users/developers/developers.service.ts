@@ -8,6 +8,10 @@ import { LogsService } from "../../logs/logs.service";
 import { AuthenticatedActor } from "../../auth/decorator/current-actor.decorator";
 import { UpdateDeveloperDto } from "./dto/update-developer.dto";
 
+type DeveloperUpdate = Partial<
+    Omit<NewDeveloperRow, 'idDeveloper' | 'creationDate' | 'updateDate'>
+>;
+
 @Injectable()
 export class DevelopersService {
     constructor(
@@ -87,7 +91,7 @@ export class DevelopersService {
         }
     }
     
-    async update(idDev: string, dto: UpdateDeveloperDto, actor: AuthenticatedActor): Promise<DeveloperRow> {
+    async update(idDev: string, dto: DeveloperUpdate, actor: AuthenticatedActor): Promise<DeveloperRow> {
         await this.findById(idDev);
 
         try {
