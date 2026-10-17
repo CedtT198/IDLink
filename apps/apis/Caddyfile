@@ -1,3 +1,4 @@
+# Back
 auth-dev.idlink.duckdns.org {
   reverse_proxy hydra-developer:4444
 }
@@ -6,4 +7,26 @@ auth-pub.idlink.duckdns.org {
 }
 api.idlink.duckdns.org {
   reverse_proxy nest:3000
+}
+
+
+# Fronts (fichiers statiques compilés par la CI)
+dashboard.idlink.duckdns.org {
+  root * /srv/dev
+  encode gzip zstd
+  # Les assets Vite ont un hash dans leur nom : cache long possible
+  @assets path /assets/*
+  header @assets Cache-Control "public, max-age=31536000, immutable"
+  # Routage côté client (React Router) : tout ce qui n'est pas un fichier renvoie index.html
+  try_files {path} /index.html
+  file_server
+}
+
+public.login.idlink.duckdns.org {
+  root * /srv/public
+  encode gzip zstd
+  @assets path /assets/*
+  header @assets Cache-Control "public, max-age=31536000, immutable"
+  try_files {path} /index.html
+  file_server
 }
