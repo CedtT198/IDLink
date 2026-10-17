@@ -1,10 +1,24 @@
+import './LegalPages.css';
+
 export function Terms() {
-    return(
-        <>
-<nav><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
+    return (
+        <div className="legal-page legal-terms">
+<header className="legal-header">
+<div className="legal-nav-wrap">
+<a className="legal-brand" href="/" aria-label="IDLink home">ID<span>Link</span></a>
+<nav className="legal-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
+</div>
+</header>
+<section className="legal-hero">
+<div className="legal-hero-inner">
+<div className="legal-eyebrow"><span className="legal-eyebrow-dot"></span> IDLink · Legal</div>
 
 <h1>Terms of Service</h1>
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
+</div>
+</section>
+<main className="legal-content">
+<div className="legal-content-inner">
 
 <h2>1. Introduction</h2>
 <p>These Terms of Service ("Terms") govern your access to and use of <strong>IDLink</strong> (the "Service"), operated by the IDLink developer ("we", "us", or "our"). IDLink is a demonstration project and is provided without any service commitment.</p>
@@ -99,7 +113,15 @@ export function Terms() {
 
 <h2>24. Contact</h2>
 <p>For questions concerning these Terms, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
-
-        </>
-    )
+</div>
+</main>
+<footer className="legal-footer">
+<div className="legal-footer-inner">
+<span>© {new Date().getFullYear()} IDLink</span>
+<span>Identity made simpler. Security built in.</span>
+<div className="legal-footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+</div>
+</footer>
+</div>
+    );
 }

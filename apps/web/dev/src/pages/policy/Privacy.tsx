@@ -1,10 +1,24 @@
+import './LegalPages.css';
+
 export function Privacy() {
-    return(
-        <>
-<nav><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
+    return (
+        <div className="legal-page legal-privacy">
+<header className="legal-header">
+<div className="legal-nav-wrap">
+<a className="legal-brand" href="/" aria-label="IDLink home">ID<span>Link</span></a>
+<nav className="legal-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
+</div>
+</header>
+<section className="legal-hero">
+<div className="legal-hero-inner">
+<div className="legal-eyebrow"><span className="legal-eyebrow-dot"></span> IDLink · Legal</div>
 
 <h1>Privacy Policy</h1>
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
+</div>
+</section>
+<main className="legal-content">
+<div className="legal-content-inner">
 
 <h2>1. Introduction</h2>
 <p>This Privacy Policy explains how <strong>IDLink</strong> ("we", "us", or "our") collects, uses, stores, and protects personal information when you use the IDLink identity and access management platform (the "Service").</p>
@@ -128,6 +142,15 @@ export function Privacy() {
 
 <h2>18. Contact</h2>
 <p>For questions, requests, or concerns regarding this Privacy Policy, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
-        </>
-    )
+</div>
+</main>
+<footer className="legal-footer">
+<div className="legal-footer-inner">
+<span>© {new Date().getFullYear()} IDLink</span>
+<span>Identity made simpler. Security built in.</span>
+<div className="legal-footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+</div>
+</footer>
+</div>
+    );
 }

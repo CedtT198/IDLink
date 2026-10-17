@@ -29,8 +29,8 @@ import { ResetPassword } from '@/pages/login/ResetPassword'
 import { GetAuthorization } from '@/components/login/GetAuthorization'
 import { RequireLoginChallenge } from '@/components/login/RequireLoginChallenge'
 import { Home } from '@/pages/Home'
-import { Privacy } from '@/pages/policy/Privacy'
 import { Terms } from '@/pages/policy/Terms'
+import { Privacy } from '@/pages/policy/Privacy'
 
 export const router = createBrowserRouter([
     // { path: '/', element: <Navigate to="/dashboard" replace /> },
