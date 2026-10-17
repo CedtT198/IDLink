@@ -4,6 +4,7 @@ import { useErrorToast } from "../providers/ToastProvider";
 import LoadingScreen from "../ui/loading/LoadingScreen";
 import type { Role } from "@/api/generated/models";
 import { useRolesControllerFindUserRoles } from "@/api/generated";
+import AssignRoleButton from "./AssignRoleButton";
 
 export function RolesTab() {
     // fetch data
@@ -16,8 +17,10 @@ export function RolesTab() {
     return (
         <>
             {(!roles || roles.length===0) ? (
-                <div className="text-center my-4 py-4">
+                <div className="text-center my-5 py-5">
                     <p className="h1 mb-1">No roles found.</p>
+
+                    <AssignRoleButton idUser={currentUser.id} userLabel={currentUser.email ?? currentUser.phoneNumber ?? currentUser.name+' '+currentUser.firstName }/>
                     <p className="text-muted">Try to<span className="text-primary"> assign.</span></p>
                 </div>
             ) : (

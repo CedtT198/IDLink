@@ -17,7 +17,7 @@ export function RolesTab({app}: Props) {
     return (
         <>
             {(!roles || roles.length===0) ? (
-                <div className="text-center my-4 py-4">
+                <div className="text-center my-5 py-5">
                     <p className="h1 mb-1">No roles found.</p>
                     <p className="text-muted">Try to<span className="text-primary"> create.</span></p>
                 </div>
