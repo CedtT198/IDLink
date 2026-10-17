@@ -304,8 +304,8 @@ export function Home() {
             <footer className="idl-footer">
                 <span>© {new Date().getFullYear()} IDLink · A portfolio project</span>
                 <span className="idl-footer-links">
-                    <a href="/privacy.html">Privacy Policy</a>
-                    <a href="/terms.html">Terms of Service</a>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
                     <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                         GitHub
                     </a>
