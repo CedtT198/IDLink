@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 
 type AssignRoleButtonProps = {
     idUser: string;
-    userLabel: string; // ex: nom / email de l'utilisateur, affiché dans le modal
+    userLabel?: string; // ex: nom / email de l'utilisateur, affiché dans le modal
 };
 
 export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButtonProps) {
@@ -72,7 +72,7 @@ export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButton
                 data-bs-toggle="modal"
                 data-bs-target={`#${modalId}`}
             >
-                <div className="me-2 pb-1">
+                <div className="me-3 pb-1">
                     <i className="bx bx-user-plus" />
                 </div>
                 <div>Assign role</div>
@@ -81,11 +81,11 @@ export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButton
             {/* Modal */}
             <div className="modal fade" id={modalId} tabIndex={-1} aria-hidden="true">
                 <form className="mb-3" onSubmit={submit}>
-                    <div className="modal-dialog modal-dialog-centered" role="document">
+                    <div className="modal-dialog modal-dialog-centered modal-lg" role="document">
                         <div className="modal-content">
                             <div className="modal-header mb-0">
                                 <h5 className="modal-title mb-0">
-                                    Assign a role{userLabel ? ` to ${userLabel}` : ""}
+                                    Assign role<span className="fw-bold">{userLabel ? ` to ${userLabel}` : ""}</span>
                                 </h5>
                             </div>
 
@@ -111,33 +111,35 @@ export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButton
                                 <>
                                     <div className="modal-body">
                                         <p className="text-muted mb-2">Select a role:</p>
-                                        <div className="list-group" style={{ maxHeight: 320, overflowY: "auto" }}>
-                                            {roles.map((role) => (
-                                                <label
-                                                    key={role.idRole}
-                                                    className={`list-group-item list-group-item-action d-flex align-items-start ${
-                                                        selectedRoleId === role.idRole ? "active" : ""
-                                                    }`}
-                                                    style={{ cursor: "pointer" }}
-                                                >
-                                                    <input
-                                                        type="radio"
-                                                        name="idRole"
-                                                        className="form-check-input me-3 mt-1"
-                                                        value={role.idRole}
-                                                        checked={selectedRoleId === role.idRole}
-                                                        onChange={() => setSelectedRoleId(role.idRole)}
-                                                    />
-                                                    <div>
-                                                        <div className="fw-semibold">{role.name}</div>
-                                                        {role.description && (
-                                                            <small className={selectedRoleId === role.idRole ? "" : "text-muted"}>
-                                                                {role.description}
-                                                            </small>
-                                                        )}
+                                        <div className="row g-2" style={{ maxHeight: 360, overflowY: "auto" }}>
+                                            {roles.map((role) => {
+                                                const checked = selectedRoleId === role.idRole;
+                                                return (
+                                                    <div key={role.idRole} className="col-12 col-sm-6 col-lg-4">
+                                                        <label
+                                                            className={`d-flex align-items-start h-100 w-100 p-3 rounded border ${
+                                                                checked ? "border-primary bg-label-primary" : ""
+                                                            }`}
+                                                            style={{ cursor: "pointer" }}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name="idRole"
+                                                                className="form-check-input me-2 mt-1 flex-shrink-0"
+                                                                value={role.idRole}
+                                                                checked={checked}
+                                                                onChange={() => setSelectedRoleId(role.idRole)}
+                                                            />
+                                                            <div className="text-break">
+                                                                <div className="fw-semibold">{role.name}</div>
+                                                                {role.description && (
+                                                                    <small className="text-muted">{role.description}</small>
+                                                                )}
+                                                            </div>
+                                                        </label>
                                                     </div>
-                                                </label>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                     <div className="modal-footer">
