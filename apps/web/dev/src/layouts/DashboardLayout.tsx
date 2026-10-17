@@ -11,7 +11,7 @@ import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
 import '@/components/theme/dark-theme.css';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
+// import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function DashboardLayout() {
     const currentUser = useAuthStore((state) => state.user);
@@ -165,7 +165,7 @@ export default function DashboardLayout() {
 
                             <ul className="navbar-nav flex-row align-items-center justify-content-center  ms-auto">
                                 <li className="nav-item mx-2">
-                                    <ThemeToggle />
+                                    {/* <ThemeToggle /> */}
                                 </li>
 
                                 <li className="nav-item d-md-block">
