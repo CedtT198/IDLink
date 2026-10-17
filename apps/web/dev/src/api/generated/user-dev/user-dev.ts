@@ -29,6 +29,7 @@ import type {
   RequestResetPasswordDto,
   ResetPasswordDto,
   SignupDto,
+  UpdateDeveloperDto,
   UpdateUserDto,
   User,
   UsersControllerCreateEndUserParams,
@@ -448,7 +449,7 @@ export const useUsersControllerCreateDev = <TError = unknown,
  */
 export const usersControllerUpdateDev = (
     id: string,
-    updateUserDto: UpdateUserDto,
+    updateDeveloperDto: UpdateDeveloperDto,
  signal?: AbortSignal
 ) => {
 
@@ -456,7 +457,7 @@ export const usersControllerUpdateDev = (
       return customInstance<Developer>(
       {url: `/developers/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
-      data: updateUserDto, signal
+      data: updateDeveloperDto, signal
     },
       );
     }
@@ -494,9 +495,9 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UsersControllerUpdateDevMutationResult = NonNullable<Awaited<ReturnType<typeof usersControllerUpdateDev>>>
-    export type UsersControllerUpdateDevMutationBody = UpdateUserDto
+    export type UsersControllerUpdateDevMutationBody = UpdateDeveloperDto
     export type UsersControllerUpdateDevMutationError = unknown
-    export type UsersControllerUpdateDevMutationVariables = {id: string;data: UpdateUserDto}
+    export type UsersControllerUpdateDevMutationVariables = {id: string;data: UpdateDeveloperDto}
 
     /**
  * @summary Edit dev

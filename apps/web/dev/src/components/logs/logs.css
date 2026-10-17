@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Terminal theme — pages Logs
+   Importé une fois (ex: dans Logs.tsx). Les variables sont partagées avec
+   l'offcanvas, qui est rendu en dehors du bloc .term.
+   ========================================================================== */
+
+.term,
+.term-offcanvas {
+    --term-bg: #0d1117;
+    --term-bg-alt: #161b22;
+    --term-border: #30363d;
+    --term-fg: #c9d1d9;
+    --term-dim: #6e7681;
+    --term-green: #7ee787;
+    --term-red: #ff7b72;
+    --term-yellow: #e3b341;
+    --term-blue: #79c0ff;
+    --term-purple: #d2a8ff;
+
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--term-fg);
+}
+
+/* ---------- Fenêtre ---------- */
+.term {
+    background: var(--term-bg);
+    border: 1px solid var(--term-border);
+    border-radius: 0.6rem;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.term-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--term-bg-alt);
+    border-bottom: 1px solid var(--term-border);
+}
+
+.term-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.term-dot--red { background: #ff5f56; }
+.term-dot--yellow { background: #ffbd2e; }
+.term-dot--green { background: #27c93f; }
+
+.term-title {
+    flex: 1;
+    text-align: center;
+    color: var(--term-dim);
+    font-size: 0.75rem;
+    margin: 0;
+    padding-right: 3.2rem; /* compense les 3 pastilles pour centrer */
+}
+
+.term-body {
+    padding: 1rem 1.1rem 1.1rem;
+    min-height: 26rem;
+}
+
+/* ---------- Texte ---------- */
+.term-line { margin: 0 0 0.35rem; }
+.term-dim { color: var(--term-dim); }
+.term-ps1 { color: var(--term-green); font-weight: 600; }
+.term-path { color: var(--term-blue); font-weight: 600; }
+.term-ok { color: var(--term-green); }
+.term-fail { color: var(--term-red); }
+.term-warn { color: var(--term-yellow); }
+.term-app { color: var(--term-purple); }
+
+.term-cursor {
+    display: inline-block;
+    width: 0.6ch;
+    height: 1.1em;
+    margin-left: 0.4ch;
+    vertical-align: text-bottom;
+    background: var(--term-green);
+    animation: term-blink 1s steps(1) infinite;
+}
+
+@keyframes term-blink {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .term-cursor { animation: none; }
+}
+
+/* ---------- Prompt de recherche ---------- */
+.term-prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.6ch;
+    margin: 0;
+}
+
+.term-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    color: var(--term-fg);
+    font: inherit;
+    caret-color: var(--term-green);
+}
+.term-input::placeholder { color: var(--term-dim); }
+
+.term-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+}
+
+/* ---------- Boutons texte ---------- */
+.term-btn {
+    background: transparent;
+    border: 1px solid var(--term-border);
+    border-radius: 0.25rem;
+    color: var(--term-fg);
+    font: inherit;
+    padding: 0.05rem 0.65rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+}
+.term-btn:hover:not(:disabled),
+.term-btn:focus-visible {
+    border-color: var(--term-blue);
+    color: var(--term-blue);
+    outline: none;
+}
+.term-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.term-btn--active {
+    background: var(--term-blue);
+    border-color: var(--term-blue);
+    color: var(--term-bg);
+    font-weight: 700;
+}
+.term-btn--active:hover:not(:disabled) { color: var(--term-bg); }
+
+/* ---------- Table de logs ---------- */
+.term-head,
+.term-row {
+    display: grid;
+    grid-template-columns: 19ch 11ch 15ch minmax(0, 1fr) 9ch 12ch;
+    column-gap: 1.5ch;
+    align-items: baseline;
+    padding: 0.2rem 0.6rem;
+}
+
+.term-head {
+    color: var(--term-dim);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    border-bottom: 1px dashed var(--term-border);
+    margin-bottom: 0.25rem;
+}
+
+.term-row {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: 0.25rem;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.term-row:hover,
+.term-row:focus-visible {
+    background: rgba(121, 192, 255, 0.1);
+    box-shadow: inset 2px 0 0 var(--term-blue);
+    outline: none;
+}
+
+.term-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- Pied : pagination + raccourcis ---------- */
+.term-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.1rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--term-border);
+}
+
+.term-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+/* ---------- Panneau de détail (offcanvas) ---------- */
+.term-offcanvas.offcanvas {
+    background: var(--term-bg);
+    border-left: 1px solid var(--term-border);
+    width: min(560px, 100vw);
+}
+
+.term-offcanvas .offcanvas-body { padding: 1rem 1.1rem 1.5rem; }
+
+.term-kv {
+    display: grid;
+    grid-template-columns: 16ch minmax(0, 1fr);
+    gap: 0.2rem 1.5ch;
+    margin: 0.75rem 0 1.25rem;
+}
+.term-kv dt { color: var(--term-blue); font-weight: 400; }
+.term-kv dd { margin: 0; word-break: break-all; }
+
+.term-json {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    background: var(--term-bg-alt);
+    border: 1px solid var(--term-border);
+    border-radius: 0.25rem;
+    color: var(--term-green);
+    font: inherit;
+    font-size: 0.8rem;
+    overflow: auto;
+}
+
+/* ---------- Mobile / tablette ---------- */
+@media (max-width: 991.98px) {
+    .term-head { display: none; }
+
+    .term-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.1rem 1.5ch;
+        padding: 0.45rem 0.6rem;
+        border-bottom: 1px dashed var(--term-border);
+        border-radius: 0;
+    }
+    .term-row .term-cell--desc {
+        flex-basis: 100%;
+        order: 5;
+        white-space: normal;
+    }
+
+    .term-toolbar { flex-wrap: wrap; }
+}

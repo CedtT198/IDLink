@@ -8,7 +8,15 @@ auth-pub.idlink.duckdns.org {
 api.idlink.duckdns.org {
   reverse_proxy nest:3000
 }
+api.idlink.duckdns.org {
+    @docs path /api-docs*
+    basic_auth @docs {
+      recruteur <hash>
+    }
+    reverse_proxy nest:3000
+  }
 
+  
 
 # Fronts (fichiers statiques compilés par la CI)
 dashboard.idlink.duckdns.org {

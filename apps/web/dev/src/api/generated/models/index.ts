@@ -104,6 +104,7 @@ export * from './tenantWithEnvironment';
 export * from './tenantWithEnvironmentEnvironment';
 export * from './tokenDto';
 export * from './updateApplicationDto';
+export * from './updateDeveloperDto';
 export * from './updateTenantDto';
 export * from './updateUserDto';
 export * from './upsertEmailTemplateDto';
