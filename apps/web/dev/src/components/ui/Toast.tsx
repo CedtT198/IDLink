@@ -18,8 +18,8 @@ interface ToastProps {
 const EXIT_ANIMATION_DURATION = 300;
 
 export default function Toast({type, message, onClose, duration = 10000 }: ToastProps) {
-    const [createdAt] = useState(() => Date.now());
-    const [elapsedLabel, setElapsedLabel] = useState("Now");
+    // const [createdAt] = useState(() => Date.now());
+    // const [elapsedLabel, setElapsedLabel] = useState("Now");
     const [isExiting, setIsExiting] = useState(false);
 
     const handleClose = () => {

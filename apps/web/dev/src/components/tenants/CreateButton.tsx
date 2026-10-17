@@ -5,12 +5,11 @@ import { useErrorToast, useToast } from "@/components/providers/ToastProvider";
 import { useAuthStore } from "@/store/auth-store";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Modal } from "bootstrap";
 import { useQueryClient } from "@tanstack/react-query";
 import Warning from "../ui/Warning";
 import LoadingScreen from "../ui/loading/LoadingScreen";
 
-export default function CreateButton({className="btn btn-primary d-flex align-items-center", active=false, firstTime=false}) {
+export default function CreateButton({className="btn btn-primary d-flex align-items-center", firstTime=false}) {
     const currentUser = useAuthStore.getState().user!;
 
     const { register, handleSubmit, setValue, reset } = useForm<CreateTenantDto>();

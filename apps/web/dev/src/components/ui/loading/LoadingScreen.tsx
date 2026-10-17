@@ -8,7 +8,6 @@ interface LoadingScreenProps {
 }
 
 export default function LoadingScreen({
-    videoSrc,
     onFinish,
     closeOnVideoEnd = true,
     label = "",

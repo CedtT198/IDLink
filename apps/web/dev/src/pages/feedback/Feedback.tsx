@@ -11,7 +11,7 @@ export function Feedback() {
 
     const { register, handleSubmit, reset, watch } = useForm<CreateFeedbackDto>({
         defaultValues: {
-            email: currentUser.email,
+            email: currentUser.email ?? currentUser.name+' '+currentUser.firstName,
             rating: 1,
             idDeveloper: currentUser.id
         },

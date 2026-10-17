@@ -6,8 +6,6 @@ import { useTenantSettingsForm } from "@/components/tenants/useTenantSettingsFor
 import LoadingScreen from "@/components/ui/loading/LoadingScreen";
 import { Link, useParams } from "react-router-dom";
 import { ErrorPage } from "../ErrorPage";
-import DangerZone from "@/components/ui/DangerZone";
-import DeleteButton from "@/components/tenants/DeleteButton";
 
 export function Tenant() {
     // get all environments

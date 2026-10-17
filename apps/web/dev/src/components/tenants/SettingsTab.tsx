@@ -1,6 +1,5 @@
 import type { UseFormRegister } from "react-hook-form";
 import type { Environment, Tenant as TenantModel, UpdateTenantDto } from "@/api/generated/models";
-import Warning from "@/components/ui/Warning";
 import DeleteButton from "@/components/tenants/DeleteButton";
 import DangerZone from "../ui/DangerZone";
 

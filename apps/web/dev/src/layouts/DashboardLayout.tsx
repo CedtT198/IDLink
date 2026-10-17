@@ -5,7 +5,6 @@ import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
-import Dropdown from 'bootstrap/js/dist/dropdown';
 import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
@@ -190,7 +189,7 @@ export default function DashboardLayout() {
                                             <span className="d-block fw-semibold text-heading my-0">
                                                 <small className="text-muted my-0">{currentUser.email}</small>
                                             </span>
-                                            <small className="badge rounded-pill bg-label-primary">{currentUser.roles ?? 'Developer'}</small>
+                                            <small className="badge rounded-pill bg-label-primary">Developer</small>
                                         </div>
                                     </a>
                                     <ul className="dropdown-menu dropdown-menu-end shadow">

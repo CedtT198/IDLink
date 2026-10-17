@@ -5,12 +5,12 @@ import LoadingScreen from '@/components/ui/LoadingScreen';
 import { useAuthControllerToken } from '@/api/generated/authentication/authentication';
 import { useAuthStore } from '@/store/auth-store';
 
-interface TokenResponse {
-    accessToken: string,
-    idToken: string,
-    tokenType: string,
-    expiresIn: number,
-}
+// interface TokenResponse {
+//     accessToken: string,
+//     idToken: string,
+//     tokenType: string,
+//     expiresIn: number,
+// }
 
 export function Callback() {
     const [searchParams] = useSearchParams();

@@ -162,7 +162,7 @@ export function LoginEditor() {
     const [forced, setForced] = useState<PreviewForcedState>(null);
     const [zoom, setZoom] = useState(1);
     const [menuOpen, setMenuOpen] = useState(false);
-    const [isPublishing, setIsPublishing] = useState(false);
+    const [isPublishing ] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
     const dirty = isThemeDirty(saved, draft);

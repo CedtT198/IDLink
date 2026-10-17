@@ -1,3 +1,4 @@
+import type { CreateFeedbackDto } from "@/api/generated/models";
 import { useEffect, useState } from "react";
 import type { UseFormRegister, UseFormHandleSubmit, SubmitHandler } from "react-hook-form";
 
@@ -18,16 +19,11 @@ import type { UseFormRegister, UseFormHandleSubmit, SubmitHandler } from "react-
  * next to your existing register/handleSubmit destructuring.
  */
 
-export interface FeedbackFormData {
-    comment: string;
-    email: string;
-    rating: number;
-}
 
 interface FeedbackFormProps {
-    register: UseFormRegister<FeedbackFormData>;
-    handleSubmit: UseFormHandleSubmit<FeedbackFormData>;
-    submit: SubmitHandler<FeedbackFormData>;
+    register: UseFormRegister<CreateFeedbackDto>;
+    handleSubmit: UseFormHandleSubmit<CreateFeedbackDto>;
+    submit: SubmitHandler<CreateFeedbackDto>;
     isPending: boolean;
     rating: number | undefined;
 }

@@ -7,7 +7,7 @@ import { axiosError } from "@/api/axios-instance";
 import { useTenantStore } from "@/store/tenant-store";
 import { UrlTagInput } from "@/components/inputs/UrlTagInput";
 import Warning from "../ui/Warning";
-import { Modal } from "bootstrap";
+// import { Modal } from "bootstrap";
 import LoadingScreen from "../ui/loading/LoadingScreen";
 import { getTenantsControllerFindAllApplicationsQueryKey } from "@/api/generated";
 import { useQueryClient } from "@tanstack/react-query";
@@ -119,7 +119,7 @@ export default function CreatenButton() {
                                                 name="redirectUris"
                                                 control={control}
                                                 // rules={{ validate: (value) => (value && value.length > 0) || "At least one URL must be set." }}
-                                                render={({ field, fieldState  }) => (
+                                                render={({ field  }) => (
                                                     <>
                                                         <UrlTagInput
                                                             id="redirectUrls"

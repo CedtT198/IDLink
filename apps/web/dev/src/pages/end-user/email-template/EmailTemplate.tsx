@@ -148,12 +148,12 @@ export function EmailTemplate() {
     const publishDraft = useEmailTemplateStore((s) => s.publishDraft);
 
     const { isLoading, isError, refetch } = useEmailTemplate();
-    const { save, isSaving } = useSaveEmailTemplate();
+    const { save } = useSaveEmailTemplate();
     
     const [tab, setTab] = useState<TabId>("content");
     const [device, setDevice] = useState<Device>("desktop");
     const [menuOpen, setMenuOpen] = useState(false);
-    const [isPublishing, setIsPublishing] = useState(false);
+    const [isPublishing] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
     const dirty = isEmailTemplateDirty(saved, draft);

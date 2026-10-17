@@ -3,8 +3,6 @@ import { Copy } from "@/components/ui/buttons/Copy";
 import { UrlTagInput } from "@/components/inputs/UrlTagInput";
 import { Controller, type Control, type UseFormRegister } from "react-hook-form";
 import { Link } from "react-router-dom";
-import Warning from "../ui/Warning";
-import DeleteButton from "./DeleteButton";
 
 type Props = {
     app: Application;

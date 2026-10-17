@@ -25,7 +25,8 @@ function InfoRow({ icon, label, children }: InfoRowProps) {
     );
 }
 
-const dateOrNA = (value?: string | Date | null) => (value ? timeAgo(value) : "N/A");
+const dateOrNA = (value?: string | Date | null) =>
+    value ? timeAgo(value instanceof Date ? value.toISOString() : value) : "N/A";
 
 export function ProfileTab({ user }: Props) {
     return (

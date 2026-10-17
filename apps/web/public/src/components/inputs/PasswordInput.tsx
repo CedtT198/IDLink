@@ -25,43 +25,43 @@ const getPasswordConditions = ( password: string ): PasswordCondition[] => [
     { label: "contain at least special character: !?$%-_", isValid: /[!_\-$%?]/.test(password), },
 ];
 
-const getPasswordError = (password: string): string => {
-    if (!password) {
-        return "Password must be filled.";
-    }
+// const getPasswordError = (password: string): string => {
+//     if (!password) {
+//         return "Password must be filled.";
+//     }
 
-    const minLength = 8;
-    if (password.length < minLength) {
-        return `Password must be at least ${minLength} characters.`;
-    }
+//     const minLength = 8;
+//     if (password.length < minLength) {
+//         return `Password must be at least ${minLength} characters.`;
+//     }
     
-    const maxLength = 50;
-    if (password.length > maxLength) {
-        return `Password must be not exceed ${maxLength} characters.`;
-    }
+//     const maxLength = 50;
+//     if (password.length > maxLength) {
+//         return `Password must be not exceed ${maxLength} characters.`;
+//     }
     
-    if (/\s/.test(password)) {
-        return "Password must not contain spaces.";
-    }
+//     if (/\s/.test(password)) {
+//         return "Password must not contain spaces.";
+//     }
 
-    if (!/[0-9]/.test(password)) {
-        return "Password must contain at least one number.";
-    }
+//     if (!/[0-9]/.test(password)) {
+//         return "Password must contain at least one number.";
+//     }
 
-    if (!/[a-z]/.test(password)) {
-        return "Password must contain at least one lowercase letter.";
-    }
+//     if (!/[a-z]/.test(password)) {
+//         return "Password must contain at least one lowercase letter.";
+//     }
 
-    if (!/[A-Z]/.test(password)) {
-        return "Password must contain at least one uppercase letter.";
-    }
+//     if (!/[A-Z]/.test(password)) {
+//         return "Password must contain at least one uppercase letter.";
+//     }
 
-    if (!/[!_\-$%?]/.test(password)) {
-        return "Password must contain at least one special character (! ? $ % - _).";
-    }
+//     if (!/[!_\-$%?]/.test(password)) {
+//         return "Password must contain at least one special character (! ? $ % - _).";
+//     }
 
-    return "";
-};
+//     return "";
+// };
 
 export default function PasswordInput({
     id = "password",
