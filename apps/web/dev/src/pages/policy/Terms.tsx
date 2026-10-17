@@ -1,24 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Terms of Service - IDLink</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; max-width: 780px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { margin-bottom: 4px; }
-  h2 { margin-top: 2.2em; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: 6px; }
-  .muted { opacity: .75; }
-  ul { padding-left: 1.3em; }
-  nav a { margin-right: 16px; }
-</style>
-</head>
+export function Terms() {
+    return(
+        <>
 <body>
 <nav><a href="/">Home</a><a href="/privacy.html">Privacy Policy</a></nav>
 
 <h1>Terms of Service</h1>
-<p class="muted"><strong>Last updated:</strong> October 17, 2026</p>
+<p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
 
 <h2>1. Introduction</h2>
 <p>These Terms of Service ("Terms") govern your access to and use of <strong>IDLink</strong> (the "Service"), operated by the IDLink developer ("we", "us", or "our"). IDLink is a demonstration project and is provided without any service commitment.</p>
@@ -115,4 +102,6 @@
 <p>For questions concerning these Terms, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
 
 </body>
-</html>
+        </>
+    )
+}

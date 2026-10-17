@@ -1,25 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy - IDLink</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; max-width: 780px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { margin-bottom: 4px; }
-  h2 { margin-top: 2.2em; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: 6px; }
-  h3 { margin-top: 1.6em; }
-  .muted { opacity: .75; }
-  ul { padding-left: 1.3em; }
-  nav a { margin-right: 16px; }
-</style>
-</head>
+export function Privacy() {
+    return(
+        <>
 <body>
 <nav><a href="/">Home</a><a href="/terms.html">Terms of Service</a></nav>
 
 <h1>Privacy Policy</h1>
-<p class="muted"><strong>Last updated:</strong> October 17, 2026</p>
+<p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
 
 <h2>1. Introduction</h2>
 <p>This Privacy Policy explains how <strong>IDLink</strong> ("we", "us", or "our") collects, uses, stores, and protects personal information when you use the IDLink identity and access management platform (the "Service").</p>
@@ -145,4 +131,7 @@
 <p>For questions, requests, or concerns regarding this Privacy Policy, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
 
 </body>
-</html>
+        
+        </>
+    )
+}

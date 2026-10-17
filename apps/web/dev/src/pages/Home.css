@@ -1,18 +1,19 @@
 .idl {
-    --bg: #0b1020;
-    --bg-soft: #121a30;
-    --card: #141d36;
-    --border: rgba(148, 163, 184, 0.18);
-    --text: #e6eaf5;
-    --muted: #9aa6c3;
-    --primary: #5b8cff;
-    --primary-2: #8b5cf6;
-    --accent: #22d3ee;
+    --bg: #ffffff;
+    --bg-soft: #f3f9ff;
+    --card: #ffffff;
+    --border: rgba(10, 10, 10, 0.12);
+    --text: #0a0a0a;
+    --muted: #55606e;
+    --primary: #009aff;
+    --primary-2: #0070bf;
+    --accent: #009aff;
+    --black: #0a0a0a;
+    --black-soft: #151515;
 
     min-height: 100vh;
     background:
-        radial-gradient(900px 500px at 15% -10%, rgba(91, 140, 255, 0.18), transparent 60%),
-        radial-gradient(800px 480px at 90% 0%, rgba(139, 92, 246, 0.16), transparent 60%),
+        radial-gradient(900px 420px at 50% -8%, rgba(0, 154, 255, 0.14), transparent 65%),
         var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -56,7 +57,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 14px clamp(16px, 5vw, 56px);
-    background: rgba(11, 16, 32, 0.72);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
 }
@@ -76,8 +77,8 @@
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    color: #fff;
+    background: var(--black);
+    color: var(--primary);
 }
 
 .idl-logo .idl-icon {
@@ -93,7 +94,7 @@
 }
 
 .idl-nav-links a:hover {
-    color: var(--text);
+    color: var(--primary);
 }
 
 /* ---------- Buttons ---------- */
@@ -103,19 +104,21 @@
     justify-content: center;
     padding: 12px 22px;
     border-radius: 10px;
-    border: 1px solid transparent;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    border: 1px solid var(--primary);
+    background: var(--primary);
     color: #fff;
     font-weight: 600;
     font-size: 0.98rem;
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    box-shadow: 0 8px 24px rgba(91, 140, 255, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+    box-shadow: 0 8px 22px rgba(0, 154, 255, 0.28);
 }
 
 .idl .idl-btn:hover {
+    background: var(--primary-2);
+    border-color: var(--primary-2);
     transform: translateY(-1px);
-    box-shadow: 0 12px 30px rgba(91, 140, 255, 0.4);
+    box-shadow: 0 12px 28px rgba(0, 154, 255, 0.38);
 }
 
 .idl .idl-btn-small {
@@ -126,13 +129,15 @@
 
 .idl .idl-btn-ghost {
     background: transparent;
-    border-color: var(--border);
-    color: var(--text);
+    border-color: var(--black);
+    color: var(--black);
     box-shadow: none;
 }
 
 .idl .idl-btn-ghost:hover {
-    background: rgba(148, 163, 184, 0.1);
+    background: var(--black);
+    border-color: var(--black);
+    color: #fff;
     box-shadow: none;
 }
 
@@ -147,10 +152,10 @@
 .idl-badge {
     display: inline-block;
     padding: 6px 14px;
-    border: 1px solid var(--border);
+    border: 1px solid rgba(0, 154, 255, 0.45);
     border-radius: 999px;
-    background: rgba(91, 140, 255, 0.1);
-    color: var(--accent);
+    background: rgba(0, 154, 255, 0.08);
+    color: var(--primary-2);
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: 0.3px;
@@ -161,10 +166,11 @@
     font-size: clamp(2.2rem, 6vw, 4rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
+    color: var(--black);
 }
 
 .idl-gradient {
-    background: linear-gradient(135deg, var(--primary), var(--primary-2) 60%, var(--accent));
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -196,13 +202,14 @@
     padding: 18px 12px;
     border: 1px solid var(--border);
     border-radius: 14px;
-    background: rgba(20, 29, 54, 0.6);
+    background: var(--bg-soft);
 }
 
 .idl-stats strong {
     display: block;
     font-size: 1.6rem;
     line-height: 1.2;
+    color: var(--primary);
 }
 
 .idl-stats span {
@@ -222,6 +229,7 @@
     font-size: clamp(1.6rem, 3.6vw, 2.3rem);
     letter-spacing: -0.01em;
     text-align: center;
+    color: var(--black);
 }
 
 .idl-sub {
@@ -244,12 +252,13 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--card);
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .idl-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(91, 140, 255, 0.5);
+    border-color: var(--primary);
+    box-shadow: 0 14px 30px rgba(0, 154, 255, 0.14);
 }
 
 .idl-card-icon {
@@ -258,7 +267,7 @@
     width: 42px;
     height: 42px;
     border-radius: 11px;
-    background: rgba(91, 140, 255, 0.14);
+    background: rgba(0, 154, 255, 0.1);
     color: var(--primary);
 }
 
@@ -270,6 +279,7 @@
 .idl-card h3 {
     margin-top: 16px;
     font-size: 1.08rem;
+    color: var(--black);
 }
 
 .idl-card p {
@@ -292,7 +302,7 @@
     padding: 22px;
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: var(--card);
+    background: var(--bg-soft);
 }
 
 .idl-step-n {
@@ -302,13 +312,14 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    background: var(--primary);
     color: #fff;
     font-weight: 700;
 }
 
 .idl-steps h3 {
     font-size: 1.05rem;
+    color: var(--black);
 }
 
 .idl-steps p {
@@ -317,14 +328,16 @@
     font-size: 0.93rem;
 }
 
-/* ---------- Architecture ---------- */
+/* ---------- Architecture (bloc noir) ---------- */
 .idl-arch {
     max-width: 760px;
     margin: 40px auto 0;
     padding: 28px clamp(14px, 4vw, 32px);
-    border: 1px solid var(--border);
+    border: 1px solid var(--black);
     border-radius: 18px;
-    background: var(--bg-soft);
+    background: var(--black);
+    color: #fff;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.18);
 }
 
 .idl-arch-row {
@@ -348,15 +361,16 @@
 .idl-arch-arrow {
     margin: 10px 0;
     text-align: center;
-    color: var(--muted);
+    color: #8fa0b3;
     font-size: 0.82rem;
 }
 
 .idl-node {
     padding: 14px 12px;
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 12px;
-    background: var(--card);
+    background: var(--black-soft);
+    color: #fff;
     text-align: center;
     font-weight: 600;
     font-size: 0.93rem;
@@ -365,28 +379,33 @@
 .idl-node small {
     display: block;
     margin-top: 2px;
-    color: var(--muted);
+    color: #8fa0b3;
     font-weight: 400;
     font-size: 0.78rem;
 }
 
 .idl-node-edge {
-    background: rgba(34, 211, 238, 0.08);
-    border-color: rgba(34, 211, 238, 0.4);
+    border-color: rgba(255, 255, 255, 0.5);
 }
 
 .idl-node-core {
-    background: rgba(91, 140, 255, 0.14);
-    border-color: rgba(91, 140, 255, 0.6);
+    background: rgba(0, 154, 255, 0.18);
+    border-color: var(--primary);
 }
 
 .idl-node-hydra {
-    background: rgba(139, 92, 246, 0.13);
-    border-color: rgba(139, 92, 246, 0.55);
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.idl-node-hydra small {
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .idl-node-data {
-    background: rgba(148, 163, 184, 0.08);
+    background: #fff;
+    border-color: #fff;
+    color: var(--black);
 }
 
 .idl-note {
@@ -411,19 +430,26 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--card);
+    color: var(--black);
     font-size: 0.92rem;
+    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-/* ---------- Call to action ---------- */
+.idl-chips li:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* ---------- Call to action (bloc noir) ---------- */
 .idl-cta {
     max-width: 880px;
     margin: clamp(56px, 8vw, 96px) auto 0;
     padding: clamp(32px, 6vw, 56px) clamp(18px, 5vw, 48px);
-    border: 1px solid rgba(91, 140, 255, 0.4);
     border-radius: 22px;
     background:
-        radial-gradient(500px 220px at 50% 0%, rgba(91, 140, 255, 0.22), transparent 70%),
-        var(--card);
+        radial-gradient(520px 240px at 50% 0%, rgba(0, 154, 255, 0.35), transparent 70%),
+        var(--black);
+    color: #fff;
     text-align: center;
 }
 
@@ -434,7 +460,7 @@
 .idl-cta p {
     max-width: 560px;
     margin: 12px auto 24px;
-    color: var(--muted);
+    color: #c3cdd9;
 }
 
 .idl-demo {
@@ -450,13 +476,13 @@
     flex-direction: column;
     gap: 4px;
     padding: 10px 16px;
-    border: 1px dashed var(--border);
+    border: 1px dashed rgba(255, 255, 255, 0.35);
     border-radius: 10px;
     text-align: left;
 }
 
 .idl-demo span {
-    color: var(--muted);
+    color: #8fa0b3;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -468,7 +494,7 @@
     user-select: all;
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer (noir) ---------- */
 .idl-footer {
     display: flex;
     flex-wrap: wrap;
@@ -477,8 +503,8 @@
     gap: 12px;
     margin-top: 80px;
     padding: 24px clamp(16px, 5vw, 56px);
-    border-top: 1px solid var(--border);
-    color: var(--muted);
+    background: var(--black);
+    color: #aab6c4;
     font-size: 0.88rem;
 }
 
@@ -488,7 +514,7 @@
 }
 
 .idl-footer-links a:hover {
-    color: var(--text);
+    color: var(--primary);
 }
 
 /* ---------- Responsive ---------- */
@@ -523,7 +549,8 @@
     }
 
     .idl .idl-btn,
-    .idl-card {
+    .idl-card,
+    .idl-chips li {
         transition: none;
     }
 }

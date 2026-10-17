@@ -28,14 +28,15 @@ import { ForgotPassword } from '@/pages/login/ForgotPassword'
 import { ResetPassword } from '@/pages/login/ResetPassword'
 import { GetAuthorization } from '@/components/login/GetAuthorization'
 import { RequireLoginChallenge } from '@/components/login/RequireLoginChallenge'
-import { StaticRedirect } from '@/components/StaticRedirect'
 import { Home } from '@/pages/Home'
+import { Privacy } from '@/pages/policy/Privacy'
+import { Terms } from '@/pages/policy/Terms'
 
 export const router = createBrowserRouter([
     // { path: '/', element: <Navigate to="/dashboard" replace /> },
     { path: '/', element: <Home /> },
-    { path: '/privacy', element: <StaticRedirect to="/privacy.html" /> },
-    { path: '/terms', element: <StaticRedirect to="/terms.html" /> },
+    { path: '/privacy', element: <Privacy /> },
+    { path: '/terms', element: <Terms/> },
     {
         element: <AuthLayout />,
         children: [
