@@ -1,4 +1,3 @@
-import { useAuthStore } from "@/store/auth-store";
 import { RoleList } from "../roles/RoleList";
 import { useErrorToast } from "../providers/ToastProvider";
 import LoadingScreen from "../ui/loading/LoadingScreen";
@@ -15,10 +14,7 @@ interface Props {
 }
 
 export function RolesTab({idUser, email, phoneNumber, name, firstName} : Props) {
-    // fetch data
-    const currentUser = useAuthStore.getState().user!;
-
-    const { data: roles = [] as Role[], isLoading: load, error: err } = useRolesControllerFindUserRoles(currentUser.id);
+    const { data: roles = [] as Role[], isLoading: load, error: err } = useRolesControllerFindUserRoles(idUser);
     useErrorToast(err);
     
     if (load) return <LoadingScreen />;
