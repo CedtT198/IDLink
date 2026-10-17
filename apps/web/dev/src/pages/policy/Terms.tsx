@@ -1,8 +1,7 @@
 export function Terms() {
     return(
         <>
-<body>
-<nav><a href="/">Home</a><a href="/privacy.html">Privacy Policy</a></nav>
+<nav><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
 
 <h1>Terms of Service</h1>
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
@@ -101,7 +100,6 @@ export function Terms() {
 <h2>24. Contact</h2>
 <p>For questions concerning these Terms, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
 
-</body>
         </>
     )
 }

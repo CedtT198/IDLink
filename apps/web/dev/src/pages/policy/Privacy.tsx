@@ -1,8 +1,7 @@
 export function Privacy() {
     return(
         <>
-<body>
-<nav><a href="/">Home</a><a href="/terms.html">Terms of Service</a></nav>
+<nav><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
 
 <h1>Privacy Policy</h1>
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
@@ -129,9 +128,6 @@ export function Privacy() {
 
 <h2>18. Contact</h2>
 <p>For questions, requests, or concerns regarding this Privacy Policy, contact <a href="mailto:cedrictiavina426@gmail.com">cedrictiavina426@gmail.com</a>.</p>
-
-</body>
-        
         </>
     )
 }
