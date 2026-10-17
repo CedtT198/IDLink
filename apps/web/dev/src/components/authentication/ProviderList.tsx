@@ -24,7 +24,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
         mutation: {
             onSuccess: async () => {
                 await refetchList();
-                setInfo("Turn on connection with.");
+                setInfo("Turn on connection");
             },
             onError: (err) => setError(axiosError(err)),
         },
@@ -34,7 +34,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
         mutation: {
             onSuccess: async () => {
                 await refetchList();
-                setInfo("Turn off connection with.");
+                setInfo("Disable connection");
             },
             onError: (err) => setError(axiosError(err)),
         },
@@ -78,7 +78,7 @@ export function ProviderList({ idApplication, providers, appConnections = [] }: 
                         <div className="card-body position-relative">
                             <div className="d-flex justify-content-between">
                                 <div className="mb-4">
-                                    <img src={`/img/icons/brands/${item.name.toLowerCase()}.webp`} alt={`${item.name} logo`} height="45" />
+                                    <img src={`/img/icons/brands/${item.name.toLowerCase()}.png`} alt={`${item.name} logo`} height="40" />
                                 </div>
 
                                 {idApplication && <div className="col-3 text-end">
