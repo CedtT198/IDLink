@@ -32,19 +32,24 @@
     text-decoration: none;
 }
 
-.idl h1,
-.idl h2,
-.idl h3,
-.idl p,
-.idl ul,
-.idl ol {
+/* :where() donne une spécificité nulle : les classes du composant (.idl-sub, .idl-steps...)
+   gagnent toujours sur cette réinitialisation, donc leurs marges s'appliquent. */
+.idl :where(h1, h2, h3, p, ul, ol) {
     margin: 0;
     padding: 0;
 }
 
-.idl ul,
-.idl ol {
+.idl :where(ul, ol) {
     list-style: none;
+}
+
+.idl :where(h1, h2, h3) {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.idl :where(h1) {
+    font-weight: 800;
 }
 
 /* ---------- Navigation ---------- */
