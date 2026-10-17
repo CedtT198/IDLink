@@ -72,7 +72,7 @@ export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButton
                 data-bs-toggle="modal"
                 data-bs-target={`#${modalId}`}
             >
-                <div className="me-3 pb-1">
+                <div className="me-2 pb-1">
                     <i className="bx bx-user-plus" />
                 </div>
                 <div>Assign role</div>
