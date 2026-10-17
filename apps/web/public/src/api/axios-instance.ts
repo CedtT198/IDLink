@@ -33,7 +33,7 @@ AXIOS_INSTANCE.interceptors.response.use(
                 const { data } = await AXIOS_INSTANCE.post(
                     '/developer/auth/token/refresh',
                     {},
-                    { withCredentials: true, _retry: true }
+                    { withCredentials: true }
                 );
                 // alert('done');
                 useAuthStore.getState().setAuthenticated(data.accessToken);
