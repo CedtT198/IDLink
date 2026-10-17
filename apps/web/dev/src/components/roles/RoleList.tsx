@@ -4,7 +4,7 @@ import DeleteButton from "./DeleteButton";
 
 interface Props {
     roles: Role[]
-    canDelete: boolean
+    canDelete?: boolean
 }
 
 export function RoleList({roles, canDelete=true}: Props) {
