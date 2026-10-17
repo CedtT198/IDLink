@@ -5,13 +5,12 @@ export function Privacy() {
         <div className="legal-page legal-privacy">
 <header className="legal-header">
 <div className="legal-nav-wrap">
-<a className="legal-brand" href="/" aria-label="IDLink home">ID<span>Link</span></a>
+<a className="legal-brand" href="/" aria-label="IDLink home"></a>
 <nav className="legal-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
 </div>
 </header>
 <section className="legal-hero">
 <div className="legal-hero-inner">
-<div className="legal-eyebrow"><span className="legal-eyebrow-dot"></span> IDLink · Legal</div>
 
 <h1>Privacy Policy</h1>
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
