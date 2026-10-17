@@ -31,7 +31,7 @@ export function RolesTab({idUser, email, phoneNumber, name, firstName} : Props) 
                 </div>
             ) : (
                 <div className="mb-5">
-                    <RoleList roles={roles}/>
+                    <RoleList roles={roles} canDelete={false}/>
                 </div>
             )}
         </>

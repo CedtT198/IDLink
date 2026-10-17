@@ -4,9 +4,10 @@ import DeleteButton from "./DeleteButton";
 
 interface Props {
     roles: Role[]
+    canDelete: boolean
 }
 
-export function RoleList({roles}: Props) {
+export function RoleList({roles, canDelete=true}: Props) {
     return (
         <div>
             <div className="table-responsive text-nowrap">
@@ -15,7 +16,7 @@ export function RoleList({roles}: Props) {
                         <tr className="">
                             <th>Name</th>
                             <th>Description</th>
-                            <th></th>
+                            {canDelete && <th></th>}
                         </tr>
                     </thead>
                     <tbody className="table-border-bottom-0">
@@ -25,9 +26,11 @@ export function RoleList({roles}: Props) {
                                     <Link to="" className="text-primary d-block fw-semibold">{role.name}</Link>
                                 </td>
                                 <td>{role.description}</td>
-                                <td className="text-end">
-                                    <DeleteButton idApp={role.idApplication} idRole={role.idRole} name={role.name ?? ''}/>
-                                </td>
+                                {canDelete &&
+                                    <td className="text-end">
+                                        <DeleteButton idApp={role.idApplication} idRole={role.idRole} name={role.name ?? ''}/>
+                                    </td>
+                                }
                             </tr>
                         ))}
                     </tbody>

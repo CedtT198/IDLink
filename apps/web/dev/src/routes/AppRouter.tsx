@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 import AuthLayout from '@/layouts/AuthLayout'
 import DashboardLayout from '@/layouts/DashboardLayout'
 import ProtectedRoute from './ProtectedRoute'
@@ -28,9 +28,14 @@ import { ForgotPassword } from '@/pages/login/ForgotPassword'
 import { ResetPassword } from '@/pages/login/ResetPassword'
 import { GetAuthorization } from '@/components/login/GetAuthorization'
 import { RequireLoginChallenge } from '@/components/login/RequireLoginChallenge'
+import { StaticRedirect } from '@/components/StaticRedirect'
+import { Home } from '@/pages/Home'
 
 export const router = createBrowserRouter([
-    { path: '/', element: <Navigate to="/dashboard" replace /> },
+    // { path: '/', element: <Navigate to="/dashboard" replace /> },
+    { path: '/', element: <Home /> },
+    { path: '/privacy', element: <StaticRedirect to="/privacy.html" /> },
+    { path: '/terms', element: <StaticRedirect to="/terms.html" /> },
     {
         element: <AuthLayout />,
         children: [
