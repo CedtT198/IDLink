@@ -134,7 +134,7 @@ export default function CreatenButton() {
                                                     </>
                                                 )}
                                             />
-                                            <div className="form-text">Make it separated by comma</div>
+                                            <div className="form-text">Please add a comma after the url or just press enter </div>
                                         </div>
                                         {/* <div className="mb-3">
                                             <label htmlFor="description" className="form-label">Description</label>
@@ -203,7 +203,7 @@ export default function CreatenButton() {
                                                 <input type="text" className="form-control" id="clientId"  defaultValue={details.application.clientId} disabled/>
                                             </div>
                                             <div className="col-sm-1">
-                                                <Copy />
+                                                <Copy  text={details.application.clientId}/>
                                             </div>
                                         </div>
                                         <div className="row mb-3 align-items-center">
@@ -212,7 +212,7 @@ export default function CreatenButton() {
                                                 <input type="text" className="form-control" id="clientSecret" defaultValue={details.clientSecret} disabled/>
                                             </div>
                                             <div className="col-sm-1">
-                                                <Copy />
+                                                <Copy  text={details.clientSecret}/>
                                             </div>
                                         </div>
                                         <div>
