@@ -110,7 +110,7 @@ export default function AssignRoleButton({ idUser, userLabel }: AssignRoleButton
                             ) : (
                                 <>
                                     <div className="modal-body">
-                                        <p className="text-muted mb-2">Select a role:</p>
+                                        <p className="text-start text-muted mb-2">Select a role:</p>
                                         <div className="row g-2" style={{ maxHeight: 360, overflowY: "auto" }}>
                                             {roles.map((role) => {
                                                 const checked = selectedRoleId === role.idRole;

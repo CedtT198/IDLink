@@ -6,7 +6,15 @@ import type { Role } from "@/api/generated/models";
 import { useRolesControllerFindUserRoles } from "@/api/generated";
 import AssignRoleButton from "./AssignRoleButton";
 
-export function RolesTab() {
+interface Props {
+    idUser: string
+    email: string | undefined
+    phoneNumber: string | undefined
+    firstName: string | undefined
+    name: string | undefined
+}
+
+export function RolesTab({idUser, email, phoneNumber, name, firstName} : Props) {
     // fetch data
     const currentUser = useAuthStore.getState().user!;
 
@@ -23,7 +31,7 @@ export function RolesTab() {
                         Try to<span className="text-primary"> assign.</span>
                     </p>
 
-                    <AssignRoleButton idUser={currentUser.id} userLabel={currentUser.email ?? currentUser.phoneNumber ?? currentUser.name+' '+currentUser.firstName }/>
+                    <AssignRoleButton idUser={idUser} userLabel={email ?? phoneNumber ?? name+' '+firstName}/>
                 </div>
             ) : (
                 <div className="mb-5">

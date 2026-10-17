@@ -86,7 +86,7 @@ export function User() {
                     </div>
                     {/* Roles */}
                     <div className="tab-pane fade" id="user-roles" role="tabpanel">
-                        <RolesTab />
+                        <RolesTab idUser={user.idUser} email={user.email ?? undefined} phoneNumber={user.phoneNumber ?? undefined} firstName={user.firstName ?? undefined} name={user.name ?? undefined} />
                     </div>
                 </div>
             </div>
