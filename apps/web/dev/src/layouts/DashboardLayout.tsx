@@ -70,6 +70,8 @@ export default function DashboardLayout() {
     return (
         <div className="layout-wrapper layout-content-navbar">
             <div className="layout-container">
+                {menuOpen && <div className="layout-overlay" onClick={() => setMenuOpen(false)} />}
+                
                 {/* Menu */}
                 <aside id="layout-menu" className="layout-menu menu-vertical menu bg-menu-theme">
                     <div className="">
@@ -267,8 +269,6 @@ export default function DashboardLayout() {
                 </div>
                 {/* Layout page */}
             </div>
-
-            {menuOpen && <div className="layout-overlay" onClick={() => setMenuOpen(false)} />}
         </div>
     )
 }
