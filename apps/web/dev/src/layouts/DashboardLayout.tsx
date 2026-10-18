@@ -12,12 +12,12 @@ import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
 // import '@/components/theme/dark-theme.css';
 // import { useEffect } from 'react';
-import { useState } from 'react';
+// import { useState } from 'react';
 // import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function DashboardLayout() {
 
-    const [menuOpen, setMenuOpen] = useState(false);
+    // const [menuOpen, setMenuOpen] = useState(false);
 
     // Applique la classe attendue par le CSS du template
     // useEffect(() => {
@@ -26,7 +26,6 @@ export default function DashboardLayout() {
     // }, [menuOpen]);
 
 
-    
     const currentUser = useAuthStore((state) => state.user);
     const currentTenant = useTenantStore((state) => state.tenant);
 
@@ -77,14 +76,14 @@ export default function DashboardLayout() {
                             <IDLinkLogo height="75"/>
                         </div>
 
-                        <button
+                        {/* <button
                             type="button"
                             className="menu-link text-large ms-auto d-block d-xl-none border-0 bg-transparent"
                             onClick={() => setMenuOpen(false)}
                             aria-label="Fermer le menu"
                         >
                             <i className="bx bx-chevron-left bx-sm align-middle"></i>
-                        </button>
+                        </button> */}
                     </div>
 
                     <div className="menu-inner-shadow"></div>
@@ -127,7 +126,8 @@ export default function DashboardLayout() {
                         </div>
                     </li>
 
-                    <Sidebar onNavigate={() => setMenuOpen(false)} />
+                    <Sidebar/>
+                    {/* <Sidebar onNavigate={() => setMenuOpen(false)} /> */}
                     
                     {/* Bas de sidebar */}
                     <div className="mt-auto px-3 pb-3">
@@ -158,10 +158,10 @@ export default function DashboardLayout() {
                     {/* Navbar */}
                     <nav className="layout-navbar navbar navbar-expand-xl align-items-center navbar-glass px-3 ps-xl-5 mb-1" id="layout-navbar">
                         <div className="navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-                            <button type="button" className="nav-item nav-link px-0 me-xl-4 d-xl-none border-0 bg-transparent"
+                            {/* <button type="button" className="nav-item nav-link px-0 me-xl-4 d-xl-none border-0 bg-transparent"
                                 onClick={() => setMenuOpen((open) => !open)} aria-label="Ouvrir le menu">
                                 <i className="bx bx-menu bx-sm"></i>
-                            </button>
+                            </button> */}
                         </div>
 
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
@@ -268,7 +268,7 @@ export default function DashboardLayout() {
                 {/* Layout page */}
             </div>
 
-            {menuOpen && <div className="layout-overlay" onClick={() => setMenuOpen(false)} />}
+            {/* {menuOpen && <div className="layout-overlay" onClick={() => setMenuOpen(false)} />} */}
         </div>
     )
 }
