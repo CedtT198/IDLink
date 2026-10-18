@@ -1,5 +1,3 @@
-import './LegalPages.css';
-
 export function Terms() {
     return (
         <div className="legal-page legal-terms">

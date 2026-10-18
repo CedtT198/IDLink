@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import "./legal.css";
+import "./Legal.css";
 
 type TocItem = { id: string; label: string };
 

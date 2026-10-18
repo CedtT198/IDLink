@@ -5,15 +5,33 @@ import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
-import { Link, Outlet, useMatches } from 'react-router-dom'
+import { Link, Outlet, useLocation, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
 import '@/components/theme/dark-theme.css';
+import { useState, useEffect } from 'react';
 // import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function DashboardLayout() {
+
+    const [menuOpen, setMenuOpen] = useState(false);
+    const location = useLocation();
+
+    // Applique la classe attendue par le CSS du template
+    useEffect(() => {
+        document.documentElement.classList.toggle('layout-menu-expanded', menuOpen);
+        return () => document.documentElement.classList.remove('layout-menu-expanded');
+    }, [menuOpen]);
+
+    // Ferme le menu à chaque changement de page (mobile)
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.pathname]);
+
+
+    
     const currentUser = useAuthStore((state) => state.user);
     const currentTenant = useTenantStore((state) => state.tenant);
 
@@ -66,9 +84,14 @@ export default function DashboardLayout() {
                             <IDLinkLogo height="75"/>
                         </div>
 
-                        <a href="javascript:void(0);" className="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+                        <button
+                            type="button"
+                            className="menu-link text-large ms-auto d-block d-xl-none border-0 bg-transparent"
+                            onClick={() => setMenuOpen(false)}
+                            aria-label="Fermer le menu"
+                        >
                             <i className="bx bx-chevron-left bx-sm align-middle"></i>
-                        </a>
+                        </button>
                     </div>
 
                     <div className="menu-inner-shadow"></div>
@@ -148,9 +171,14 @@ export default function DashboardLayout() {
                     {/* Navbar */}
                     <nav className="layout-navbar navbar navbar-expand-xl align-items-center navbar-glass px-3 ps-xl-5 mb-1" id="layout-navbar">
                         <div className="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-                            <a className="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                            <button
+                                type="button"
+                                className="nav-item nav-link px-0 me-xl-4 d-xl-none border-0 bg-transparent"
+                                onClick={() => setMenuOpen((open) => !open)}
+                                aria-label="Ouvrir le menu"
+                            >
                                 <i className="bx bx-menu bx-sm"></i>
-                            </a>
+                            </button>
                         </div>
 
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
@@ -260,8 +288,7 @@ export default function DashboardLayout() {
                 {/* Layout page */}
             </div>
 
-            {/* Overlay */}
-            <div className="layout-overlay layout-menu-toggle"></div>
+            <div className="layout-overlay" onClick={() => setMenuOpen(false)} />
         </div>
     )
 }

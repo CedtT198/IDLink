@@ -1,5 +1,3 @@
-import './LegalPages.css';
-
 export function Privacy() {
     return (
         <div className="legal-page legal-privacy">
