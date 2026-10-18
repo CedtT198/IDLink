@@ -11,7 +11,7 @@ import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
 // import '@/components/theme/dark-theme.css';
-// import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useState } from 'react';
 // import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
@@ -20,10 +20,10 @@ export default function DashboardLayout() {
     const [menuOpen, setMenuOpen] = useState(false);
 
     // Applique la classe attendue par le CSS du template
-    // useEffect(() => {
-    //     document.documentElement.classList.toggle('layout-menu-expanded', menuOpen);
-    //     return () => document.documentElement.classList.remove('layout-menu-expanded');
-    // }, [menuOpen]);
+    useEffect(() => {
+        document.documentElement.classList.toggle('layout-menu-expanded', menuOpen);
+        return () => document.documentElement.classList.remove('layout-menu-expanded');
+    }, [menuOpen]);
 
 
     
