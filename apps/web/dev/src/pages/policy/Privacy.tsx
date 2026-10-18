@@ -1,12 +1,6 @@
 export function Privacy() {
     return (
         <div className="legal-page legal-privacy">
-<header className="legal-header">
-<div className="legal-nav-wrap">
-<a className="legal-brand" href="/" aria-label="IDLink home"></a>
-<nav className="legal-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/terms">Terms of Service</a></nav>
-</div>
-</header>
 <section className="legal-hero">
 <div className="legal-hero-inner">
 
@@ -14,7 +8,7 @@ export function Privacy() {
 <p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
 </div>
 </section>
-<main className="legal-content">
+<main>
 <div className="legal-content-inner">
 
 <h2>1. Introduction</h2>

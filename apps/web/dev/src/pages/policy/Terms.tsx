@@ -1,19 +1,6 @@
 export function Terms() {
     return (
         <div className="legal-page legal-terms">
-<header className="legal-header">
-<div className="legal-nav-wrap">
-<a className="legal-brand" href="/" aria-label="IDLink home"></a>
-<nav className="legal-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/privacy">Privacy Policy</a></nav>
-</div>
-</header>
-<section className="legal-hero">
-<div className="legal-hero-inner">
-
-<h1>Terms of Service</h1>
-<p className="muted"><strong>Last updated:</strong> October 17, 2026</p>
-</div>
-</section>
 <main className="legal-content">
 <div className="legal-content-inner">
 

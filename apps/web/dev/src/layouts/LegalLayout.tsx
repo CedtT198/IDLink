@@ -95,7 +95,7 @@ export default function LegalLayout({ children }: LegalLayoutProps) {
           </details>
         </aside>
 
-        <main id="content" className="legal-content" ref={contentRef}>
+        <main id="content" ref={contentRef}>
           {children}
         </main>
       </div>

@@ -10,7 +10,7 @@ import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
-import '@/components/theme/dark-theme.css';
+// import '@/components/theme/dark-theme.css';
 import { useState, useEffect } from 'react';
 // import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
@@ -43,8 +43,6 @@ export default function DashboardLayout() {
         m.handle as { fullWidth?: boolean } | undefined
     )?.fullWidth);
 
-    console.log(fullWidth);
-    
     if (loadUser || loadTenant) return <LoadingScreen />;
     if (!currentUser) {
         return (
@@ -98,13 +96,7 @@ export default function DashboardLayout() {
                     
                     <li className="menu-header small">
                         <div>
-                            <a
-                                href="javascript:void(0);"
-                                role="button"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                                className="d-flex align-items-center gap-2 p-2 rounded"
-                            >
+                            <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" className="d-flex align-items-center gap-2 p-2 rounded">
                                 <div className="avatar avatar-sm flex-shrink-0">
                                     <span className="avatar-initial rounded bg-label-primary fw-bold">
                                         {currentTenant.name?.charAt(0).toUpperCase()}
@@ -170,13 +162,9 @@ export default function DashboardLayout() {
                 <div className="layout-page">
                     {/* Navbar */}
                     <nav className="layout-navbar navbar navbar-expand-xl align-items-center navbar-glass px-3 ps-xl-5 mb-1" id="layout-navbar">
-                        <div className="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
-                            <button
-                                type="button"
-                                className="nav-item nav-link px-0 me-xl-4 d-xl-none border-0 bg-transparent"
-                                onClick={() => setMenuOpen((open) => !open)}
-                                aria-label="Ouvrir le menu"
-                            >
+                        <div className="navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+                            <button type="button" className="nav-item nav-link px-0 me-xl-4 d-xl-none border-0 bg-transparent"
+                                onClick={() => setMenuOpen((open) => !open)} aria-label="Ouvrir le menu">
                                 <i className="bx bx-menu bx-sm"></i>
                             </button>
                         </div>
@@ -206,10 +194,7 @@ export default function DashboardLayout() {
 
                                 {/* User */}
                                 <li className="nav-item navbar-dropdown dropdown-user dropdown ms-2">
-                                    <a className="nav-link dropdown-toggle hide-arrow d-flex align-items-center gap-2 p-0"
-                                        href="javascript:void(0);"
-                                        data-bs-toggle="dropdown"
-                                    >
+                                    <a className="nav-link dropdown-toggle hide-arrow d-flex align-items-center gap-2 p-0" href="#" data-bs-toggle="dropdown">
                                         <div className="avatar avatar-online">
                                             <UserAvatar email={currentUser.email} name={currentUser.name} avatarUrl={currentUser.avatarUrl} />
                                         </div>
@@ -288,7 +273,7 @@ export default function DashboardLayout() {
                 {/* Layout page */}
             </div>
 
-            <div className="layout-overlay" onClick={() => setMenuOpen(false)} />
+            {menuOpen && <div className="layout-overlay" onClick={() => setMenuOpen(false)} />}
         </div>
     )
 }
