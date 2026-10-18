@@ -31,12 +31,13 @@ import { RequireLoginChallenge } from '@/components/login/RequireLoginChallenge'
 import { Home } from '@/pages/Home'
 import { Terms } from '@/pages/policy/Terms'
 import { Privacy } from '@/pages/policy/Privacy'
+import LegalLayout from '@/layouts/LegalLayout'
 
 export const router = createBrowserRouter([
     // { path: '/', element: <Navigate to="/dashboard" replace /> },
     { path: '/', element: <Home /> },
-    { path: '/privacy', element: <Privacy /> },
-    { path: '/terms', element: <Terms/> },
+    { path: '/privacy', element: <LegalLayout><Privacy /></LegalLayout> },
+    { path: '/terms', element: <LegalLayout><Terms /></LegalLayout> },
     {
         element: <AuthLayout />,
         children: [
