@@ -5,30 +5,25 @@ import Sidebar from '@/components/ui/Sidebar';
 import UserAvatar from '@/components/users/UserAvatar';
 import { useAuthStore } from '@/store/auth-store';
 import { useTenantStore } from '@/store/tenant-store';
-import { Link, Outlet, useLocation, useMatches } from 'react-router-dom'
+import { Link, Outlet, useMatches } from 'react-router-dom'
 import { Tenants } from '@/pages/tenants/Tenants';
 import Warning from '@/components/ui/Warning';
 import { ErrorPage } from '@/pages/ErrorPage';
 import './navbar-glass.css';
 // import '@/components/theme/dark-theme.css';
-import { useState, useEffect } from 'react';
+// import { useEffect } from 'react';
+import { useState } from 'react';
 // import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 export default function DashboardLayout() {
 
     const [menuOpen, setMenuOpen] = useState(false);
-    const location = useLocation();
 
     // Applique la classe attendue par le CSS du template
-    useEffect(() => {
-        document.documentElement.classList.toggle('layout-menu-expanded', menuOpen);
-        return () => document.documentElement.classList.remove('layout-menu-expanded');
-    }, [menuOpen]);
-
-    // Ferme le menu à chaque changement de page (mobile)
-    useEffect(() => {
-        setMenuOpen(false);
-    }, [location.pathname]);
+    // useEffect(() => {
+    //     document.documentElement.classList.toggle('layout-menu-expanded', menuOpen);
+    //     return () => document.documentElement.classList.remove('layout-menu-expanded');
+    // }, [menuOpen]);
 
 
     
@@ -132,7 +127,7 @@ export default function DashboardLayout() {
                         </div>
                     </li>
 
-                    <Sidebar />
+                    <Sidebar onNavigate={() => setMenuOpen(false)} />
                     
                     {/* Bas de sidebar */}
                     <div className="mt-auto px-3 pb-3">
