@@ -23,6 +23,22 @@ Give applications secure authentication, role-based access control, identity-pro
 
 ---
 
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Language and framework | TypeScript 5 · NestJS 11 |
+| Identity engine | Ory Hydra v2.2 · `@ory/client` |
+| Database and ORM | PostgreSQL · Drizzle ORM · Drizzle Kit |
+| Cache and temporary state | Redis 7 · ioredis |
+| Authentication libraries | Passport · Argon2 · bcrypt · JWT/JWKS tooling |
+| Validation | class-validator · class-transformer · Zod · drizzle-zod · nestjs-zod |
+| API documentation | OpenAPI / Swagger · `@nestjs/swagger` |
+| Infrastructure | Docker · Docker Compose |
+| Quality and testing tools | ESLint · Prettier · Jest · Supertest · Postman collections |
+
+---
+
 ## Overview
 
 **IDLink** is an Identity-as-a-Service (IDaaS) backend inspired by platforms such as Auth0 and Okta. Developers manage workspaces called **tenants**, configure applications inside them, and use IDLink to handle identity-related capabilities for their end-users, including authentication, social sign-in, application roles, token issuance, and activity logging.
@@ -216,22 +232,6 @@ erDiagram
 - **Login design** is unique per tenant in the current schema; email-template records are tenant-associated.
 - A **subscription** references a developer and a plan. The current schema enforces one subscription record per developer.
 - **Audit logs** can reference the related application, user, tenant, and developer. Those references are set to `NULL` when the referenced record is deleted, preserving the log record.
-
----
-
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Language and framework | TypeScript 5 · NestJS 11 |
-| Identity engine | Ory Hydra v2.2 · `@ory/client` |
-| Database and ORM | PostgreSQL · Drizzle ORM · Drizzle Kit |
-| Cache and temporary state | Redis 7 · ioredis |
-| Authentication libraries | Passport · Argon2 · bcrypt · JWT/JWKS tooling |
-| Validation | class-validator · class-transformer · Zod · drizzle-zod · nestjs-zod |
-| API documentation | OpenAPI / Swagger · `@nestjs/swagger` |
-| Infrastructure | Docker · Docker Compose |
-| Quality and testing tools | ESLint · Prettier · Jest · Supertest · Postman collections |
 
 ---
 
