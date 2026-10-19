@@ -95,16 +95,6 @@ flowchart LR
     IDENT -. records activity .-> AUDIT
 ```
 
-### Design decisions
-
-- **Separation of concerns:** Ory Hydra handles OAuth 2.0 / OIDC protocol operations; IDLink handles the product-specific identity and tenant domain.
-- **Short-lived authentication state:** Redis is used for temporary flow state where required, rather than relying on in-memory API sessions.
-- **Modular monolith:** NestJS modules organize authentication, Hydra integration, tenants, applications, users, credentials, roles, logs, and related features.
-- **Relational integrity:** PostgreSQL foreign keys define ownership and relationships across tenants, applications, identities, plans, subscriptions, and audit logs.
-- **Structured configuration:** JSONB fields support flexible login-design, email-template, provider-profile, plan-feature, and log-metadata data.
-
----
-
 ## Authentication flow
 
 The following illustrates the OAuth 2.0 Authorization Code flow described by the existing API design.
