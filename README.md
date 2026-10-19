@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔐 IDLink
+# IDLink
 
 ### Multi-tenant IAM / SSO platform
 
@@ -23,7 +23,7 @@ Give applications secure authentication, role-based access control, identity-pro
 
 ---
 
-## 📖 Overview
+## Overview
 
 **IDLink** is an Identity-as-a-Service (IDaaS) backend inspired by platforms such as Auth0 and Okta. Developers manage workspaces called **tenants**, configure applications inside them, and use IDLink to handle identity-related capabilities for their end-users, including authentication, social sign-in, application roles, token issuance, and activity logging.
 
@@ -33,29 +33,29 @@ The data model also includes foundations for **subscription plans and feature de
 
 > **Design principle:** delegate protocol handling to a dedicated OAuth 2.0 / OIDC server while keeping product and identity-domain logic in a modular NestJS application.
 
-## ✨ Key features
+## Key features
 
 | Capability | Details |
 |---|---|
-| 🔑 **OAuth 2.0 / OpenID Connect SSO** | Authorization Code flow with PKCE, token exchange, refresh and revocation flows orchestrated with Ory Hydra. |
-| 🏢 **Multi-tenancy** | Tenants are associated with an environment and can contain multiple applications. |
-| 👥 **Separate identity domains** | Developer accounts used to manage IDLink and end-users who authenticate to client applications are stored separately. |
-| 🤝 **Tenant team membership** | Developers can belong to tenants through a membership relationship with `owner`, `admin`, or `member` roles. |
-| 🛡️ **Application-level RBAC** | Applications define their own roles; users can be associated with applications and assigned those roles. |
-| 🌐 **External identity providers** | Provider connections can be associated with applications. Developer and end-user external identities are represented separately, with provider IDs and profile metadata. |
-| 🧩 **Application configuration** | Applications include client identifiers and secrets, redirect URIs, application type, domain, and feature flags for MFA, passwordless login, and social connections. |
-| 🎨 **Customizable authentication UI** | Tenant-specific login design settings store colors, fonts, and borders. |
-| ✉️ **Email template configuration** | Tenant-specific email template content, colors, and style are stored as structured JSON. |
-| 💳 **Plans and feature catalog** | Plans, feature sections, feature definitions, plan-specific feature values, and plan inclusions are represented in the schema. |
-| 📋 **Subscriptions** | Developer subscriptions reference a plan and track status, start date, current period end, and cancellation-at-period-end state. |
-| 🔐 **MFA configuration groundwork** | Tenants expose email and SMS MFA flags, and the schema contains an MFA method catalog. These fields describe configuration; they do not by themselves confirm that every MFA method is fully implemented. |
-| 📜 **Structured audit logs** | Logs support status, category, actor, entity, application, user, tenant, developer, request details, duration, IP address, and JSON metadata. |
-| 📚 **API documentation** | OpenAPI / Swagger documentation is generated from the API code. |
-| ✅ **Input validation** | Request validation uses typed DTOs and validation schemas. |
+| **OAuth 2.0 / OpenID Connect SSO** | Authorization Code flow with PKCE, token exchange, refresh and revocation flows orchestrated with Ory Hydra. |
+| **Multi-tenancy** | Tenants are associated with an environment and can contain multiple applications. |
+| **Separate identity domains** | Developer accounts used to manage IDLink and end-users who authenticate to client applications are stored separately. |
+| **Tenant team membership** | Developers can belong to tenants through a membership relationship with `owner`, `admin`, or `member` roles. |
+| **Application-level RBAC** | Applications define their own roles; users can be associated with applications and assigned those roles. |
+| **External identity providers** | Provider connections can be associated with applications. Developer and end-user external identities are represented separately, with provider IDs and profile metadata. |
+| **Application configuration** | Applications include client identifiers and secrets, redirect URIs, application type, domain, and feature flags for MFA, passwordless login, and social connections. |
+| **Customizable authentication UI** | Tenant-specific login design settings store colors, fonts, and borders. |
+| **Email template configuration** | Tenant-specific email template content, colors, and style are stored as structured JSON. |
+| **Plans and feature catalog** | Plans, feature sections, feature definitions, plan-specific feature values, and plan inclusions are represented in the schema. |
+| **Subscriptions** | Developer subscriptions reference a plan and track status, start date, current period end, and cancellation-at-period-end state. |
+| **MFA configuration groundwork** | Tenants expose email and SMS MFA flags, and the schema contains an MFA method catalog. These fields describe configuration; they do not by themselves confirm that every MFA method is fully implemented. |
+| **Structured audit logs** | Logs support status, category, actor, entity, application, user, tenant, developer, request details, duration, IP address, and JSON metadata. |
+| **API documentation** | OpenAPI / Swagger documentation is generated from the API code. |
+| **Input validation** | Request validation uses typed DTOs and validation schemas. |
 
 ---
 
-## 🏗 Architecture
+## Architecture
 
 IDLink sits between client applications and Ory Hydra. It acts as Hydra's login and consent provider while maintaining the application's identity domain, tenant boundaries, application roles, and audit records.
 
@@ -105,7 +105,7 @@ flowchart LR
 
 ---
 
-## 🔄 Authentication flow
+## Authentication flow
 
 The following illustrates the OAuth 2.0 Authorization Code flow described by the existing API design.
 
@@ -146,7 +146,7 @@ The internal callback and token-exchange design keeps Hydra's authorization code
 
 ---
 
-## 🛡 Security by design
+## Security by design
 
 | Area | Approach |
 |---|---|
@@ -166,7 +166,7 @@ Security properties depend on implementation and deployment configuration. Revie
 
 ---
 
-## 🗄 Data model
+## Data model
 
 The current migration defines the following main entities and relationships.
 
@@ -229,7 +229,7 @@ erDiagram
 
 ---
 
-## 🧰 Tech stack
+## Tech stack
 
 | Layer | Technology |
 |---|---|
@@ -245,14 +245,14 @@ erDiagram
 
 ---
 
-## 🔌 API overview
+## API overview
 
 Interactive API documentation is served at **`/api-docs`** when the server is running.
 
 The routes below summarize the API documented in the project. Confirm the current controllers and Swagger output for the exact methods and request formats.
 
 <details>
-<summary><b>🔐 Authentication and OAuth2</b></summary>
+<summary><b>Authentication and OAuth2</b></summary>
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -270,7 +270,7 @@ The routes below summarize the API documented in the project. Confirm the curren
 </details>
 
 <details>
-<summary><b>🏢 Tenants and applications</b></summary>
+<summary><b>Tenants and applications</b></summary>
 
 | Endpoint | Purpose |
 |---|---|
@@ -287,7 +287,7 @@ The routes below summarize the API documented in the project. Confirm the curren
 </details>
 
 <details>
-<summary><b>👥 Users, developers, roles, and identities</b></summary>
+<summary><b>Users, developers, roles, and identities</b></summary>
 
 | Endpoint | Purpose |
 |---|---|
@@ -303,7 +303,7 @@ The routes below summarize the API documented in the project. Confirm the curren
 </details>
 
 <details>
-<summary><b>📜 Audit logs and feedback</b></summary>
+<summary><b>Audit logs and feedback</b></summary>
 
 | Endpoint | Purpose |
 |---|---|
@@ -315,7 +315,7 @@ The routes below summarize the API documented in the project. Confirm the curren
 
 ---
 
-## 📁 Project structure
+## Project structure
 
 ```text
 idlink-api/
@@ -344,7 +344,7 @@ idlink-api/
 
 ---
 
-## 🎯 What this project demonstrates
+## What this project demonstrates
 
 - Designing OAuth 2.0 / OIDC login and token flows with a dedicated authorization server.
 - Modelling multi-tenant access, per-tenant team roles, application ownership, and application-level RBAC.
