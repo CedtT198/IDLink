@@ -54,7 +54,8 @@ function PlanCard({ plan, isCurrent, isUpgrade, onSelect }: { plan: PlanDto; isC
                     className={`btn w-100 ${isUpgrade ? "btn-primary" : "btn-outline-primary"}`}
                     onClick={() => onSelect(plan)}
                 >
-                    {isUpgrade ? "Upgrade" : "Downgrade"}
+                    {/* {isUpgrade ? "Upgrade" : "Downgrade"} */}
+                    {isUpgrade ? "Soon" : "Soon"}
                 </button>
             )}
         </article>
@@ -78,7 +79,8 @@ export function Subscription() {
     
     const handleSelect = (plan: PlanDto) => {
         // checkout
-        setInfo(`Checkout for ${plan.name} isn't connected yet.`);
+        setInfo(`Checkout for ${plan.name} will be implemented soon`);
+        // setInfo(`Checkout for ${plan.name} isn't connected yet.`);
     };
 
     const toggleSection = (title: string) =>
