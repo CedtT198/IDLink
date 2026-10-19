@@ -37,6 +37,9 @@ Give applications secure authentication, role-based access control, identity-pro
 | Infrastructure | Docker · Docker Compose |
 | Quality and testing tools | ESLint · Prettier · Jest · Supertest · Postman collections |
 
+### A few clarification
+The entire codebase used camelCase while the database and all related sections use snake_case. 
+
 ---
 
 ## Overview
