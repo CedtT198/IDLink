@@ -74,24 +74,9 @@ export default function DashboardLayout() {
                 
                 {/* Menu */}
                 <aside id="layout-menu" className="layout-menu menu-vertical menu bg-menu-theme">
-                    <div className="">
-                        <div className="text-center">
-                            <IDLinkLogo height="75"/>
-                        </div>
-
-                        <button
-                            type="button"
-                            className="menu-link text-large ms-auto d-block d-xl-none border-0 bg-transparent"
-                            onClick={() => setMenuOpen(false)}
-                            aria-label="Fermer le menu"
-                        >
-                            <i className="bx bx-chevron-left bx-sm align-middle"></i>
-                        </button>
-                    </div>
-
-                    <div className="menu-inner-shadow"></div>
+                    <div className="menu-inner-shadow" />
                     
-                    <li className="menu-header small">
+                    <li className="menu-header mt-2 small">
                         <div>
                             <a href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" className="d-flex align-items-center gap-2 p-2 rounded">
                                 <div className="avatar avatar-sm flex-shrink-0">
