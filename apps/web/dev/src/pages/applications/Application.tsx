@@ -10,7 +10,7 @@ import { SettingsTab } from "../../components/application/SettingsTab";
 import { useApplicationSettingsForm } from "../../components/application/useApplicationSettingsForm";
 import { RolesTab } from "@/components/application/RolesTab";
 import { ConnectionsTab } from "@/components/application/ConnectionsTab";
-import { Overview } from "@/components/application/overview/Overview";
+// import { Overview } from "@/components/application/overview/Overview";
 import { ErrorPage } from "../ErrorPage";
 import DangerZone from "@/components/ui/DangerZone";
 import DeleteButton from "@/components/application/DeleteButton";
@@ -113,9 +113,9 @@ export function Application() {
 
                 <div className="tab-content p-0">
                     {/* Overview */}
-                    <div className={paneClass("overview")} id="navs-justified-overview" role="tabpanel">
+                    {/* <div className={paneClass("overview")} id="navs-justified-overview" role="tabpanel">
                         <Overview app={app} onOpenSettings={() => selectTab("settings")} />
-                    </div>
+                    </div> */}
                     {/* Settings */}
                     <div className={paneClass("settings")} id="navs-justified-settings" role="tabpanel">
                         <SettingsTab app={app} typeById={typeById} register={register} control={control} updating={updating} />
