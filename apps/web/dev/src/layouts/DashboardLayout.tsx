@@ -1,4 +1,4 @@
-import { IDLinkLogo } from '@/components/images/IDLinkLogo';
+// import { IDLinkLogo } from '@/components/images/IDLinkLogo';
 import { LogoutButton } from '@/components/users/LogoutButton';
 import LoadingScreen from '@/components/ui/loading/LoadingScreen';
 import Sidebar from '@/components/ui/Sidebar';
@@ -154,7 +154,7 @@ export default function DashboardLayout() {
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
                             <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
                                 <li className="nav-item ps-xl-5">
-                                    <Link to="" className="btn btn-sm btn-label-secondary d-flex align-items-center">
+                                    <Link to="/docs" className="btn btn-sm btn-label-secondary d-flex align-items-center">
                                         <i className="bx bx-book-open me-1"></i>
                                         Documentation
                                     </Link>

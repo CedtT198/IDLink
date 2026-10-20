@@ -32,12 +32,14 @@ import { Home } from '@/pages/Home'
 import { Terms } from '@/pages/policy/Terms'
 import { Privacy } from '@/pages/policy/Privacy'
 import LegalLayout from '@/layouts/LegalLayout'
+import Documentation from '@/pages/doc/Documentation'
 
 export const router = createBrowserRouter([
     // { path: '/', element: <Navigate to="/dashboard" replace /> },
     { path: '/', element: <Home /> },
     { path: '/privacy', element: <LegalLayout><Privacy /></LegalLayout> },
     { path: '/terms', element: <LegalLayout><Terms /></LegalLayout> },
+    { path: '/docs', element: <Documentation/> },
     {
         element: <AuthLayout />,
         children: [
