@@ -37,7 +37,8 @@ export function Application() {
     const { app, loadApp, updating, onUpdate, register, handleSubmit, control, submit } = useApplicationSettingsForm(idApp);
 
     // Onglet actif, piloté par React (source de vérité unique, sans data-bs-toggle)
-    const [activeTab, setActiveTab] = useState<TabId>("overview");
+    // const [activeTab, setActiveTab] = useState<TabId>("overview");
+    const [activeTab, setActiveTab] = useState<TabId>("settings");
     const isSettingsTab = activeTab === "settings";
 
     // Pendant l'édition, on ne peut pas quitter Settings sans Cancel ou Save
