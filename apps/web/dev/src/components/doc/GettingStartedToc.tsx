@@ -20,9 +20,6 @@ export default function GettingStartedToc({ activeId }: TocProps) {
 
   return (
     <nav className="gs-toc" aria-label="Table of contents">
-      <p className="gs-brand">
-        ID<span>Link</span>
-      </p>
       <p className="gs-brand-sub">Integration docs</p>
 
       <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>

@@ -19,7 +19,6 @@
   --gs-code-ink: #e6edf5;
   --gs-code-line: rgba(255, 255, 255, 0.14);
   --gs-code-mute: #8fa0b3;
-  --gs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   box-sizing: border-box;
   min-height: 100%;

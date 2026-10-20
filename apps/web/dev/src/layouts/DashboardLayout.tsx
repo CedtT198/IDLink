@@ -154,7 +154,7 @@ export default function DashboardLayout() {
                         <div className="d-flex align-items-center w-100 ps-xl-5 ms-xl-5" id="navbar-collapse">
                             <ul className="navbar-nav flex-row align-items-center ps-xl-5 ms-xl-5">
                                 <li className="nav-item ps-xl-5">
-                                    <Link to="/docs" className="btn btn-sm btn-label-secondary d-flex align-items-center">
+                                    <Link to="/dashboard/docs" className="btn btn-sm btn-label-secondary d-flex align-items-center">
                                         <i className="bx bx-book-open me-1"></i>
                                         Documentation
                                     </Link>

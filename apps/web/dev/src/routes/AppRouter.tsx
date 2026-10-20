@@ -39,7 +39,6 @@ export const router = createBrowserRouter([
     { path: '/', element: <Home /> },
     { path: '/privacy', element: <LegalLayout><Privacy /></LegalLayout> },
     { path: '/terms', element: <LegalLayout><Terms /></LegalLayout> },
-    { path: '/docs', element: <Documentation/> },
     {
         element: <AuthLayout />,
         children: [
@@ -79,6 +78,7 @@ export const router = createBrowserRouter([
                     { path: 'roles', element: <Roles/> },
                     { path: 'subscription', element: <Subscription/> },
                     // { path: 'role/:id', element: <Role/> },
+                    { path: 'docs', element: <Documentation/> },
                     { path: 'security', element: <Security/> },
                     { path: 'logs', element: <Logs/>, handle: { fullWidth: true } },
                     { path: 'feedback', element: <Feedback/> },
