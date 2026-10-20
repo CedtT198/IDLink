@@ -24,7 +24,7 @@ function Section({ id, step, title, children }: SectionProps) {
   return (
     <section id={id} className="gs-section">
       <h2 className="gs-step">
-        {step !== undefined && <span className="gs-no">Étape {step}</span>}
+        {step !== undefined && <span className="gs-no">Step {step}</span>}
         {title}
       </h2>
       {children}
@@ -42,48 +42,46 @@ export default function Documentation() {
 
         <main className="gs-main">
           <p className="gs-crumb">React · TypeScript</p>
-          <h1>Connecter votre application React TypeScript à IDLink</h1>
+          <h1>Connect your React TypeScript app to IDLink</h1>
           <p className="gs-lead">
-            Ajoutez la connexion IDLink avec le flow Authorization Code + PKCE. Suivez les étapes
-            dans l'ordre et copiez-collez les blocs de code.
+            Add IDLink sign-in with the Authorization Code + PKCE flow. Follow the steps in order
+            and copy-paste the code blocks.
           </p>
 
-          <Section id="etape-1" step={1} title="Créer un tenant">
+          <Section id="step-1" step={1} title="Create a tenant">
             <p>
-              Avant toute chose, créez un <strong>tenant</strong> sur la plateforme IDLink. Un
-              tenant représente votre organisation : il regroupe vos applications et vos
-              utilisateurs.
+              Before anything else, create a <strong>tenant</strong> on the IDLink platform. A
+              tenant represents your organization: it groups your applications and your users.
             </p>
             <ol className="gs-how">
-              <li>Connectez-vous à la console IDLink.</li>
+              <li>Sign in to the IDLink console.</li>
               <li>
-                Ouvrez <strong>Tenants</strong>, puis cliquez sur <strong>Créer un tenant</strong>.
+                Open <strong>Tenants</strong>, then click <strong>Create a tenant</strong>.
               </li>
-              <li>Donnez-lui un nom et validez.</li>
+              <li>Give it a name and confirm.</li>
             </ol>
           </Section>
 
-          <Section id="etape-2" step={2} title="Créer une application">
+          <Section id="step-2" step={2} title="Create an application">
             <p>
-              Une fois le tenant créé, créez une <strong>application</strong> à l'intérieur de
-              celui-ci.
+              Once the tenant exists, create an <strong>application</strong> inside it.
             </p>
             <ol className="gs-how">
-              <li>Ouvrez votre tenant.</li>
+              <li>Open your tenant.</li>
               <li>
-                Allez dans <strong>Applications</strong>, puis cliquez sur{' '}
-                <strong>Créer une application</strong>.
+                Go to <strong>Applications</strong>, then click{' '}
+                <strong>Create an application</strong>.
               </li>
-              <li>Saisissez le nom de l'application.</li>
+              <li>Enter the application name.</li>
               <li>
-                Dans <strong>Redirect URI</strong>, indiquez l'URL de retour de votre app.
+                In <strong>Redirect URI</strong>, enter the return URL of your app.
               </li>
             </ol>
             <div className="gs-tablewrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Environnement</th>
+                    <th>Environment</th>
                     <th>Redirect URI</th>
                   </tr>
                 </thead>
@@ -103,29 +101,29 @@ export default function Documentation() {
                   <tr>
                     <td>Production</td>
                     <td>
-                      <Ci>https://mon-app.com/callback</Ci>
+                      <Ci>https://my-app.com/callback</Ci>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <Note title="À respecter">
+            <Note title="Must match exactly">
               <p>
-                La <Ci>redirect_uri</Ci> envoyée par votre app doit être identique à celle
-                enregistrée : même protocole, même port, même chemin, sans <Ci>/</Ci> en trop.
-                Sinon l'échange échoue.
+                The <Ci>redirect_uri</Ci> sent by your app must be identical to the one you
+                registered: same protocol, same port, same path, no extra <Ci>/</Ci>. Otherwise
+                the exchange fails.
               </p>
             </Note>
           </Section>
 
-          <Section id="etape-3" step={3} title="Copier client_id et client_secret">
-            <p>À la création de l'application, IDLink affiche deux valeurs.</p>
+          <Section id="step-3" step={3} title="Copy client_id and client_secret">
+            <p>When the application is created, IDLink shows two values.</p>
             <div className="gs-tablewrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Valeur</th>
-                    <th>Rôle</th>
+                    <th>Value</th>
+                    <th>Role</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -133,170 +131,167 @@ export default function Documentation() {
                     <td>
                       <Ci>client_id</Ci>
                     </td>
-                    <td>Identifiant public de votre application</td>
+                    <td>Public identifier of your application</td>
                   </tr>
                   <tr>
                     <td>
                       <Ci>client_secret</Ci>
                     </td>
-                    <td>Secret de votre application</td>
+                    <td>Secret of your application</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <Note title="Obligatoire" variant="danger">
+            <Note title="Required" variant="danger">
               <p>
-                Copiez le <Ci>client_id</Ci> <strong>et</strong> le <Ci>client_secret</Ci> tout de
-                suite et conservez-les en lieu sûr (gestionnaire de mots de passe, coffre de
-                secrets). Le <Ci>client_secret</Ci> n'est en général affiché qu'une seule fois.
+                Copy the <Ci>client_id</Ci> <strong>and</strong> the <Ci>client_secret</Ci> right
+                away and store them somewhere safe (password manager, secrets vault). The{' '}
+                <Ci>client_secret</Ci> is usually shown only once.
               </p>
             </Note>
-            <Note title="Pour une app React">
+            <Note title="For a React app">
               <p>
-                Une application React s'exécute dans le navigateur : son code est visible de tous.
-                Le flow PKCE décrit ici n'a besoin que du <Ci>client_id</Ci>. Ne mettez jamais le{' '}
-                <Ci>client_secret</Ci> dans votre code React. Gardez-le pour votre serveur si vous
-                en avez un.
+                A React app runs in the browser, so its code is visible to everyone. The PKCE flow
+                described here only needs the <Ci>client_id</Ci>. Never put the{' '}
+                <Ci>client_secret</Ci> in your React code. Keep it for your server if you have one.
               </p>
             </Note>
           </Section>
 
-          <Section id="etape-4" step={4} title="Configuration">
+          <Section id="step-4" step={4} title="Configuration">
             <p>
-              Créez le fichier <Ci>src/idlink.ts</Ci> et collez-y ce code. Remplacez{' '}
-              <Ci>VOTRE_CLIENT_ID</Ci> par le <Ci>client_id</Ci> copié à l'étape 3.
+              Create the file <Ci>src/idlink.ts</Ci> and paste this code. Replace{' '}
+              <Ci>YOUR_CLIENT_ID</Ci> with the <Ci>client_id</Ci> you copied in step 3.
             </p>
             <CodeBlock file="src/idlink.ts" code={idlinkCode} />
           </Section>
 
-          <Section id="etape-5" step={5} title="Bouton de connexion">
-            <p>Dans n'importe quel composant, ajoutez le bouton qui lance la connexion.</p>
+          <Section id="step-5" step={5} title="Sign-in button">
+            <p>In any component, add the button that starts the sign-in.</p>
             <CodeBlock file="src/Home.tsx" code={homeCode} />
           </Section>
 
-          <Section id="etape-6" step={6} title="Page de callback">
+          <Section id="step-6" step={6} title="Callback page">
             <p>
-              IDLink redirige l'utilisateur vers votre <Ci>redirect_uri</Ci> avec un <Ci>code</Ci>{' '}
-              dans l'URL. Cette page termine la connexion : elle vérifie le <Ci>state</Ci>,
-              échange le code contre les tokens, puis charge l'utilisateur.
+              IDLink redirects the user to your <Ci>redirect_uri</Ci> with a <Ci>code</Ci> in the
+              URL. This page completes the sign-in: it checks the <Ci>state</Ci>, exchanges the
+              code for tokens, then loads the user.
             </p>
             <CodeBlock file="src/Callback.tsx" code={callbackCode} />
             <p>
-              Le <Ci>useRef</Ci> évite que l'échange du code soit lancé deux fois en mode
-              StrictMode. Un code ne peut être utilisé qu'une fois.
+              The <Ci>useRef</Ci> prevents the code exchange from running twice in StrictMode. A
+              code can only be used once.
             </p>
           </Section>
 
-          <Section id="etape-7" step={7} title="Routes">
-            <p>Installez React Router si ce n'est pas déjà fait.</p>
+          <Section id="step-7" step={7} title="Routes">
+            <p>Install React Router if you don't have it yet.</p>
             <CodeBlock file="Terminal" code={installCode} />
             <p>
-              Puis déclarez les deux routes dans <Ci>src/App.tsx</Ci>.
+              Then declare the two routes in <Ci>src/App.tsx</Ci>.
             </p>
             <CodeBlock file="src/App.tsx" code={appCode} />
           </Section>
 
-          <Section id="flow" title="Le flow en résumé">
+          <Section id="flow" title="The flow at a glance">
             <ol className="gs-flow">
               <li>
                 <span>
-                  L'utilisateur clique sur <strong>Se connecter</strong>. Votre app génère un{' '}
-                  <Ci>code_verifier</Ci>, un <Ci>code_challenge</Ci> et un <Ci>state</Ci>, puis
-                  redirige vers <Ci>/oauth2/authorize</Ci>.
+                  The user clicks <strong>Sign in</strong>. Your app generates a{' '}
+                  <Ci>code_verifier</Ci>, a <Ci>code_challenge</Ci> and a <Ci>state</Ci>, then
+                  redirects to <Ci>/oauth2/authorize</Ci>.
                 </span>
               </li>
               <li>
-                <span>L'utilisateur s'authentifie sur la page de login IDLink.</span>
+                <span>The user authenticates on the IDLink login page.</span>
               </li>
               <li>
                 <span>
-                  IDLink le redirige vers votre <Ci>redirect_uri</Ci> avec{' '}
+                  IDLink redirects them to your <Ci>redirect_uri</Ci> with{' '}
                   <Ci>?code=…&amp;state=…</Ci>.
                 </span>
               </li>
               <li>
                 <span>
-                  Votre app vérifie le <Ci>state</Ci>, puis envoie le <Ci>code</Ci> et le{' '}
-                  <Ci>code_verifier</Ci> à <Ci>/auth/token</Ci>.
+                  Your app checks the <Ci>state</Ci>, then sends the <Ci>code</Ci> and the{' '}
+                  <Ci>code_verifier</Ci> to <Ci>/auth/token</Ci>.
                 </span>
               </li>
               <li>
                 <span>
-                  IDLink renvoie les tokens, dont <Ci>accessToken</Ci>.
+                  IDLink returns the tokens, including <Ci>accessToken</Ci>.
                 </span>
               </li>
               <li>
                 <span>
-                  Votre app appelle <Ci>/users/me</Ci> avec{' '}
-                  <Ci>Authorization: Bearer &lt;accessToken&gt;</Ci> pour récupérer
-                  l'utilisateur.
+                  Your app calls <Ci>/users/me</Ci> with{' '}
+                  <Ci>Authorization: Bearer &lt;accessToken&gt;</Ci> to get the user.
                 </span>
               </li>
             </ol>
           </Section>
 
-          <Section id="depannage" title="Dépannage">
+          <Section id="troubleshooting" title="Troubleshooting">
             <div className="gs-tablewrap">
               <table className="gs-wide">
                 <thead>
                   <tr>
-                    <th>Symptôme</th>
-                    <th>Cause probable</th>
+                    <th>Symptom</th>
+                    <th>Likely cause</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>
-                      Erreur <Ci>redirect_uri</Ci> sur la page de login
+                      <Ci>redirect_uri</Ci> error on the login page
                     </td>
                     <td>
-                      La Redirect URI n'est pas enregistrée à l'identique dans votre application
-                      IDLink.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <Ci>POST /token</Ci> injoignable
-                    </td>
-                    <td>
-                      Problème CORS : l'origine de votre app (par exemple{' '}
-                      <Ci>http://localhost:5173</Ci>) doit être autorisée côté IDLink.
+                      The Redirect URI is not registered identically in your IDLink application.
                     </td>
                   </tr>
                   <tr>
                     <td>
-                      <Ci>state invalide</Ci>
+                      <Ci>POST /token</Ci> unreachable
                     </td>
                     <td>
-                      La session a été perdue (autre onglet, <Ci>sessionStorage</Ci> vidé).
-                      Relancez la connexion.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <Ci>Données PKCE introuvables</Ci>
-                    </td>
-                    <td>
-                      Vous avez ouvert <Ci>/callback</Ci> directement au lieu de passer par le
-                      bouton de connexion.
+                      CORS issue: your app's origin (for example <Ci>http://localhost:5173</Ci>)
+                      must be allowed on the IDLink side.
                     </td>
                   </tr>
                   <tr>
                     <td>
-                      HTTP 400 sur <Ci>/token</Ci>
+                      <Ci>Invalid state</Ci>
                     </td>
                     <td>
-                      Le <Ci>code</Ci> a déjà été utilisé (page rafraîchie) ou le{' '}
-                      <Ci>client_id</Ci> est incorrect.
+                      The session was lost (another tab, <Ci>sessionStorage</Ci> cleared). Restart
+                      the login.
                     </td>
                   </tr>
                   <tr>
                     <td>
-                      HTTP 401 sur <Ci>/users/me</Ci>
+                      <Ci>PKCE data not found</Ci>
                     </td>
                     <td>
-                      <Ci>accessToken</Ci> absent, expiré ou mal transmis dans le header{' '}
-                      <Ci>Authorization</Ci>.
+                      You opened <Ci>/callback</Ci> directly instead of going through the sign-in
+                      button.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      HTTP 400 on <Ci>/token</Ci>
+                    </td>
+                    <td>
+                      The <Ci>code</Ci> was already used (page refreshed) or the <Ci>client_id</Ci>{' '}
+                      is wrong.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      HTTP 401 on <Ci>/users/me</Ci>
+                    </td>
+                    <td>
+                      <Ci>accessToken</Ci> is missing, expired, or not sent in the{' '}
+                      <Ci>Authorization</Ci> header.
                     </td>
                   </tr>
                 </tbody>
@@ -305,7 +300,7 @@ export default function Documentation() {
           </Section>
 
           <footer className="gs-footer">
-            Les guides pour React JavaScript, Vue, Angular et JavaScript arrivent bientôt.
+            Guides for React JavaScript, Vue, Angular and JavaScript are coming soon.
           </footer>
         </main>
       </div>

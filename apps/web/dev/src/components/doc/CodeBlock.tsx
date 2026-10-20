@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 interface CodeBlockProps {
-  /** Nom du fichier à créer (ou "Terminal") */
+  /** Name of the file to create (or "Terminal") */
   file: string;
   code: string;
 }
@@ -35,7 +35,7 @@ export default function CodeBlock({ file, code }: CodeBlockProps) {
     }
   };
 
-  const label = state === 'done' ? 'Copié' : state === 'selected' ? 'Sélectionné' : 'Copier';
+  const label = state === 'done' ? 'Copied' : state === 'selected' ? 'Selected' : 'Copy';
 
   return (
     <div className="gs-code">

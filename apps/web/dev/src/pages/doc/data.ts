@@ -1,7 +1,7 @@
 export interface TocEntry {
   id: string;
   label: string;
-  /** Numéro d'étape, absent pour les sections hors séquence */
+  /** Step number, absent for sections outside the sequence */
   step?: number;
 }
 
@@ -11,15 +11,15 @@ export interface Language {
 }
 
 export const TOC: TocEntry[] = [
-  { id: 'etape-1', step: 1, label: 'Créer un tenant' },
-  { id: 'etape-2', step: 2, label: 'Créer une application' },
-  { id: 'etape-3', step: 3, label: 'Copier client_id et client_secret' },
-  { id: 'etape-4', step: 4, label: 'Configuration (idlink.ts)' },
-  { id: 'etape-5', step: 5, label: 'Bouton de connexion' },
-  { id: 'etape-6', step: 6, label: 'Page de callback' },
-  { id: 'etape-7', step: 7, label: 'Routes' },
-  { id: 'flow', label: 'Le flow en résumé' },
-  { id: 'depannage', label: 'Dépannage' },
+  { id: 'step-1', step: 1, label: 'Create a tenant' },
+  { id: 'step-2', step: 2, label: 'Create an application' },
+  { id: 'step-3', step: 3, label: 'Copy client_id and client_secret' },
+  { id: 'step-4', step: 4, label: 'Configuration (idlink.ts)' },
+  { id: 'step-5', step: 5, label: 'Sign-in button' },
+  { id: 'step-6', step: 6, label: 'Callback page' },
+  { id: 'step-7', step: 7, label: 'Routes' },
+  { id: 'flow', label: 'The flow at a glance' },
+  { id: 'troubleshooting', label: 'Troubleshooting' },
 ];
 
 export const LANGUAGES: Language[] = [

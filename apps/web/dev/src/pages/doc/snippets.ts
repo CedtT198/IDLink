@@ -1,12 +1,12 @@
-// Code copié-collé par les clients. Chaque bloc est une chaîne de caractères.
+// Code that customers copy and paste. Each block is a string.
 
 export const idlinkCode = `// src/idlink.ts
 export const IDLINK = {
   authorizeUrl: 'https://api.idlink.duckdns.org/oauth2/authorize',
   tokenUrl: 'https://api.idlink.duckdns.org/auth/token',
   meUrl: 'https://api.idlink.duckdns.org/users/me',
-  clientId: 'VOTRE_CLIENT_ID',
-  // Doit être identique à la Redirect URI enregistrée à l'étape 2
+  clientId: 'YOUR_CLIENT_ID',
+  // Must match the Redirect URI registered in step 2
   redirectUri: window.location.origin + '/callback',
 } as const;
 
@@ -22,7 +22,7 @@ interface PkceSession {
   state: string;
 }
 
-// ---------- Utilitaires PKCE ----------
+// ---------- PKCE helpers ----------
 function base64url(buf: ArrayBuffer | Uint8Array): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let s = '';
@@ -39,7 +39,7 @@ async function sha256(text: string): Promise<ArrayBuffer> {
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
 }
 
-// ---------- Étape 1 : redirection vers IDLink ----------
+// ---------- Step 1: redirect to IDLink ----------
 export async function login(): Promise<void> {
   const verifier = randomString(64);
   const challenge = base64url(await sha256(verifier));
@@ -54,7 +54,7 @@ export async function login(): Promise<void> {
     \`&state=\${state}&code_challenge=\${challenge}&code_challenge_method=S256\`;
 }
 
-// ---------- Étape 2 : échange du code contre les tokens ----------
+// ---------- Step 2: exchange the code for tokens ----------
 export async function handleCallback(params: URLSearchParams): Promise<TokenResponse> {
   const error = params.get('error');
   if (error) {
@@ -65,10 +65,10 @@ export async function handleCallback(params: URLSearchParams): Promise<TokenResp
   const stored: PkceSession | null = JSON.parse(sessionStorage.getItem('pkce') || 'null');
 
   if (!code || !stored) {
-    throw new Error('Données PKCE introuvables. Relancez la connexion.');
+    throw new Error('PKCE data not found. Please restart the login.');
   }
   if (params.get('state') !== stored.state) {
-    throw new Error('state invalide (protection CSRF).');
+    throw new Error('Invalid state (CSRF protection).');
   }
 
   const res = await fetch(IDLINK.tokenUrl, {
@@ -85,20 +85,20 @@ export async function handleCallback(params: URLSearchParams): Promise<TokenResp
 
   const tokens = (await res.json().catch(() => ({}))) as TokenResponse;
   if (!res.ok) {
-    throw new Error(\`Échec de l'échange du code (HTTP \${res.status})\`);
+    throw new Error(\`Failed to exchange the code (HTTP \${res.status})\`);
   }
 
   sessionStorage.removeItem('pkce');
   return tokens;
 }
 
-// ---------- Étape 3 : récupérer l'utilisateur connecté ----------
+// ---------- Step 3: get the signed-in user ----------
 export async function getMe(accessToken: string): Promise<IdLinkUser> {
   const res = await fetch(IDLINK.meUrl, {
     headers: { Authorization: 'Bearer ' + accessToken },
   });
   if (!res.ok) {
-    throw new Error(\`Impossible de récupérer l'utilisateur (HTTP \${res.status})\`);
+    throw new Error(\`Unable to fetch the user (HTTP \${res.status})\`);
   }
   return res.json();
 }
@@ -108,7 +108,7 @@ export const homeCode = `// src/Home.tsx
 import { login } from './idlink';
 
 export default function Home() {
-  return <button onClick={login}>Se connecter avec IDLink</button>;
+  return <button onClick={login}>Sign in with IDLink</button>;
 }
 `;
 
@@ -119,7 +119,7 @@ import { handleCallback, getMe, type IdLinkUser } from './idlink';
 export default function Callback() {
   const [user, setUser] = useState<IdLinkUser | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const done = useRef<boolean>(false); // évite le double appel en mode StrictMode
+  const done = useRef<boolean>(false); // prevents a double call in StrictMode
 
   useEffect(() => {
     if (done.current) return;
@@ -130,21 +130,21 @@ export default function Callback() {
         const params = new URLSearchParams(window.location.search);
         const tokens = await handleCallback(params);
 
-        // Nettoie l'URL pour ne pas rejouer le code au rafraîchissement
+        // Clean the URL so the code is not replayed on refresh
         window.history.replaceState({}, '', window.location.pathname);
 
         const me = await getMe(tokens.accessToken);
         setUser(me);
-        // À vous de décider où stocker le token (état global, contexte React, etc.)
+        // You decide where to store the token (global state, React context, etc.)
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Erreur inconnue');
+        setError(e instanceof Error ? e.message : 'Unknown error');
       }
     })();
   }, []);
 
-  if (error) return <p>Erreur : {error}</p>;
-  if (!user) return <p>Connexion en cours…</p>;
-  return <p>Bienvenue {JSON.stringify(user)}</p>;
+  if (error) return <p>Error: {error}</p>;
+  if (!user) return <p>Signing you in…</p>;
+  return <p>Welcome {JSON.stringify(user)}</p>;
 }
 `;
 

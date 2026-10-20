@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Retourne l'id de la section actuellement lue (la dernière dont le haut a passé le seuil). */
+/** Returns the id of the section currently being read (the last one whose top passed the offset). */
 export function useActiveSection(ids: string[], offset = 120): string {
   const [active, setActive] = useState<string>(ids[0] ?? '');
 

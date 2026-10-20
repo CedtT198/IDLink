@@ -19,7 +19,7 @@ import "@/components/others/modern-tabs.css";
 type TabId = "overview" | "settings" | "connections" | "roles";
 
 const TABS: { id: TabId; label: string; icon: string }[] = [
-    { id: "overview", label: "Overview", icon: "bx-grid-alt" },
+    // { id: "overview", label: "Overview", icon: "bx-grid-alt" },
     { id: "settings", label: "Settings", icon: "bx-cog" },
     { id: "connections", label: "Connections", icon: "bx-plug" },
     { id: "roles", label: "Roles", icon: "bx-shield-quarter" },
