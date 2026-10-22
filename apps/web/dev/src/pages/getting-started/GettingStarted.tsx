@@ -132,9 +132,9 @@ export function GettingStarted() {
                         <Link to="/dashboard/applications" className="btn btn-primary">
                             Create Application
                         </Link>
-                        <a href={DOCS_URL} className="fw-semibold" target="_blank" rel="noreferrer">
+                        <Link to="/dashboard/docs#step-2" className="fw-semibold">
                             Learn More
-                        </a>
+                        </Link>
                     </div>
                 </div>
 
