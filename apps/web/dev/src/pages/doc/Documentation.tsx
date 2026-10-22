@@ -24,8 +24,8 @@ function Section({ id, step, title, children }: SectionProps) {
   return (
     <section id={id} className="gs-section">
       <h2 className="gs-step">
-        {step !== undefined && <span className="gs-no">Step {step}</span>}
-        {title}
+        {step !== undefined && <span className="gs-no h4">Step {step}</span>}
+        <span className='ms-2'>{title}</span>
       </h2>
       {children}
     </section>
