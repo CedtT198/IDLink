@@ -350,7 +350,7 @@ idlink-api/
 
 ## 👤 Auteur
 
-**Cedric Tivaina** — Développeur full-stack
+**Cedric Tiavina** — Développeur full-stack
 
 📍 Antananarivo, Madagascar · 🌍 Ouvert aux missions freelance et aux opportunités internationales
 
