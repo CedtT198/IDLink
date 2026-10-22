@@ -57,33 +57,31 @@ function Section({ id, step, title, children }: SectionProps) {
 }
 
 export default function Documentation() {
-  const activeId = useActiveSection(SECTION_IDS);
-  const [lang, setLang] = useState<LangId>(readInitialLang);
+    const activeId = useActiveSection(SECTION_IDS);
+    const [lang, setLang] = useState<LangId>(readInitialLang);
 
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (!id) return;
-    const t = window.setTimeout(() => {
-        document.getElementById(id)?.scrollIntoView({ block: 'start' });
-    }, 0);
-    return () => window.clearTimeout(t);
+    useEffect(() => {
+        const id = window.location.hash.slice(1);
+        if (!id) return;
+        const t = window.setTimeout(() => {
+            document.getElementById(id)?.scrollIntoView({ block: 'start' });
+        }, 0);
+        return () => window.clearTimeout(t);
     }, []);
 
-  const { label, ext, jsxExt } = LANG_CONTENT[lang];
-  const { idlinkCode, homeCode, callbackCode, installCode, appCode } = SNIPPETS[lang];
+    const { label, ext, jsxExt } = LANG_CONTENT[lang];
+    const { idlinkCode, homeCode, callbackCode, installCode, appCode } = SNIPPETS[lang];
 
-  const changeLang = (next: LangId) => {
-    setLang(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-      // Keep the router's own history state, only the query string changes
-      const url = new URL(window.location.href);
-      url.searchParams.set('lang', next);
-      window.history.replaceState(window.history.state, '', url);
-    } catch {
-      /* not critical */
-    }
-  };
+    const changeLang = (next: LangId) => {
+        setLang(next);
+        try {
+            window.localStorage.setItem(STORAGE_KEY, next);
+            // Keep the router's own history state, only the query string changes
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', next);
+            window.history.replaceState(window.history.state, '', url);
+        } catch {}
+    };
 
   return (
     <>
