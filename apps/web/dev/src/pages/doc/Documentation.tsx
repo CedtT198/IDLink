@@ -47,10 +47,10 @@ interface SectionProps {
 function Section({ id, step, title, children }: SectionProps) {
   return (
     <section id={id} className="gs-section">
-      <h2 className="gs-step">
-        {step !== undefined && <span className="gs-no h4">Step {step}</span>}
-        <span className='ms-2'>{title}</span>
-      </h2>
+      <h3 className="gs-step">
+        {step !== undefined && <span className="bg-label-primary rounded p-1">Step {step}</span>}
+        <span className='ms-3'>{title}</span>
+      </h3>
       {children}
     </section>
   );
@@ -83,6 +83,7 @@ export default function Documentation() {
                 <h1 className="text-dark mb-1">Documentation</h1>
             </div>
         </div>
+        <hr className="mb-2"/>
 
         <div className="gs-root">
         <div className="gs-shell">
