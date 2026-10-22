@@ -50,8 +50,8 @@
 .gs-root .gs-brand-sub { color: var(--gs-mute); font-size: 13px; margin: 0 0 24px; }
 .gs-root .gs-toc summary { display: none; list-style: none; cursor: pointer; font-weight: 600; padding: 10px 0; }
 .gs-root .gs-toc summary::-webkit-details-marker { display: none; }
-.gs-root .gs-toc h2 { font: 600 11px/1 var(--gs-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--gs-mute); margin: 24px 0 8px; padding: 0; border: 0; }
-.gs-root .gs-toc summary + h2 { margin-top: 0; }
+/* .gs-root .gs-toc h2 { font: 600 11px/1 var(--gs-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--gs-mute); margin: 24px 0 8px; padding: 0; border: 0; } */
+/* .gs-root .gs-toc summary + h2 { margin-top: 0; } */
 .gs-root .gs-toc ol, .gs-root .gs-toc ul { list-style: none; margin: 0; padding: 0; }
 .gs-root .gs-toc a, .gs-root .gs-lang { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; margin-left: -10px; border-radius: 8px; color: var(--gs-mute); text-decoration: none; font-size: 14px; line-height: 1.4; }
 .gs-root .gs-toc a:hover { color: var(--gs-black); background: var(--gs-primary-soft); }
@@ -67,10 +67,10 @@
 /* ---------- Content ---------- */
 .gs-root .gs-main { min-width: 0; max-width: 760px; }
 .gs-root .gs-crumb { display: inline-block; font: 600 12px var(--gs-mono); color: var(--gs-primary-2); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 14px; padding: 5px 12px; border: 1px solid rgba(0, 154, 255, 0.45); border-radius: 999px; background: rgba(0, 154, 255, 0.08); }
-.gs-root h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; text-wrap: balance; color: var(--gs-black); }
+/* .gs-root h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; text-wrap: balance; color: var(--gs-black); } */
 .gs-root .gs-lead { font-size: 18px; color: var(--gs-mute); margin: 0 0 8px; max-width: 62ch; }
 .gs-root .gs-section { padding-top: 48px; scroll-margin-top: 16px; }
-.gs-root h2.gs-step { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 16px; padding: 0; border: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; color: var(--gs-black); }
+/* .gs-root h2.gs-step { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 16px; padding: 0; border: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; color: var(--gs-black); } */
 .gs-root .gs-no { font: 600 13px var(--gs-mono); letter-spacing: 0; color: #fff; background: var(--gs-primary); border-radius: 6px; padding: 2px 9px; white-space: nowrap; }
 .gs-root .gs-main p { margin: 0 0 14px; max-width: 68ch; }
 .gs-root ol.gs-how { margin: 0 0 16px; padding-left: 1.3em; max-width: 68ch; list-style: decimal; }
