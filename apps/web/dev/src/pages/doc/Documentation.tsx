@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { TOC, LANGUAGES, LANG_CONTENT, type LangId } from './data';
 import { useActiveSection } from './useActiveSection';
 import * as tsSnippets from './snippets';
@@ -59,6 +59,15 @@ function Section({ id, step, title, children }: SectionProps) {
 export default function Documentation() {
   const activeId = useActiveSection(SECTION_IDS);
   const [lang, setLang] = useState<LangId>(readInitialLang);
+
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    }, 0);
+    return () => window.clearTimeout(t);
+    }, []);
 
   const { label, ext, jsxExt } = LANG_CONTENT[lang];
   const { idlinkCode, homeCode, callbackCode, installCode, appCode } = SNIPPETS[lang];
