@@ -7,7 +7,6 @@ import "@/components/getting-started/getting-started.css";
 import { Tour, type TourStep } from "@/components/getting-started/Tutorial";
 
 const PLATFORM_NAME = "IDLink"; // TODO: nom affiché de ta plateforme
-const DOCS_URL = "#"; // TODO: lien vers ta documentation
 
 interface NextStep {
     icon: string;
@@ -132,7 +131,7 @@ export function GettingStarted() {
                         <Link to="/dashboard/applications" className="btn btn-primary">
                             Create Application
                         </Link>
-                        <Link to="/dashboard/docs#step-2" className="fw-semibold">
+                        <Link to="/dashboard/docsx#step-2" className="fw-semibold">
                             Learn More
                         </Link>
                     </div>
