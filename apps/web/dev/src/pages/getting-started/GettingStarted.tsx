@@ -102,7 +102,6 @@ export function GettingStarted() {
     return (
         <>
             <h1 className="h2 text-dark mb-4">Let's Get Started</h1>
-            <hr className="mb-2"/>
 
             {/* Bandeau d'accueil */}
             <div className="gs-banner mb-5">

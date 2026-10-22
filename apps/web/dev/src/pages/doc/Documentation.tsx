@@ -48,7 +48,7 @@ function Section({ id, step, title, children }: SectionProps) {
   return (
     <section id={id} className="gs-section">
       <h3 className="gs-step">
-        {step !== undefined && <span className="bg-label-primary rounded p-1">Step {step}</span>}
+        {step !== undefined && <span className="bg-label-primary rounded py-1 px-2 h5">Step {step}</span>}
         <span className='ms-3'>{title}</span>
       </h3>
       {children}
@@ -97,7 +97,7 @@ export default function Documentation() {
 
             <main className="gs-main">
             <p className="gs-crumb">React · {label}</p>
-            <h1>Connect your React {label} app to IDLink</h1>
+            <h2>Connect your React {label} app to IDLink</h2>
             <p className="gs-lead">
                 Add IDLink sign-in with the Authorization Code + PKCE flow. Follow the steps in order
                 and copy-paste the code blocks.
