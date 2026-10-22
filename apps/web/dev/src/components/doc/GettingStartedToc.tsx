@@ -1,13 +1,29 @@
-import { TOC, LANGUAGES } from '@/pages/doc/data';
 import { useEffect, useState } from 'react';
+
+interface TocItem {
+  id: string;
+  label: string;
+  step?: number;
+}
+
+interface LanguageItem {
+  name: string;
+  id?: string;
+  status: 'available' | 'soon';
+}
 
 interface TocProps {
   activeId: string;
+  toc: TocItem[];
+  languages: LanguageItem[];
+  /** Id of the language currently shown */
+  lang: string;
+  onLangChange: (id: any) => void;
 }
 
 const DESKTOP = '(min-width: 861px)';
 
-export default function GettingStartedToc({ activeId }: TocProps) {
+export default function GettingStartedToc({ activeId, toc, languages, lang, onLangChange }: TocProps) {
   const [open, setOpen] = useState<boolean>(() => window.matchMedia(DESKTOP).matches);
 
   // Always open on large screens, collapsible on phones
@@ -23,9 +39,9 @@ export default function GettingStartedToc({ activeId }: TocProps) {
       <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>Contents</summary>
 
-        <h2>Steps</h2>
-        <ol>
-          {TOC.map((entry) => (
+        <h3>Steps</h3>
+        <ol className='mb-3'>
+          {toc.map((entry) => (
             <li key={entry.id}>
               <a
                 href={`#${entry.id}`}
@@ -40,21 +56,31 @@ export default function GettingStartedToc({ activeId }: TocProps) {
 
         <h2>Languages</h2>
         <ul>
-          {LANGUAGES.map((lang) =>
-            lang.status === 'current' ? (
-              <li key={lang.name}>
-                <span className="gs-lang gs-lang-active" aria-current="page">
-                  {lang.name} <span className="gs-tag">here</span>
-                </span>
+          {languages.map((item) => {
+            if (item.status === 'soon' || !item.id) {
+              return (
+                <li key={item.name}>
+                  <span className="gs-lang gs-lang-soon">
+                    {item.name} <span className="gs-tag">soon</span>
+                  </span>
+                </li>
+              );
+            }
+            const selected = item.id === lang;
+            return (
+              <li key={item.name}>
+                <button
+                  type="button"
+                  className={'gs-lang gs-lang-btn' + (selected ? ' gs-lang-active' : '')}
+                  aria-pressed={selected}
+                  onClick={() => onLangChange(item.id)}
+                >
+                  {item.name}
+                  {selected && <span className="gs-tag">here</span>}
+                </button>
               </li>
-            ) : (
-              <li key={lang.name}>
-                <span className="gs-lang gs-lang-soon">
-                  {lang.name} <span className="gs-tag">soon</span>
-                </span>
-              </li>
-            ),
-          )}
+            );
+          })}
         </ul>
       </details>
     </nav>

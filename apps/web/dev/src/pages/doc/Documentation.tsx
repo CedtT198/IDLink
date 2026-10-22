@@ -1,13 +1,37 @@
-import type { ReactNode } from 'react';
-import { TOC } from './data';
+import { useState, type ReactNode } from 'react';
+import { TOC, LANGUAGES, LANG_CONTENT, type LangId } from './data';
 import { useActiveSection } from './useActiveSection';
-import { idlinkCode, homeCode, callbackCode, installCode, appCode } from './snippets';
+import * as tsSnippets from './snippets';
+import * as jsSnippets from './snippets-js';
 import './getting-started.css';
+import './language-switch.css';
 import CodeBlock from '@/components/doc/CodeBlock';
 import GettingStartedToc from '@/components/doc/GettingStartedToc';
 import Note from '@/components/doc/Note';
 
 const SECTION_IDS = TOC.map((t) => t.id);
+interface SnippetSet {
+  idlinkCode: string;
+  homeCode: string;
+  callbackCode: string;
+  installCode: string;
+  appCode: string;
+}
+const SNIPPETS: Record<LangId, SnippetSet> = { ts: tsSnippets, js: jsSnippets };
+const STORAGE_KEY = 'idlink-docs-lang';
+
+/** ?lang=js in the URL wins, then the last choice of the visitor, then TypeScript. */
+function readInitialLang(): LangId {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    if (fromUrl === 'js' || fromUrl === 'ts') return fromUrl;
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === 'js' || saved === 'ts') return saved;
+  } catch {
+    /* storage or URL not available: use the default */
+  }
+  return 'ts';
+}
 
 function Ci({ children }: { children: ReactNode }) {
   return <code className="gs-ci">{children}</code>;
@@ -34,6 +58,23 @@ function Section({ id, step, title, children }: SectionProps) {
 
 export default function Documentation() {
   const activeId = useActiveSection(SECTION_IDS);
+  const [lang, setLang] = useState<LangId>(readInitialLang);
+
+  const { label, ext, jsxExt } = LANG_CONTENT[lang];
+  const { idlinkCode, homeCode, callbackCode, installCode, appCode } = SNIPPETS[lang];
+
+  const changeLang = (next: LangId) => {
+    setLang(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+      // Keep the router's own history state, only the query string changes
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', next);
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      /* not critical */
+    }
+  };
 
   return (
     <>
@@ -45,11 +86,17 @@ export default function Documentation() {
 
         <div className="gs-root">
         <div className="gs-shell">
-            <GettingStartedToc activeId={activeId} />
+            <GettingStartedToc
+              activeId={activeId}
+              toc={TOC}
+              languages={LANGUAGES}
+              lang={lang}
+              onLangChange={changeLang}
+            />
 
             <main className="gs-main">
-            <p className="gs-crumb">React · TypeScript</p>
-            <h1>Connect your React TypeScript app to IDLink</h1>
+            <p className="gs-crumb">React · {label}</p>
+            <h1>Connect your React {label} app to IDLink</h1>
             <p className="gs-lead">
                 Add IDLink sign-in with the Authorization Code + PKCE flow. Follow the steps in order
                 and copy-paste the code blocks.
@@ -167,15 +214,15 @@ export default function Documentation() {
 
             <Section id="step-4" step={4} title="Configuration">
                 <p>
-                Create the file <Ci>src/idlink.ts</Ci> and paste this code. Replace{' '}
+                Create the file <Ci>src/idlink.{ext}</Ci> and paste this code. Replace{' '}
                 <Ci>YOUR_CLIENT_ID</Ci> with the <Ci>client_id</Ci> you copied in step 3.
                 </p>
-                <CodeBlock file="src/idlink.ts" code={idlinkCode} />
+                <CodeBlock file={`src/idlink.${ext}`} code={idlinkCode} />
             </Section>
 
             <Section id="step-5" step={5} title="Sign-in button">
                 <p>In any component, add the button that starts the sign-in.</p>
-                <CodeBlock file="src/Home.tsx" code={homeCode} />
+                <CodeBlock file={`src/Home.${jsxExt}`} code={homeCode} />
             </Section>
 
             <Section id="step-6" step={6} title="Callback page">
@@ -184,7 +231,7 @@ export default function Documentation() {
                 URL. This page completes the sign-in: it checks the <Ci>state</Ci>, exchanges the
                 code for tokens, then loads the user.
                 </p>
-                <CodeBlock file="src/Callback.tsx" code={callbackCode} />
+                <CodeBlock file={`src/Callback.${jsxExt}`} code={callbackCode} />
                 <p>
                 The <Ci>useRef</Ci> prevents the code exchange from running twice in StrictMode. A
                 code can only be used once.
@@ -195,9 +242,9 @@ export default function Documentation() {
                 <p>Install React Router if you don't have it yet.</p>
                 <CodeBlock file="Terminal" code={installCode} />
                 <p>
-                Then declare the two routes in <Ci>src/App.tsx</Ci>.
+                Then declare the two routes in <Ci>src/App.{jsxExt}</Ci>.
                 </p>
-                <CodeBlock file="src/App.tsx" code={appCode} />
+                <CodeBlock file={`src/App.${jsxExt}`} code={appCode} />
             </Section>
 
             <Section id="flow" title="The flow at a glance">
@@ -307,7 +354,7 @@ export default function Documentation() {
             </Section>
 
             <footer className="gs-footer">
-                Guides for React JavaScript, Vue, Angular and JavaScript are coming soon.
+                Guides for Vue, Angular and plain JavaScript are coming soon.
             </footer>
             </main>
         </div>

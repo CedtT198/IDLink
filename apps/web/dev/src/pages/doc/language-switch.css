@@ -1,0 +1,21 @@
+/* Language entries in the table of contents are buttons now.
+   They reuse the .gs-lang look; this only resets the native button styles. */
+.gs-root .gs-lang-btn {
+  width: calc(100% + 10px);
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.gs-root .gs-lang-btn:hover {
+  color: var(--gs-black);
+  background: var(--gs-primary-soft);
+}
+.gs-root .gs-lang-btn.gs-lang-active {
+  color: var(--gs-black);
+  background: var(--gs-bg-soft);
+  border-color: var(--gs-border);
+}
