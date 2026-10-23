@@ -6,7 +6,7 @@ export interface TocEntry {
 }
 
 /** Ids of the languages that have a full guide */
-export type LangId = 'ts' | 'js';
+export type LangId = 'ts' | 'js' | 'spring';
 
 export interface Language {
   name: string;
@@ -15,36 +15,61 @@ export interface Language {
   status: 'available' | 'soon';
 }
 
-export const TOC: TocEntry[] = [
-  { id: 'step-1', step: 1, label: 'Create a tenant' },
-  { id: 'step-2', step: 2, label: 'Create an application' },
-  { id: 'step-3', step: 3, label: 'Copy client_id and client_secret' },
-  { id: 'step-4', step: 4, label: 'Configuration' },
-  { id: 'step-5', step: 5, label: 'Sign-in button' },
-  { id: 'step-6', step: 6, label: 'Callback page' },
-  { id: 'step-7', step: 7, label: 'Routes' },
-  { id: 'flow', label: 'The flow at a glance' },
-  { id: 'troubleshooting', label: 'Troubleshooting' },
-];
-
 export const LANGUAGES: Language[] = [
   { name: 'React · TypeScript', id: 'ts', status: 'available' },
   { name: 'React · JavaScript', id: 'js', status: 'available' },
+  { name: 'Spring Boot', id: 'spring', status: 'available' },
   { name: 'Vue', status: 'soon' },
   { name: 'Angular', status: 'soon' },
   { name: 'JavaScript', status: 'soon' },
 ];
 
-/** What changes from one language to the other. Everything else on the page is shared. */
-export interface LangContent {
-  label: string;
-  /** Extension of plain modules, e.g. idlink.ts */
-  ext: 'ts' | 'js';
-  /** Extension of files that contain JSX */
-  jsxExt: 'tsx' | 'jsx';
+export function isLangId(value: unknown): value is LangId {
+  return value === 'ts' || value === 'js' || value === 'spring';
 }
 
-export const LANG_CONTENT: Record<LangId, LangContent> = {
-  ts: { label: 'TypeScript', ext: 'ts', jsxExt: 'tsx' },
-  js: { label: 'JavaScript', ext: 'js', jsxExt: 'jsx' },
+/** Texts that change from one guide to the other */
+export const LANG_CONTENT: Record<LangId, { crumb: string; label: string }> = {
+  ts: { crumb: 'React · TypeScript', label: 'React TypeScript' },
+  js: { crumb: 'React · JavaScript', label: 'React JavaScript' },
+  spring: { crumb: 'Spring Boot', label: 'Spring Boot' },
 };
+
+/** File extensions used by the React guides */
+export const REACT_FILES: Record<'ts' | 'js', { ext: 'ts' | 'js'; jsxExt: 'tsx' | 'jsx' }> = {
+  ts: { ext: 'ts', jsxExt: 'tsx' },
+  js: { ext: 'js', jsxExt: 'jsx' },
+};
+
+const REACT_STEPS = [
+  'Create a tenant',
+  'Create an application',
+  'Copy client_id and client_secret',
+  'Configuration',
+  'Sign-in button',
+  'Callback page',
+  'Routes',
+];
+
+const SPRING_STEPS = [
+  'Create a tenant',
+  'Create an application',
+  'Copy client_id and client_secret',
+  'Dependencies',
+  'Configuration',
+  'IDLink service',
+  'Endpoints',
+];
+
+/**
+ * The section ids are the same in every guide (step-1 … step-7, flow, troubleshooting),
+ * so links such as /documentation#step-2 work whatever the language.
+ */
+export function getToc(lang: LangId): TocEntry[] {
+  const labels = lang === 'spring' ? SPRING_STEPS : REACT_STEPS;
+  return [
+    ...labels.map((label, i) => ({ id: `step-${i + 1}`, step: i + 1, label })),
+    { id: 'flow', label: 'The flow at a glance' },
+    { id: 'troubleshooting', label: 'Troubleshooting' },
+  ];
+}
