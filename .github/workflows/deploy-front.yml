@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/web/**'
+      - 'web/**'
       - '.github/workflows/deploy-front.yml'
   workflow_dispatch:
 
@@ -21,9 +21,9 @@ jobs:
           # name = dossier cible sur la VM (~/iam/www/<name>)
           # dir  = dossier de l'application dans le repo : A ADAPTER
           - name: dev
-            dir: apps/web/dev
+            dir: web/dev
           - name: public
-            dir: apps/web/public
+            dir: web/public
     steps:
       - uses: actions/checkout@v4
 

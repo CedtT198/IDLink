@@ -23,8 +23,8 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: ./apps/apis
-          file: ./apps/apis/Dockerfile
+          context: ./apis
+          file: ./apis/Dockerfile
           platforms: linux/amd64
           push: true
           tags: ghcr.io/cedtt198/nest-iam:latest
