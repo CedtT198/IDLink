@@ -131,7 +131,7 @@ export function GettingStarted() {
                         <Link to="/dashboard/applications" className="btn btn-primary">
                             Create Application
                         </Link>
-                        <Link to="/dashboard/docs#step-2" className="fw-semibold">
+                        <Link to="/dashboard/docs #step-2" className="fw-semibold">
                             Learn More
                         </Link>
                     </div>
