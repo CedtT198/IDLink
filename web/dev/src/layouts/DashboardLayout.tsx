@@ -135,7 +135,7 @@ export default function DashboardLayout() {
                                     <span className="fw-medium">Give us feedback</span>
                                 </Link>
                                 <div className='d-xs-flex justify-content-between small'>
-                                    <Link to="feedback" className="text-decoration-none">
+                                    <Link to="/privacy" className="text-decoration-none">
                                         <span className="small">Privacy & terms</span>
                                     </Link>
 
