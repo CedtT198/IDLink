@@ -6,7 +6,7 @@ export interface TocEntry {
 }
 
 /** Ids of the languages that have a full guide */
-export type LangId = 'ts' | 'js' | 'spring';
+export type LangId = 'ts' | 'js' | 'spring' | 'flutter';
 
 export interface Language {
   name: string;
@@ -19,13 +19,14 @@ export const LANGUAGES: Language[] = [
   { name: 'React · TypeScript', id: 'ts', status: 'available' },
   { name: 'React · JavaScript', id: 'js', status: 'available' },
   { name: 'Spring Boot', id: 'spring', status: 'available' },
+  { name: 'Flutter (Dart)', id: 'flutter', status: 'available' },
   { name: 'Vue', status: 'soon' },
   { name: 'Angular', status: 'soon' },
   { name: 'JavaScript', status: 'soon' },
 ];
 
 export function isLangId(value: unknown): value is LangId {
-  return value === 'ts' || value === 'js' || value === 'spring';
+  return value === 'ts' || value === 'js' || value === 'spring' || value === 'flutter';
 }
 
 /** Texts that change from one guide to the other */
@@ -33,6 +34,7 @@ export const LANG_CONTENT: Record<LangId, { crumb: string; label: string }> = {
   ts: { crumb: 'React · TypeScript', label: 'React TypeScript' },
   js: { crumb: 'React · JavaScript', label: 'React JavaScript' },
   spring: { crumb: 'Spring Boot', label: 'Spring Boot' },
+  flutter: { crumb: 'Flutter · Dart', label: 'Flutter' },
 };
 
 /** File extensions used by the React guides */
@@ -61,12 +63,23 @@ const SPRING_STEPS = [
   'Endpoints',
 ];
 
+const FLUTTER_STEPS = [
+  'Create a tenant',
+  'Create an application',
+  'Copy client_id and client_secret',
+  'Dependencies',
+  'Android setup',
+  'IDLink client',
+  'Sign-in screen',
+];
+
 /**
  * The section ids are the same in every guide (step-1 … step-7, flow, troubleshooting),
  * so links such as /documentation#step-2 work whatever the language.
  */
 export function getToc(lang: LangId): TocEntry[] {
-  const labels = lang === 'spring' ? SPRING_STEPS : REACT_STEPS;
+  const labels =
+    lang === 'spring' ? SPRING_STEPS : lang === 'flutter' ? FLUTTER_STEPS : REACT_STEPS;
   return [
     ...labels.map((label, i) => ({ id: `step-${i + 1}`, step: i + 1, label })),
     { id: 'flow', label: 'The flow at a glance' },

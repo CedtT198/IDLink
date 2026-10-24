@@ -4,6 +4,7 @@ import { useActiveSection } from './useActiveSection';
 import * as tsSnippets from './snippets';
 import * as jsSnippets from './snippets-js';
 import * as springSnippets from './snippets-spring';
+import * as flutterSnippets from './snippets-flutter';
 import './getting-started.css';
 import './language-switch.css';
 import CodeBlock from '@/components/doc/CodeBlock';
@@ -223,6 +224,71 @@ function SpringSteps() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Steps 4 to 7: Flutter                                                */
+/* ------------------------------------------------------------------ */
+
+function FlutterSteps() {
+  const s = flutterSnippets;
+
+  return (
+    <>
+      <Section id="step-4" step={4} title="Dependencies">
+        <p>
+          Add three packages: <Ci>flutter_web_auth_2</Ci> opens the sign-in page in the system
+          browser and brings the user back to your app, <Ci>http</Ci> calls IDLink, and{' '}
+          <Ci>crypto</Ci> computes the PKCE challenge.
+        </p>
+        <CodeBlock file="Terminal" code={s.pubCode} />
+      </Section>
+
+      <Section id="step-5" step={5} title="Android setup">
+        <p>
+          When IDLink redirects to <Ci>com.example.myapp://callback</Ci>, Android needs to know that
+          your app handles this address. Edit <Ci>AndroidManifest.xml</Ci> as shown, and replace{' '}
+          <Ci>com.example.myapp</Ci> with your own scheme.
+        </p>
+        <CodeBlock file="android/app/src/main/AndroidManifest.xml" code={s.manifestCode} />
+        <Note title="Same scheme in three places">
+          <p>
+            Use exactly the same scheme in the <strong>Redirect URI</strong> registered in IDLink
+            (step 2), in <Ci>callbackScheme</Ci> in <Ci>idlink.dart</Ci> (step 6) and in{' '}
+            <Ci>android:scheme</Ci> above. A scheme can contain letters, digits, <Ci>+</Ci>,{' '}
+            <Ci>-</Ci> and <Ci>.</Ci>. It cannot contain underscores or spaces, and it cannot start
+            with a number.
+          </p>
+        </Note>
+        <p>
+          Nothing to configure on iOS: the scheme is passed in code. Native changes are not applied
+          by hot reload, so stop the app and run it again after editing the manifest.
+        </p>
+      </Section>
+
+      <Section id="step-6" step={6} title="IDLink client">
+        <p>
+          Create <Ci>lib/idlink.dart</Ci>. The <Ci>signIn()</Ci> function does the whole flow: it
+          creates the PKCE values, opens the browser, checks the <Ci>state</Ci>, exchanges the{' '}
+          <Ci>code</Ci> for tokens and loads the user. Replace <Ci>YOUR_CLIENT_ID</Ci> with the{' '}
+          <Ci>client_id</Ci> you copied in step 3.
+        </p>
+        <CodeBlock file="lib/idlink.dart" code={s.idlinkCode} />
+      </Section>
+
+      <Section id="step-7" step={7} title="Sign-in screen">
+        <p>
+          Call <Ci>signIn()</Ci> from a button. This example shows a loading indicator, the user
+          returned by IDLink, or the error.
+        </p>
+        <CodeBlock file="lib/main.dart" code={s.mainCode} />
+        <p>
+          Run the app on an Android device or emulator, or on an iPhone or simulator, then tap{' '}
+          <strong>Sign in with IDLink</strong>.
+        </p>
+      </Section>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Flow and troubleshooting                                             */
 /* ------------------------------------------------------------------ */
 
@@ -299,6 +365,46 @@ function SpringFlow() {
         <span>
           Your server calls <Ci>/users/me</Ci> with <Ci>Authorization: Bearer &lt;accessToken&gt;</Ci>{' '}
           and keeps the user in the session.
+        </span>
+      </li>
+    </ol>
+  );
+}
+
+function FlutterFlow() {
+  return (
+    <ol className="gs-flow">
+      <li>
+        <span>
+          The user taps <strong>Sign in</strong>. Your app generates a <Ci>code_verifier</Ci>, a{' '}
+          <Ci>code_challenge</Ci> and a <Ci>state</Ci>, then opens <Ci>/oauth2/authorize</Ci> in the
+          system browser.
+        </span>
+      </li>
+      <li>
+        <span>The user authenticates on the IDLink login page.</span>
+      </li>
+      <li>
+        <span>
+          IDLink redirects to <Ci>com.example.myapp://callback?code=…&amp;state=…</Ci>. The phone
+          hands this address back to your app.
+        </span>
+      </li>
+      <li>
+        <span>
+          Your app checks the <Ci>state</Ci>, then sends the <Ci>code</Ci> and the{' '}
+          <Ci>code_verifier</Ci> to <Ci>/auth/token</Ci>.
+        </span>
+      </li>
+      <li>
+        <span>
+          IDLink returns the tokens, including <Ci>accessToken</Ci>.
+        </span>
+      </li>
+      <li>
+        <span>
+          Your app calls <Ci>/users/me</Ci> with <Ci>Authorization: Bearer &lt;accessToken&gt;</Ci>{' '}
+          to get the user.
         </span>
       </li>
     </ol>
@@ -445,6 +551,83 @@ function SpringTroubleshooting() {
   );
 }
 
+function FlutterTroubleshooting() {
+  return (
+    <tbody>
+      <Row
+        symptom={
+          <>
+            <Ci>redirect_uri</Ci> error on the login page
+          </>
+        }
+        cause={
+          <>
+            The Redirect URI is not registered identically in your IDLink application. Check the
+            scheme and the <Ci>://callback</Ci> part.
+          </>
+        }
+      />
+      <Row
+        symptom="The browser stays on a page and never returns to the app"
+        cause={
+          <>
+            The scheme in <Ci>AndroidManifest.xml</Ci> differs from <Ci>callbackScheme</Ci>, or the
+            app was not restarted after editing the manifest.
+          </>
+        }
+      />
+      <Row
+        symptom={<Ci>Sign-in was cancelled.</Ci>}
+        cause={
+          <>
+            The user closed the browser, or the scheme is not valid (underscore, space, or starts
+            with a number).
+          </>
+        }
+      />
+      <Row
+        symptom={<Ci>Invalid state</Ci>}
+        cause="The app was restarted or another sign-in was started while the browser was open. Start the sign-in again."
+      />
+      <Row
+        symptom={
+          <>
+            HTTP 400 on <Ci>/token</Ci>
+          </>
+        }
+        cause={
+          <>
+            The <Ci>code</Ci> was already used, or the <Ci>client_id</Ci> or <Ci>redirectUri</Ci>{' '}
+            in <Ci>idlink.dart</Ci> is wrong.
+          </>
+        }
+      />
+      <Row
+        symptom="Works in debug, network error in release (Android)"
+        cause={
+          <>
+            The <Ci>INTERNET</Ci> permission is missing from the main <Ci>AndroidManifest.xml</Ci>{' '}
+            (step 5).
+          </>
+        }
+      />
+      <Row
+        symptom={
+          <>
+            HTTP 401 on <Ci>/users/me</Ci>
+          </>
+        }
+        cause={
+          <>
+            <Ci>accessToken</Ci> is missing, expired, or not sent in the <Ci>Authorization</Ci>{' '}
+            header.
+          </>
+        }
+      />
+    </tbody>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 export default function Documentation() {
@@ -461,7 +644,6 @@ export default function Documentation() {
     return () => window.clearTimeout(t);
   }, []);
 
-  const isSpring = lang === 'spring';
   const { crumb, label } = LANG_CONTENT[lang];
 
   const changeLang = (next: LangId) => {
@@ -531,32 +713,39 @@ export default function Documentation() {
                   In <strong>Redirect URI</strong>, enter the return URL of your app.
                 </li>
               </ol>
-              {isSpring ? (
-                <RedirectTable
-                  rows={[
-                    { env: 'Local', uri: 'http://localhost:8080/callback' },
-                    { env: 'Production', uri: 'https://api.my-app.com/callback' },
-                  ]}
-                />
-              ) : (
-                <RedirectTable
-                  rows={[
-                    { env: 'Vite', uri: 'http://localhost:5173/callback' },
-                    { env: 'Create React App', uri: 'http://localhost:3000/callback' },
-                    { env: 'Production', uri: 'https://my-app.com/callback' },
-                  ]}
-                />
-              )}
+              <RedirectTable
+                rows={
+                  lang === 'spring'
+                    ? [
+                        { env: 'Local', uri: 'http://localhost:8080/callback' },
+                        { env: 'Production', uri: 'https://api.my-app.com/callback' },
+                      ]
+                    : lang === 'flutter'
+                      ? [{ env: 'Android and iOS', uri: 'com.example.myapp://callback' }]
+                      : [
+                          { env: 'Vite', uri: 'http://localhost:5173/callback' },
+                          { env: 'Create React App', uri: 'http://localhost:3000/callback' },
+                          { env: 'Production', uri: 'https://my-app.com/callback' },
+                        ]
+                }
+              />
               <Note title="Must match exactly">
                 <p>
                   The <Ci>redirect_uri</Ci> sent by your app must be identical to the one you
                   registered: same protocol, same port, same path, no extra <Ci>/</Ci>. Otherwise
                   the exchange fails.
                 </p>
-                {isSpring && (
+                {lang === 'spring' && (
                   <p>
                     With Spring Boot, this URL points to your server's <Ci>/callback</Ci> endpoint
                     (step 7), not to a front-end page.
+                  </p>
+                )}
+                {lang === 'flutter' && (
+                  <p>
+                    A mobile app has no <Ci>localhost</Ci> address. Register a custom scheme made
+                    from your app id, such as <Ci>com.example.myapp://callback</Ci>, and replace{' '}
+                    <Ci>com.example.myapp</Ci> with your own.
                   </p>
                 )}
               </Note>
@@ -595,12 +784,21 @@ export default function Documentation() {
                   <Ci>client_secret</Ci> is usually shown only once.
                 </p>
               </Note>
-              {isSpring ? (
+              {lang === 'spring' ? (
                 <Note title="For a Spring Boot app">
                   <p>
                     Your server runs on your side, so it can keep the <Ci>client_secret</Ci>. Store
                     it in an environment variable or a secrets manager. Never commit it to Git and
                     never send it to the browser.
+                  </p>
+                </Note>
+              ) : lang === 'flutter' ? (
+                <Note title="For a Flutter app">
+                  <p>
+                    A mobile app cannot keep a secret: anyone can unpack it and read its code. The
+                    PKCE flow described here only needs the <Ci>client_id</Ci>. Never put the{' '}
+                    <Ci>client_secret</Ci> in your Dart code. Keep it for your server if you have
+                    one.
                   </p>
                 </Note>
               ) : (
@@ -615,10 +813,16 @@ export default function Documentation() {
               )}
             </Section>
 
-            {lang === 'spring' ? <SpringSteps /> : <ReactSteps lang={lang} />}
+            {lang === 'spring' ? (
+              <SpringSteps />
+            ) : lang === 'flutter' ? (
+              <FlutterSteps />
+            ) : (
+              <ReactSteps lang={lang} />
+            )}
 
             <Section id="flow" title="The flow at a glance">
-              {isSpring ? <SpringFlow /> : <ReactFlow />}
+              {lang === 'spring' ? <SpringFlow /> : lang === 'flutter' ? <FlutterFlow /> : <ReactFlow />}
             </Section>
 
             <Section id="troubleshooting" title="Troubleshooting">
@@ -630,7 +834,13 @@ export default function Documentation() {
                       <th>Likely cause</th>
                     </tr>
                   </thead>
-                  {isSpring ? <SpringTroubleshooting /> : <ReactTroubleshooting />}
+                  {lang === 'spring' ? (
+                    <SpringTroubleshooting />
+                  ) : lang === 'flutter' ? (
+                    <FlutterTroubleshooting />
+                  ) : (
+                    <ReactTroubleshooting />
+                  )}
                 </table>
               </div>
             </Section>
