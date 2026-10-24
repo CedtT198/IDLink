@@ -14,16 +14,6 @@ const slugify = (s: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-function Logo() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <rect width="28" height="28" rx="8" fill="var(--accent)" />
-      <circle cx="14" cy="11.5" r="4" fill="#fff" />
-      <path d="M12.2 15h3.6l1.2 7h-6z" fill="#fff" />
-    </svg>
-  );
-}
-
 export default function LegalLayout({ children }: LegalLayoutProps) {
   const contentRef = useRef<HTMLElement>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
@@ -65,7 +55,6 @@ export default function LegalLayout({ children }: LegalLayoutProps) {
       <header className="legal-header">
         <div className="legal-header__inner">
           <a href="/" className="brand">
-            <Logo />
             <span>IDLink</span>
           </a>
           <nav aria-label="Pages légales" className="legal-tabs">
