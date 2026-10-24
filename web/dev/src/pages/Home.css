@@ -167,7 +167,7 @@
 }
 
 .idl-hero h1 {
-    margin-top: 22px;
+    /* margin-top: 22px; */
     font-size: clamp(2.2rem, 6vw, 4rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
