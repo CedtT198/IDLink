@@ -34,23 +34,23 @@
 
 /* :where() donne une spécificité nulle : les classes du composant (.idl-sub, .idl-steps...)
    gagnent toujours sur cette réinitialisation, donc leurs marges s'appliquent. */
-/* .idl :where(h1, h2, h3, p, ul, ol) {
+.idl :where(h1, h2, h3, p, ul, ol) {
     margin: 0;
     padding: 0;
-} */
+}
 
 .idl :where(ul, ol) {
     list-style: none;
 }
 
-/* .idl :where(h1, h2, h3) {
+.idl :where(h1, h2, h3) {
     font-weight: 700;
     line-height: 1.2;
 }
 
 .idl :where(h1) {
     font-weight: 800;
-} */
+}
 
 /* ---------- Navigation ---------- */
 .idl-nav {
@@ -166,13 +166,13 @@
     letter-spacing: 0.3px;
 }
 
-/* .idl-hero h1 {
+.idl-hero h1 {
     margin-top: 22px;
     font-size: clamp(2.2rem, 6vw, 4rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
     color: var(--black);
-} */
+}
 
 .idl-gradient {
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
