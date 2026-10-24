@@ -137,11 +137,11 @@ export default function DashboardLayout() {
 
                                 <div className='ms-3 small'>
                                     <Link to="/privacy" className="text-decoration-none">
-                                        <span className="small">Privacy & terms</span>
+                                        <span className="small text-dark">Privacy & terms</span>
                                     </Link>
 
                                     <Link to="feedback" className="text-decoration-none ms-3">
-                                        <span className="small">Github</span>
+                                        <span className="small text-dark">Github</span>
                                     </Link>
                                 </div>
                             </li>
