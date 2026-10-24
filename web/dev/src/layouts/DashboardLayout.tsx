@@ -134,6 +134,15 @@ export default function DashboardLayout() {
                                     <i className="bx bx-message-square-detail fs-5"></i>
                                     <span className="fw-medium">Give us feedback</span>
                                 </Link>
+                                <div className='d-xs-flex justify-content-between small'>
+                                    <Link to="feedback" className="text-decoration-none">
+                                        <span className="small">Privacy & terms</span>
+                                    </Link>
+
+                                    <Link to="feedback" className="text-decoration-none">
+                                        <span className="small">Github</span>
+                                    </Link>
+                                </div>
                             </li>
                         </ul>
                     </div>
