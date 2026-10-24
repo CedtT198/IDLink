@@ -10,12 +10,10 @@
   --accent-soft: #e8f3fb;
   --on-accent: #ffffff;
   --head: "Schibsted Grotesk", system-ui, sans-serif;
-  --body: "Newsreader", Georgia, serif;
 
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--body);
   font-size: 1.125rem;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
