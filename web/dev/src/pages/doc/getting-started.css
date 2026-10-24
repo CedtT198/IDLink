@@ -22,7 +22,7 @@
 
   box-sizing: border-box;
   min-height: 100%;
-  padding: 24px 16px 80px;
+  padding: 24px 0px 80px;
   background:
     radial-gradient(900px 420px at 50% -8%, rgba(0, 154, 255, 0.14), transparent 65%),
     var(--gs-bg);
