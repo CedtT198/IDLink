@@ -85,7 +85,7 @@ export default function DashboardLayout() {
                                     </span>
                                 </div>
                                 <div className="flex-grow-1 overflow-hidden lh-sm">
-                                    <span className="d-block fw-semibold text-heading text-truncate dropdown-toggle">
+                                    <span className="d-block fw-semibold text-heading text-truncate">
                                         {currentTenant ? currentTenant.name : 'Choose tenant'}
                                     </span>
                                     <div className='d-flex'>
