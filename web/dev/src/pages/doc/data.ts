@@ -20,6 +20,7 @@ export const LANGUAGES: Language[] = [
   { name: 'React · JavaScript', id: 'js', status: 'available' },
   { name: 'Spring Boot', id: 'spring', status: 'available' },
   { name: 'Flutter (Dart)', id: 'flutter', status: 'available' },
+  { name: 'Laravel', id: 'laravel', status: 'soon' },
   { name: 'Vue', status: 'soon' },
   { name: 'Angular', status: 'soon' },
   { name: 'JavaScript', status: 'soon' },
