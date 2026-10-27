@@ -27,7 +27,7 @@ export const LANGUAGES: Language[] = [
 ];
 
 export function isLangId(value: unknown): value is LangId {
-  return value === 'ts' || value === 'js' || value === 'spring' || value === 'flutter';
+  return value === 'ts' || value === 'js' || value === 'spring' || value === 'flutter' || value === 'laravel';
 }
 
 /** Texts that change from one guide to the other */
