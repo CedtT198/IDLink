@@ -6,7 +6,7 @@ export interface TocEntry {
 }
 
 /** Ids of the languages that have a full guide */
-export type LangId = 'ts' | 'js' | 'spring' | 'flutter';
+export type LangId = 'ts' | 'js' | 'spring' | 'flutter' | 'laravel';
 
 export interface Language {
   name: string;
