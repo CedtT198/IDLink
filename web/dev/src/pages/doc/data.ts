@@ -36,7 +36,7 @@ export const LANG_CONTENT: Record<LangId, { crumb: string; label: string }> = {
   js: { crumb: 'React · JavaScript', label: 'React JavaScript' },
   spring: { crumb: 'Spring Boot', label: 'Spring Boot' },
   flutter: { crumb: 'Flutter · Dart', label: 'Flutter' },
-  laravel: { crumb: 'Flutter · Dart', label: 'Flutter' },
+  laravel: { crumb: 'Laravel · Php', label: 'Laravel' },
 };
 
 /** File extensions used by the React guides */
