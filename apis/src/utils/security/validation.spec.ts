@@ -26,3 +26,19 @@ describe('REDIRECT_URI_REGEX', () => {
     expect(REDIRECT_URI_REGEX.test(uri)).toBe(false);
   });
   
+  it.each([
+    ['empty string', ''],
+    ['no scheme', 'example.com/callback'],
+    ['protocol-relative', '//example.com/callback'],
+    ['single slash after scheme', 'https:/example.com'],
+    ['nothing after ://', 'https://'],
+    ['space inside', 'https://exa mple.com'],
+    ['leading space', ' https://example.com'],
+    ['trailing space', 'https://example.com '],
+    ['trailing newline', 'https://example.com\n'],
+    ['scheme starting with a digit', '1app://callback'],
+    ['scheme without :// (javascript: style)', 'javascript:alert(1)'],
+  ])('rejects %s', (_label, uri) => {
+    expect(REDIRECT_URI_REGEX.test(uri)).toBe(false);
+  });
+  
