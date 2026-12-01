@@ -75,3 +75,41 @@ describe('RedisThrottlerStorage', () => {
     expect(record.timeToBlockExpire).toBe(1);
   });
   
+  describe('when Redis is unavailable', () => {
+    it('fails open instead of throwing', async () => {
+      evalMock.mockRejectedValue(new Error('ECONNREFUSED'));
+
+      await expect(storage.increment('ip', 60000, 5, 300000, 'default')).resolves.toEqual({
+        totalHits: 1,
+        timeToExpire: 60,
+        isBlocked: false,
+        timeToBlockExpire: 0,
+      });
+    });
+
+    it('rounds the fallback ttl up to whole seconds', async () => {
+      evalMock.mockRejectedValue(new Error('timeout'));
+
+      const record = await storage.increment('ip', 1500, 5, 0, 'default');
+
+      expect(record.timeToExpire).toBe(2);
+    });
+
+    it('logs the failure reason server-side', async () => {
+      evalMock.mockRejectedValue(new Error('ECONNREFUSED'));
+
+      await storage.increment('ip', 60000, 5, 300000, 'default');
+
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('ECONNREFUSED'));
+    });
+
+    it('also fails open on a non-Error rejection', async () => {
+      evalMock.mockRejectedValue(undefined);
+
+      const record = await storage.increment('ip', 60000, 5, 300000, 'default');
+
+      expect(record.isBlocked).toBe(false);
+      expect(record.totalHits).toBe(1);
+    });
+  });
+});
