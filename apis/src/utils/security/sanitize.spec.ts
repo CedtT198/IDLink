@@ -96,3 +96,45 @@ describe('sanitize helpers', () => {
     });
   });
   
+  describe('toBoundedInt', () => {
+    it('parses a numeric string', () => {
+      expect(toBoundedInt('5', 10, 1, 100)).toBe(5);
+    });
+
+    it.each([undefined, null, '', 'abc', NaN, {}, true])('falls back for invalid value %p', (value) => {
+      expect(toBoundedInt(value, 10, 1, 100)).toBe(10);
+    });
+
+    it('falls back for an array (e.g. ?limit[]=5), even a single numeric one', () => {
+      expect(toBoundedInt([], 10, 1, 100)).toBe(10);
+      expect(toBoundedInt(['5'], 10, 1, 100)).toBe(10);
+    });
+
+    it('falls back for real numbers: only query strings are accepted', () => {
+      expect(toBoundedInt(5, 10, 1, 100)).toBe(10);
+    });
+
+    it('clamps to the minimum', () => {
+      expect(toBoundedInt('0', 10, 1, 100)).toBe(1);
+      expect(toBoundedInt('-50', 10, 1, 100)).toBe(1);
+    });
+
+    it('clamps to the maximum', () => {
+      expect(toBoundedInt('100000', 10, 1, 100)).toBe(100);
+    });
+
+    it('accepts the bounds themselves', () => {
+      expect(toBoundedInt('1', 10, 1, 100)).toBe(1);
+      expect(toBoundedInt('100', 10, 1, 100)).toBe(100);
+    });
+
+    it('truncates decimals and ignores trailing garbage (parseInt semantics)', () => {
+      expect(toBoundedInt('12.9', 10, 1, 100)).toBe(12);
+      expect(toBoundedInt('7abc', 10, 1, 100)).toBe(7);
+    });
+
+    it('does not apply the bounds to the fallback value', () => {
+      expect(toBoundedInt('nope', 500, 1, 100)).toBe(500);
+    });
+  });
+  
