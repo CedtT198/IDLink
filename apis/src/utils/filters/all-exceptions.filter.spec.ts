@@ -13,3 +13,24 @@ function makeHttpContext(overrides: { headersSent?: boolean } = {}) {
   return { host, res, req };
 }
 
+describe('AllExceptionsFilter', () => {
+  let filter: AllExceptionsFilter;
+  let errorSpy: ReturnType<typeof jest.spyOn>;
+
+  beforeEach(() => {
+    filter = new AllExceptionsFilter();
+    errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('does nothing when the response has already been sent', () => {
+    const { host, res } = makeHttpContext({ headersSent: true });
+
+    filter.catch(new Error('late failure'), host);
+
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
+  });
+  
