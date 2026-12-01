@@ -139,3 +139,43 @@ describe('AllExceptionsFilter', () => {
       expect(res.status).toHaveBeenCalledWith(500);
     });
   });
+
+  describe('unexpected errors', () => {
+    it('answers a generic 500 without leaking the internal message or stack', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch(new Error('select * from users where password = $1 failed'), host);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 500, message: 'Internal server error' });
+      expect(JSON.stringify(res.json.mock.calls)).not.toContain('select');
+      expect(JSON.stringify(res.json.mock.calls)).not.toContain('stack');
+    });
+
+    it('logs the real message and stack server-side only', () => {
+      const { host } = makeHttpContext();
+      const error = new Error('connection to hydra refused');
+
+      filter.catch(error, host);
+
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('POST /auth/login -> 500: connection to hydra refused'), error.stack);
+    });
+
+    it('handles a thrown string', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch('boom', host);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('boom'), undefined);
+    });
+
+    it.each([null, undefined, 0, false])('handles a thrown %p without crashing', (thrown) => {
+      const { host, res } = makeHttpContext();
+
+      expect(() => filter.catch(thrown, host)).not.toThrow();
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 500, message: 'Internal server error' });
+    });
+  });
+});
