@@ -18,7 +18,7 @@ describe('PKCE helpers', () => {
     ])('encodes %i random bytes into %i base64url chars', (bytes, expectedLength) => {
       expect(generateRandomString(bytes)).toHaveLength(expectedLength);
     });
-    
+
     it('never emits padding or non URL-safe characters', () => {
       // 31, 32 and 33 bytes exercise every base64 padding case (1, 2 and 0 "=" chars)
       for (let i = 0; i < 200; i++) {
@@ -27,7 +27,7 @@ describe('PKCE helpers', () => {
         }
       }
     });
-    
+
     it('produces different values on each call', () => {
       const values = new Set(Array.from({ length: 100 }, () => generateRandomString()));
       expect(values.size).toBe(100);
@@ -37,7 +37,7 @@ describe('PKCE helpers', () => {
       expect(generateRandomString(0)).toBe('');
     });
   });
-  
+
   describe('generateCodeChallenge', () => {
     it('matches the RFC 7636 appendix B test vector', async () => {
       await expect(generateCodeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).resolves.toBe(
