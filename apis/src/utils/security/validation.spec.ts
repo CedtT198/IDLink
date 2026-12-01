@@ -46,3 +46,10 @@ describe('REDIRECT_URI_REGEX', () => {
     expect(REDIRECT_URI_REGEX.test('datastore://cb')).toBe(true);
     expect(REDIRECT_URI_REGEX.test('filesync://cb')).toBe(true);
   });
+  
+  it('has no global flag, so repeated test() calls are stateless', () => {
+    expect(REDIRECT_URI_REGEX.global).toBe(false);
+    expect(REDIRECT_URI_REGEX.test('https://a.com')).toBe(true);
+    expect(REDIRECT_URI_REGEX.test('https://a.com')).toBe(true);
+  });
+});
