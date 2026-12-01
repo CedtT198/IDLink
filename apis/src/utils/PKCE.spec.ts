@@ -18,3 +18,12 @@ describe('PKCE helpers', () => {
     ])('encodes %i random bytes into %i base64url chars', (bytes, expectedLength) => {
       expect(generateRandomString(bytes)).toHaveLength(expectedLength);
     });
+    
+    it('never emits padding or non URL-safe characters', () => {
+      // 31, 32 and 33 bytes exercise every base64 padding case (1, 2 and 0 "=" chars)
+      for (let i = 0; i < 200; i++) {
+        for (const bytes of [31, 32, 33]) {
+          expect(generateRandomString(bytes)).not.toMatch(/[+/=]/);
+        }
+      }
+    });
