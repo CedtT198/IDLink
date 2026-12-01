@@ -17,3 +17,9 @@ describe('client credentials generators', () => {
     it('is prefixed with cs_ followed by 43 base64url chars (32 bytes)', () => {
       expect(generateClientSecret()).toMatch(/^cs_[A-Za-z0-9_-]{43}$/);
     });
+    
+    it('is unique across calls', () => {
+      const secrets = new Set(Array.from({ length: 500 }, () => generateClientSecret()));
+      expect(secrets.size).toBe(500);
+    });
+    
