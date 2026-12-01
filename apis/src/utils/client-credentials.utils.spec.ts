@@ -12,3 +12,8 @@ describe('client credentials generators', () => {
       expect(ids.size).toBe(500);
     });
   });
+  
+  describe('generateClientSecret', () => {
+    it('is prefixed with cs_ followed by 43 base64url chars (32 bytes)', () => {
+      expect(generateClientSecret()).toMatch(/^cs_[A-Za-z0-9_-]{43}$/);
+    });
