@@ -23,3 +23,8 @@ describe('client credentials generators', () => {
       expect(secrets.size).toBe(500);
     });
     
+    it('is never derived from the client id', () => {
+      expect(generateClientSecret()).not.toContain(generateClientId());
+    });
+  });
+});
