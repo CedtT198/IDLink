@@ -42,3 +42,7 @@ describe('REDIRECT_URI_REGEX', () => {
     expect(REDIRECT_URI_REGEX.test(uri)).toBe(false);
   });
   
+  it('only blocks the exact forbidden schemes, not look-alike ones', () => {
+    expect(REDIRECT_URI_REGEX.test('datastore://cb')).toBe(true);
+    expect(REDIRECT_URI_REGEX.test('filesync://cb')).toBe(true);
+  });
