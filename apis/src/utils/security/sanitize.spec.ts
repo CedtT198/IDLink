@@ -138,3 +138,38 @@ describe('sanitize helpers', () => {
     });
   });
   
+  describe('toSafeString', () => {
+    it('returns a normal string untouched', () => {
+      expect(toSafeString('hello')).toBe('hello');
+    });
+
+    it('returns undefined for an empty string', () => {
+      expect(toSafeString('')).toBeUndefined();
+    });
+
+    it.each([undefined, null, 42, true, {}])('returns undefined for non-string %p', (value) => {
+      expect(toSafeString(value)).toBeUndefined();
+    });
+
+    it('returns undefined for an array (?search[]=a), not its first element', () => {
+      expect(toSafeString(['a'])).toBeUndefined();
+      expect(toSafeString(['a', 'b'])).toBeUndefined();
+    });
+
+    it('truncates to 100 chars by default', () => {
+      expect(toSafeString('x'.repeat(250))).toHaveLength(100);
+    });
+
+    it('honours a custom max length', () => {
+      expect(toSafeString('abcdef', 3)).toBe('abc');
+    });
+
+    it('keeps a string that is exactly at the limit', () => {
+      expect(toSafeString('abc', 3)).toBe('abc');
+    });
+
+    it('keeps whitespace-only strings (no trimming)', () => {
+      expect(toSafeString('   ')).toBe('   ');
+    });
+  });
+});
