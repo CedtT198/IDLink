@@ -31,3 +31,68 @@ describe('sanitize helpers', () => {
       expect(UPDATE_FIELDS.APPLICATION).toContain('redirectUris');
     });
   });
+  
+  describe('pickAllowed', () => {
+    it('keeps only whitelisted keys', () => {
+      const result = pickAllowed({ name: 'Alice', emailVerified: true, idTenant: 'other' }, UPDATE_FIELDS.END_USER);
+      expect(result).toEqual({ name: 'Alice' });
+    });
+
+    it('logs the dropped keys server-side', () => {
+      pickAllowed({ name: 'Alice', emailVerified: true, idTenant: 'other' }, UPDATE_FIELDS.END_USER);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const message = String(warnSpy.mock.calls[0][0]);
+      expect(message).toContain('emailVerified');
+      expect(message).toContain('idTenant');
+      expect(message).not.toContain('name,');
+    });
+
+    it('does not log anything when nothing is dropped', () => {
+      pickAllowed({ name: 'Alice', firstName: 'A' }, UPDATE_FIELDS.END_USER);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('returns an empty object when nothing is allowed', () => {
+      expect(pickAllowed({ role: 'admin' }, UPDATE_FIELDS.END_USER)).toEqual({});
+    });
+
+    it('returns an empty object for a missing dto without throwing', () => {
+      expect(pickAllowed(undefined as unknown as object, UPDATE_FIELDS.END_USER)).toEqual({});
+      expect(pickAllowed(null as unknown as object, UPDATE_FIELDS.END_USER)).toEqual({});
+    });
+
+    it('returns an empty object when the allow-list is empty', () => {
+      expect(pickAllowed({ name: 'Alice' }, [])).toEqual({});
+    });
+
+    it('preserves falsy values (false, 0, empty string, null)', () => {
+      const result = pickAllowed({ a: false, b: 0, c: '', d: null }, ['a', 'b', 'c', 'd']);
+      expect(result).toEqual({ a: false, b: 0, c: '', d: null });
+    });
+
+    it('does not mutate the input dto', () => {
+      const dto = { name: 'Alice', emailVerified: true };
+      pickAllowed(dto, UPDATE_FIELDS.END_USER);
+      expect(dto).toEqual({ name: 'Alice', emailVerified: true });
+    });
+
+    it('returns a new object', () => {
+      const dto = { name: 'Alice' };
+      expect(pickAllowed(dto, UPDATE_FIELDS.END_USER)).not.toBe(dto);
+    });
+
+    it('drops an own "__proto__" key coming from JSON.parse (prototype pollution attempt)', () => {
+      const dto = JSON.parse('{"name":"Alice","__proto__":{"isAdmin":true}}');
+      const result = pickAllowed(dto, UPDATE_FIELDS.END_USER) as Record<string, unknown>;
+      expect(result).toEqual({ name: 'Alice' });
+      expect(result.isAdmin).toBeUndefined();
+      expect(({} as Record<string, unknown>).isAdmin).toBeUndefined();
+    });
+
+    it('ignores inherited properties of the dto', () => {
+      const dto = Object.create({ name: 'inherited' }) as Record<string, unknown>;
+      dto.firstName = 'Bob';
+      expect(pickAllowed(dto, UPDATE_FIELDS.END_USER)).toEqual({ firstName: 'Bob' });
+    });
+  });
+  
