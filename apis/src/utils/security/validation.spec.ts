@@ -53,3 +53,11 @@ describe('REDIRECT_URI_REGEX', () => {
     expect(REDIRECT_URI_REGEX.test('https://a.com')).toBe(true);
   });
 });
+
+describe('REDIRECT_URI_MESSAGE', () => {
+  it('mentions every forbidden scheme', () => {
+    for (const scheme of ['javascript:', 'data:', 'vbscript:', 'file:']) {
+      expect(REDIRECT_URI_MESSAGE).toContain(scheme);
+    }
+  });
+});
