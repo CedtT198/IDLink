@@ -86,3 +86,56 @@ describe('AllExceptionsFilter', () => {
     });
   });
   
+  describe('errors raised by Express / body-parser', () => {
+    it('exposes the message of an exposed 4xx error (e.g. 413 payload too large)', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ status: 413, expose: true, message: 'request entity too large' }, host);
+
+      expect(res.status).toHaveBeenCalledWith(413);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 413, message: 'request entity too large' });
+    });
+
+    it('hides the message of a non-exposed 4xx error behind "Bad request"', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ status: 400, expose: false, message: 'Unexpected token } in JSON at position 12' }, host);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 400, message: 'Bad request' });
+    });
+
+    it('hides the message when the expose flag is missing', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ status: 400, message: 'internal detail' }, host);
+
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 400, message: 'Bad request' });
+    });
+
+    it('also understands the `statusCode` property', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ statusCode: 400, expose: true, message: 'Malformed JSON' }, host);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 400, message: 'Malformed JSON' });
+    });
+
+    it.each([200, 302, 399, 500, 503])('does not trust a non-4xx status (%i): answers a generic 500', (status) => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ status, expose: true, message: 'leaky detail' }, host);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.json).toHaveBeenCalledWith({ statusCode: 500, message: 'Internal server error' });
+    });
+
+    it('ignores a status that is not a number', () => {
+      const { host, res } = makeHttpContext();
+
+      filter.catch({ status: '404', message: 'x' }, host);
+
+      expect(res.status).toHaveBeenCalledWith(500);
+    });
+  });
