@@ -37,3 +37,31 @@ describe('PKCE helpers', () => {
       expect(generateRandomString(0)).toBe('');
     });
   });
+  
+  describe('generateCodeChallenge', () => {
+    it('matches the RFC 7636 appendix B test vector', async () => {
+      await expect(generateCodeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).resolves.toBe(
+        'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+      );
+    });
+
+    it('is deterministic for the same verifier', async () => {
+      const verifier = generateRandomString();
+      expect(await generateCodeChallenge(verifier)).toBe(await generateCodeChallenge(verifier));
+    });
+
+    it('returns a 43-char base64url string (SHA-256 digest, no padding)', async () => {
+      const challenge = await generateCodeChallenge(generateRandomString());
+      expect(challenge).toHaveLength(43);
+      expect(challenge).toMatch(BASE64URL);
+    });
+
+    it('returns different challenges for different verifiers', async () => {
+      expect(await generateCodeChallenge('verifier-a')).not.toBe(await generateCodeChallenge('verifier-b'));
+    });
+
+    it('hashes the empty string to the well-known SHA-256 digest', async () => {
+      await expect(generateCodeChallenge('')).resolves.toBe('47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU');
+    });
+  });
+});
