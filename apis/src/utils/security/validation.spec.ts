@@ -15,3 +15,14 @@ describe('REDIRECT_URI_REGEX', () => {
     expect(REDIRECT_URI_REGEX.test(uri)).toBe(true);
   });
   
+  it.each([
+    'javascript://alert(1)',
+    'JavaScript://alert(1)',
+    'data://text/html;base64,PHNjcmlwdD4=',
+    'vbscript://x',
+    'file:///etc/passwd',
+    'FILE:///etc/passwd',
+  ])('rejects the dangerous scheme in %s', (uri) => {
+    expect(REDIRECT_URI_REGEX.test(uri)).toBe(false);
+  });
+  
