@@ -27,3 +27,13 @@ describe('PKCE helpers', () => {
         }
       }
     });
+    
+    it('produces different values on each call', () => {
+      const values = new Set(Array.from({ length: 100 }, () => generateRandomString()));
+      expect(values.size).toBe(100);
+    });
+
+    it('returns an empty string for a zero length', () => {
+      expect(generateRandomString(0)).toBe('');
+    });
+  });
