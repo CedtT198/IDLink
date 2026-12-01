@@ -22,3 +22,34 @@ describe('password utilities', () => {
       expect(a).not.toBe(b);
     });
   });
+
+  describe('verifyPassword', () => {
+    it('accepts the correct password', async () => {
+      const hash = await hashPassword('S3cret!pass');
+      await expect(verifyPassword(hash, 'S3cret!pass')).resolves.toBe(true);
+    });
+
+    it('rejects a wrong password', async () => {
+      const hash = await hashPassword('S3cret!pass');
+      await expect(verifyPassword(hash, 'S3cret!pasS')).resolves.toBe(false);
+    });
+
+    it('is case and whitespace sensitive', async () => {
+      const hash = await hashPassword('Password');
+      await expect(verifyPassword(hash, 'password')).resolves.toBe(false);
+      await expect(verifyPassword(hash, 'Password ')).resolves.toBe(false);
+    });
+
+    it('supports unicode passwords', async () => {
+      const hash = await hashPassword('pässwörd-密码-🔐');
+      await expect(verifyPassword(hash, 'pässwörd-密码-🔐')).resolves.toBe(true);
+    });
+
+    it.each(['', 'not-a-hash', '$argon2id$garbage', '$2b$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuvwxyz0123456'])(
+      'returns false instead of throwing for a malformed hash: %p',
+      async (badHash) => {
+        await expect(verifyPassword(badHash, 'whatever')).resolves.toBe(false);
+      },
+    );
+  });
+});
