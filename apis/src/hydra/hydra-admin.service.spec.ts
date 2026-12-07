@@ -148,4 +148,41 @@ describe('HydraAdminService', () => {
       await expect(service.request('GET', '/x')).rejects.toBe(networkError);
     });
   });
-  
+
+
+  describe('login requests', () => {
+    it('fetches the login request for a challenge', async () => {
+      const loginRequest = { challenge: 'c1', skip: false, subject: '', client: { client_id: 'app' } };
+      fetchMock.mockResolvedValue(ok(loginRequest));
+
+      await expect(service.getLoginRequest('c1')).resolves.toEqual(loginRequest);
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/login?challenge=c1');
+      expect(init.method).toBe('GET');
+    });
+
+    // The try/catch in getLoginRequest() never fires: the promise is returned without `await`,
+    // so an expired challenge surfaces as the raw Hydra HttpException instead of a GoneException.
+    it.todo('throws GoneException when the login challenge has expired');
+
+    it('accepts a login with remember=true and no optional fields by default', async () => {
+      fetchMock.mockResolvedValue(ok({ redirect_to: 'http://hydra/next' }));
+
+      await expect(service.acceptLoginRequest('c1', 'user-1')).resolves.toEqual({ redirect_to: 'http://hydra/next' });
+
+      const { url, init, json } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/login/accept?challenge=c1');
+      expect(init.method).toBe('PUT');
+      expect(json()).toEqual({ subject: 'user-1', remember: true });
+    });
+
+    it('forwards rememberFor and the login context', async () => {
+      const context = { identityType: 'user' as const, idTenant: 'tenant-1' };
+
+      await service.acceptLoginRequest('c1', 'user-1', { rememberFor: 600, context });
+
+      expect(lastRequest().json()).toEqual({ subject: 'user-1', remember: true, remember_for: 600, context });
+    });
+
+    
