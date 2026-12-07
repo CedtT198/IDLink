@@ -69,4 +69,20 @@ describe('TenantsService', () => {
       expect(devTenants.findTenantIdsByDeveloper).toHaveBeenCalledWith('dev-1');
       expect(db.select).not.toHaveBeenCalled();
     });
+
+    it('returns the requested page with a numeric total', async () => {
+      const rows = [{ idTenant: 't1' }, { idTenant: 't2' }];
+      const itemsQuery = resolving(rows);
+      const countQuery = resolving([{ count: '42' }]); // Postgres count(*) comes back as a string
+      devTenants.findTenantIdsByDeveloper.mockResolvedValue(['t1', 't2']);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(countQuery);
+
+      const result = await service.findAllForActor(developer, 3, 5);
+
+      expect(result).toEqual({ items: rows, page: 3, limit: 5, total: 42 });
+      expect(typeof result.total).toBe('number');
+      expect(itemsQuery.limit).toHaveBeenCalledWith(5);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(10);
+    });
+
     
