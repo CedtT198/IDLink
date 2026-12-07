@@ -193,4 +193,28 @@ describe('TenantsService', () => {
     });
   });
 
-  
+  describe('create', () => {
+    const dto: any = { name: 'acme', friendlyName: 'Acme', idDev: 'dev-1' };
+
+    it('inserts the tenant and logs a success attributed to the developer', async () => {
+      const created = { idTenant: 't1', name: 'acme' };
+      const insertQuery = resolving([created]);
+      db.insert.mockReturnValueOnce(insertQuery);
+
+      await expect(service.create(dto)).resolves.toEqual(created);
+
+      expect(insertQuery.values).toHaveBeenCalledWith(dto);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'SUCCESS',
+          description: 'Created tenant "acme"',
+          entityType: 'tenants',
+          entityId: 't1',
+          idTenant: 't1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        }),
+      );
+    });
+
+    
