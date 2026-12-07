@@ -37,4 +37,29 @@ const rejectionOf = (promise: Promise<unknown>): Promise<any> =>
     (error) => error,
   );
 
+describe('HydraAdminService', () => {
+  let service: HydraAdminService;
+  let fetchMock: jest.SpiedFunction<typeof fetch>;
+
+  const lastRequest = () => {
+    const [url, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1] as [string, any];
+    return { url, init, json: () => JSON.parse(init.body) };
+  };
+
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // the service is very chatty
+    fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(ok());
+    service = new HydraAdminService(config);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('constructor', () => {
+    it('points the Ory client at the Hydra admin URL', () => {
+      expect((service as any).oauth2Api.basePath).toBe(config.adminUrl);
+    });
+  });
+
   
