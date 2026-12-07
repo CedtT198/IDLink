@@ -128,7 +128,6 @@ describe('CredentialsService', () => {
       expect(logs.record).not.toHaveBeenCalled();
     });
 
-
     it('rejects an unknown email, still burns a hash to equalise timing, and logs the attempt', async () => {
       db.select.mockReturnValueOnce(resolving([]));
 
