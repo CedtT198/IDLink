@@ -280,4 +280,19 @@ describe('TenantsService', () => {
     });
   });
 
+  describe('findAdminTenant', () => {
+    it('returns the admin tenant', async () => {
+      const admin = { idTenant: 't-admin', name: 'admin-tenant' };
+      db.select.mockReturnValueOnce(resolving([admin]));
+
+      await expect(service.findAdminTenant()).resolves.toEqual(admin);
+    });
+
+    it('returns undefined when the admin tenant does not exist yet', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAdminTenant()).resolves.toBeUndefined();
+    });
+  });
+
   
