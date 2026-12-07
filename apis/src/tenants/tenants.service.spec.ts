@@ -217,4 +217,22 @@ describe('TenantsService', () => {
       );
     });
 
-    
+    it('logs the database error code and rethrows when the insert fails', async () => {
+      const failure = { code: '23505', message: 'duplicate key value' };
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.create(dto)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to create tenant "acme"',
+          actorId: 'dev-1',
+          metadata: { error: 'duplicate key value', code: '23505' },
+        }),
+      );
+    });
+  });
+
+  
