@@ -1,5 +1,3 @@
-Tenants.service.spec
- · TS
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
