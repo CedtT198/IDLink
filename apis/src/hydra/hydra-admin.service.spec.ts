@@ -122,4 +122,30 @@ describe('HydraAdminService', () => {
       expect(error.message).toBe('Hydra Admin API request failed (status 500).');
       expect(error.getStatus()).toBe(500);
     });
-    
+
+
+    it('uses the raw text when the error body is not JSON', async () => {
+      fetchMock.mockResolvedValue(failure(502, 'Bad Gateway'));
+
+      const error = await rejectionOf(service.request('GET', '/x'));
+
+      expect(error.message).toBe('Bad Gateway');
+      expect(error.getStatus()).toBe(502);
+    });
+
+    it('uses a generic message when the error body is empty', async () => {
+      fetchMock.mockResolvedValue(failure(503, ''));
+
+      const error = await rejectionOf(service.request('GET', '/x'));
+
+      expect(error.message).toBe('Hydra Admin API request failed (status 503).');
+    });
+
+    it('lets network failures propagate untouched', async () => {
+      const networkError = new TypeError('fetch failed');
+      fetchMock.mockRejectedValue(networkError);
+
+      await expect(service.request('GET', '/x')).rejects.toBe(networkError);
+    });
+  });
+  
