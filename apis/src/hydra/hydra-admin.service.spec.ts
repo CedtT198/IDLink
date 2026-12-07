@@ -186,3 +186,26 @@ describe('HydraAdminService', () => {
     });
 
     
+    it('maps a Hydra error to GoneException when accepting a login', async () => {
+      fetchMock.mockResolvedValue(failure(404, JSON.stringify({ error: 'not_found' })));
+
+      await expect(service.acceptLoginRequest('expired', 'user-1')).rejects.toThrow(GoneException);
+    });
+
+    it('maps a network failure to GoneException when accepting a login', async () => {
+      fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+
+      await expect(service.acceptLoginRequest('c1', 'user-1')).rejects.toThrow(GoneException);
+    });
+
+    it('rejects a login with access_denied and the given reason', async () => {
+      await service.rejectLoginRequest({ challenge: 'c1', reason: 'Account locked' });
+
+      const { url, init, json } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/login/reject?challenge=c1');
+      expect(init.method).toBe('PUT');
+      expect(json()).toEqual({ error: 'access_denied', error_description: 'Account locked' });
+    });
+  });
+
+  
