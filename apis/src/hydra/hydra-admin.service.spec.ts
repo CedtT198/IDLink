@@ -280,4 +280,27 @@ describe('HydraAdminService', () => {
     });
   });
 
+
+  describe('introspectToken', () => {
+    it('posts the token form-encoded to the introspection endpoint', async () => {
+      const introspection = { active: true, sub: 'user-1', scope: 'openid' };
+      fetchMock.mockResolvedValue(ok(introspection));
+
+      await expect(service.introspectToken('tok-1')).resolves.toEqual(introspection);
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/introspect');
+      expect(init.method).toBe('POST');
+      expect(init.headers).toEqual(formHeaders);
+      expect(init.body).toBeInstanceOf(URLSearchParams);
+      expect(init.body.toString()).toBe('token=tok-1');
+    });
+
+    it('returns inactive tokens as-is', async () => {
+      fetchMock.mockResolvedValue(ok({ active: false }));
+
+      await expect(service.introspectToken('revoked')).resolves.toEqual({ active: false });
+    });
+  });
+
   
