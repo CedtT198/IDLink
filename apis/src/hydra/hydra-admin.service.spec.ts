@@ -453,4 +453,20 @@ describe('HydraAdminService', () => {
       });
     });
 
-    
+
+    it('lets client creation errors propagate', async () => {
+      const failure = new Error('conflict');
+      jest.spyOn(OAuth2Api.prototype, 'createOAuth2Client').mockRejectedValue(failure);
+
+      await expect(service.createOAuthClient({ clientName: 'x', redirectUris: [] })).rejects.toBe(failure);
+    });
+
+    it('deletes a client by id', async () => {
+      const remove = jest.spyOn(OAuth2Api.prototype, 'deleteOAuth2Client').mockResolvedValue({} as any);
+
+      await expect(service.deleteOAuthClient('c1')).resolves.toBeUndefined();
+
+      expect(remove).toHaveBeenCalledWith({ id: 'c1' });
+    });
+  });
+});
