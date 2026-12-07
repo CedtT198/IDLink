@@ -303,4 +303,29 @@ describe('HydraAdminService', () => {
     });
   });
 
+
+  describe('buildAuthorizeUrl', () => {
+    it('builds the PKCE authorization URL on the public endpoint', () => {
+      const url = new URL(service.buildAuthorizeUrl({ state: 'st-1', challenge: 'ch-1' }));
+
+      expect(`${url.origin}${url.pathname}`).toBe('http://hydra:4444/oauth2/auth');
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        client_id: 'client-id',
+        redirect_uri: 'http://app.test/callback',
+        response_type: 'code',
+        scope: 'openid offline',
+        state: 'st-1',
+        code_challenge: 'ch-1',
+        code_challenge_method: 'S256',
+      });
+    });
+
+    it('url-encodes the state', () => {
+      const url = new URL(service.buildAuthorizeUrl({ state: 'a b&c=d', challenge: 'ch-1' }));
+
+      expect(url.searchParams.get('state')).toBe('a b&c=d');
+      expect(url.searchParams.get('c')).toBeNull();
+    });
+  });
+
   
