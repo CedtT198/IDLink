@@ -430,4 +430,27 @@ describe('HydraAdminService', () => {
       });
     });
 
+
+    it('lets the caller override the id, grant types, response types and scope', async () => {
+      const create = jest.spyOn(OAuth2Api.prototype, 'createOAuth2Client').mockResolvedValue({ data: {} } as any);
+
+      await service.createOAuthClient({
+        clientId: 'fixed-id',
+        clientName: 'Machine client',
+        redirectUris: [],
+        grantTypes: ['client_credentials'],
+        responseTypes: ['token'],
+        scope: 'read write',
+      });
+
+      expect(create).toHaveBeenCalledWith({
+        oAuth2Client: expect.objectContaining({
+          client_id: 'fixed-id',
+          grant_types: ['client_credentials'],
+          response_types: ['token'],
+          scope: 'read write',
+        }),
+      });
+    });
+
     
