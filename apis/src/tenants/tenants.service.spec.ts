@@ -173,4 +173,24 @@ describe('TenantsService', () => {
         }),
       );
     });
-    
+
+    it('logs the failure and rethrows when the transaction fails', async () => {
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1', idDeveloper: 'dev-1' }]));
+      const failure = new Error('deadlock detected');
+      db.transaction.mockRejectedValue(failure);
+
+      await expect(service.setCurrent('t1', 'dev-1')).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          entityId: 't1',
+          actorId: 'dev-1',
+          metadata: { error: 'deadlock detected' },
+        }),
+      );
+    });
+  });
+
+  
