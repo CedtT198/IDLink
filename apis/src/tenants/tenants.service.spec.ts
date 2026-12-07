@@ -295,4 +295,122 @@ describe('TenantsService', () => {
     });
   });
 
+
+  describe('findAllDevTenants', () => {
+    it('returns the developer tenants ordered by creation date', async () => {
+      const rows = [{ idTenant: 't1', environment: { name: 'dev' } }];
+      const q = resolving(rows);
+      db.select.mockReturnValueOnce(q);
+
+      await expect(service.findAllDevTenants('dev-1')).resolves.toEqual(rows);
+
+      expect(q.innerJoin).toHaveBeenCalledTimes(2);
+      expect(q.orderBy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not add a search filter when no search term is given', async () => {
+      const q = resolving([]);
+      db.select.mockReturnValueOnce(q);
+
+      await service.findAllDevTenants('dev-1');
+
+      const { sql, params } = render(q.where.mock.calls[0][0]);
+      expect(sql).not.toContain('ilike');
+      expect(params).toEqual(['dev-1']);
+    });
+
+    it('ignores a search term made only of whitespace', async () => {
+      const q = resolving([]);
+      db.select.mockReturnValueOnce(q);
+
+      await service.findAllDevTenants('dev-1', '   ');
+
+      expect(render(q.where.mock.calls[0][0]).sql).not.toContain('ilike');
+    });
+
+    it('trims the search term and matches name or friendly name', async () => {
+      const q = resolving([]);
+      db.select.mockReturnValueOnce(q);
+
+      await service.findAllDevTenants('dev-1', '  acme  ');
+
+      const { sql, params } = render(q.where.mock.calls[0][0]);
+      expect(sql.match(/ilike/g)).toHaveLength(2);
+      expect(sql).toContain(' or ');
+      expect(params).toEqual(['dev-1', '%acme%', '%acme%']);
+    });
+
+    it('escapes LIKE wildcards and backslashes in the search term', async () => {
+      const q = resolving([]);
+      db.select.mockReturnValueOnce(q);
+
+      await service.findAllDevTenants('dev-1', String.raw`100%_a\b`);
+
+      const { params } = render(q.where.mock.calls[0][0]);
+      expect(params).toEqual(['dev-1', String.raw`%100\%\_a\\b%`, String.raw`%100\%\_a\\b%`]);
+    });
+  });
+
+  describe('findById', () => {
+    it('returns the tenant', async () => {
+      const tenant = { idTenant: 't1' };
+      db.select.mockReturnValueOnce(resolving([tenant]));
+
+      await expect(service.findById('t1')).resolves.toEqual(tenant);
+    });
+
+    it('returns null when the tenant does not exist', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findById('missing')).resolves.toBeNull();
+    });
+  });
+
+  describe('update', () => {
+    it('updates the tenant, stamps updateDate and logs the changes', async () => {
+      const dto: any = { friendlyName: 'New name' };
+      const updated = { idTenant: 't1', name: 'acme', friendlyName: 'New name' };
+      const updateQuery = resolving([updated]);
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1' }])); // findById
+      db.update.mockReturnValueOnce(updateQuery);
+
+      await expect(service.update('t1', dto, developer)).resolves.toEqual(updated);
+
+      expect(updateQuery.set).toHaveBeenCalledWith({ friendlyName: 'New name', updateDate: expect.any(Date) });
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'SUCCESS',
+          description: 'Updated tenant "acme"',
+          entityId: 't1',
+          idTenant: 't1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+          metadata: { changes: dto },
+        }),
+      );
+    });
+
+    it('logs the failure with the actor and rethrows when the update fails', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1' }]));
+      db.update.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.update('t1', { friendlyName: 'x' } as any, developer)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to update tenant t1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+          metadata: { error: 'connection lost' },
+        }),
+      );
+    });
+
+    // findById() returns null and update() never checks it: today a missing tenant ends in a TypeError.
+    it.todo('throws NotFoundException when the tenant does not exist');
+  });
+
   
