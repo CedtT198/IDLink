@@ -408,4 +408,26 @@ describe('HydraAdminService', () => {
     });
   });
 
-  
+  describe('OAuth clients', () => {
+    it('creates a client with the default grant types, response types and scope', async () => {
+      const created = { client_id: 'c1', client_secret: 's3cret' };
+      const create = jest.spyOn(OAuth2Api.prototype, 'createOAuth2Client').mockResolvedValue({ data: created } as any);
+
+      await expect(
+        service.createOAuthClient({ clientName: 'My app', redirectUris: ['http://app.test/cb'] }),
+      ).resolves.toEqual(created);
+
+      expect(create).toHaveBeenCalledWith({
+        oAuth2Client: {
+          client_id: undefined,
+          client_name: 'My app',
+          redirect_uris: ['http://app.test/cb'],
+          grant_types: ['authorization_code', 'refresh_token'],
+          response_types: ['code'],
+          scope: 'openid offline',
+          token_endpoint_auth_method: 'client_secret_basic',
+        },
+      });
+    });
+
+    
