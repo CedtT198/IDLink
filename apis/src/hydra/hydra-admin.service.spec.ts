@@ -245,4 +245,15 @@ describe('HydraAdminService', () => {
       });
     });
 
-    
+
+    it('propagates the Hydra error when accepting a consent fails', async () => {
+      fetchMock.mockResolvedValue(failure(410, JSON.stringify({ error_description: 'Consent expired' })));
+
+      const error = await rejectionOf(service.acceptConsentRequest('c1', ['openid']));
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect(error.getStatus()).toBe(410);
+    });
+  });
+
+  
