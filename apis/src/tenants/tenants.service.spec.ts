@@ -96,4 +96,18 @@ describe('TenantsService', () => {
       expect(itemsQuery.offset).toHaveBeenCalledWith(0);
     });
 
-    
+
+    it('restricts the query to the developer tenants and adds an ilike filter when searching', async () => {
+      const itemsQuery = resolving([]);
+      devTenants.findTenantIdsByDeveloper.mockResolvedValue(['t1', 't2']);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(resolving([{ count: '0' }]));
+
+      await service.findAllForActor(developer, 1, 20, 'acme');
+
+      const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
+      expect(sql).toContain('ilike');
+      expect(params).toEqual(expect.arrayContaining(['t1', 't2', '%acme%']));
+    });
+  });
+
+  
