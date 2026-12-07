@@ -2,13 +2,12 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { TenantsService } from './tenants.service';
- 
+
 /**
  * Fake Drizzle query builder: every chained method returns the same object and
  * awaiting it settles with the given result (or error), like a real query.
  */
 const CHAIN_METHODS = ['from', 'where', 'limit', 'offset', 'innerJoin', 'orderBy', 'set', 'values', 'returning'];
- 
 
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
@@ -95,7 +94,6 @@ describe('TenantsService', () => {
       expect(itemsQuery.limit).toHaveBeenCalledWith(20);
       expect(itemsQuery.offset).toHaveBeenCalledWith(0);
     });
-
 
     it('restricts the query to the developer tenants and adds an ilike filter when searching', async () => {
       const itemsQuery = resolving([]);
@@ -295,7 +293,6 @@ describe('TenantsService', () => {
     });
   });
 
-
   describe('findAllDevTenants', () => {
     it('returns the developer tenants ordered by creation date', async () => {
       const rows = [{ idTenant: 't1', environment: { name: 'dev' } }];
@@ -412,7 +409,6 @@ describe('TenantsService', () => {
     // findById() returns null and update() never checks it: today a missing tenant ends in a TypeError.
     it.todo('throws NotFoundException when the tenant does not exist');
   });
-
 
   describe('delete', () => {
     it('deletes the tenant and logs its name', async () => {
