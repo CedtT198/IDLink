@@ -62,4 +62,36 @@ describe('HydraAdminService', () => {
     });
   });
 
-  
+
+  describe('request', () => {
+    it('returns the parsed JSON of a successful call and sends no body for a bodyless request', async () => {
+      fetchMock.mockResolvedValue(ok({ hello: 'world' }));
+
+      await expect(service.request('GET', '/ping')).resolves.toEqual({ hello: 'world' });
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/ping');
+      expect(init.method).toBe('GET');
+      expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
+      expect(init.body).toBeUndefined();
+    });
+
+    it('serialises the body as JSON by default', async () => {
+      await service.request('PUT', '/thing', { a: 1 });
+
+      const { init } = lastRequest();
+      expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
+      expect(init.body).toBe('{"a":1}');
+    });
+
+    it('sends form-encoded bodies untouched', async () => {
+      const body = new URLSearchParams({ token: 'abc' });
+
+      await service.request('POST', '/thing', body, true);
+
+      const { init } = lastRequest();
+      expect(init.headers).toEqual(formHeaders);
+      expect(init.body).toBe(body);
+    });
+
+    
