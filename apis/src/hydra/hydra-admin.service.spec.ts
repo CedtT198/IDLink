@@ -328,4 +328,31 @@ describe('HydraAdminService', () => {
     });
   });
 
+
+  describe('exchangeCode', () => {
+    it('exchanges the code on the token endpoint with client basic auth and returns the tokens', async () => {
+      const tokens = { access_token: 'at', refresh_token: 'rt', id_token: 'it', expires_in: 3600, token_type: 'bearer' };
+      const post = jest.spyOn(axios, 'post').mockResolvedValue({ data: tokens } as any);
+
+      await expect(service.exchangeCode({ code: 'code-1', codeVerifier: 'ver-1' })).resolves.toEqual(tokens);
+
+      expect(post).toHaveBeenCalledWith('http://hydra:4444/oauth2/token', expect.any(URLSearchParams), {
+        auth: basicAuth,
+        headers: formHeaders,
+      });
+      expect(Object.fromEntries(post.mock.calls[0][1] as URLSearchParams)).toEqual({
+        grant_type: 'authorization_code',
+        code: 'code-1',
+        redirect_uri: 'http://app.test/callback',
+        code_verifier: 'ver-1',
+      });
+    });
+
+    it('maps any token endpoint failure to BadRequestException', async () => {
+      jest.spyOn(axios, 'post').mockRejectedValue(new Error('invalid_grant'));
+
+      await expect(service.exchangeCode({ code: 'bad', codeVerifier: 'ver-1' })).rejects.toThrow(BadRequestException);
+    });
+  });
+
   
