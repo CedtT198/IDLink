@@ -94,4 +94,32 @@ describe('HydraAdminService', () => {
       expect(init.body).toBe(body);
     });
 
+
+    it('throws an HttpException with the Hydra error_description and the upstream status', async () => {
+      fetchMock.mockResolvedValue(failure(404, JSON.stringify({ error: 'not_found', error_description: 'Unknown challenge' })));
+
+      const error = await rejectionOf(service.request('GET', '/x'));
+
+      expect(error).toBeInstanceOf(HttpException);
+      expect(error.message).toBe('Unknown challenge');
+      expect(error.getStatus()).toBe(404);
+    });
+
+    it('falls back to the error field when there is no error_description', async () => {
+      fetchMock.mockResolvedValue(failure(400, JSON.stringify({ error: 'invalid_request' })));
+
+      const error = await rejectionOf(service.request('GET', '/x'));
+
+      expect(error.message).toBe('invalid_request');
+      expect(error.getStatus()).toBe(400);
+    });
+
+    it('uses a generic message when the JSON error carries neither field', async () => {
+      fetchMock.mockResolvedValue(failure(500, JSON.stringify({ foo: 'bar' })));
+
+      const error = await rejectionOf(service.request('GET', '/x'));
+
+      expect(error.message).toBe('Hydra Admin API request failed (status 500).');
+      expect(error.getStatus()).toBe(500);
+    });
     
