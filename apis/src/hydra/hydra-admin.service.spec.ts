@@ -380,4 +380,32 @@ describe('HydraAdminService', () => {
     });
   });
 
+  describe('revokeToken', () => {
+    it('revokes the token with client basic auth', async () => {
+      const post = jest.spyOn(axios, 'post').mockResolvedValue({ data: {} } as any);
+
+      await expect(service.revokeToken({ token: 'tok-1' })).resolves.toBeUndefined();
+
+      expect(post).toHaveBeenCalledWith('http://hydra:4444/oauth2/revoke', 'token=tok-1', {
+        headers: formHeaders,
+        auth: basicAuth,
+      });
+    });
+
+    it('includes the token_type_hint when provided', async () => {
+      const post = jest.spyOn(axios, 'post').mockResolvedValue({ data: {} } as any);
+
+      await service.revokeToken({ token: 'tok-1', tokenTypeHint: 'refresh_token' });
+
+      expect(post.mock.calls[0][1]).toBe('token=tok-1&token_type_hint=refresh_token');
+    });
+
+    it('lets revocation errors propagate', async () => {
+      const failure = new Error('hydra down');
+      jest.spyOn(axios, 'post').mockRejectedValue(failure);
+
+      await expect(service.revokeToken({ token: 'tok-1' })).rejects.toBe(failure);
+    });
+  });
+
   
