@@ -45,3 +45,28 @@ describe('TenantsService', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
+
+  describe('findAllForActor', () => {
+    it('rejects non-developer actors without touching the database', async () => {
+      const user: any = { type: 'user', id: 'user-1', roles: [] };
+
+      await expect(service.findAllForActor(user)).rejects.toThrow(ForbiddenException);
+
+      expect(devTenants.findTenantIdsByDeveloper).not.toHaveBeenCalled();
+      expect(db.select).not.toHaveBeenCalled();
+    });
+
+    it('returns an empty page without querying tenants when the developer has none', async () => {
+      devTenants.findTenantIdsByDeveloper.mockResolvedValue([]);
+
+      await expect(service.findAllForActor(developer, 2, 10)).resolves.toEqual({
+        items: [],
+        page: 2,
+        limit: 10,
+        total: 0,
+      });
+
+      expect(devTenants.findTenantIdsByDeveloper).toHaveBeenCalledWith('dev-1');
+      expect(db.select).not.toHaveBeenCalled();
+    });
+    
