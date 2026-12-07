@@ -110,4 +110,21 @@ describe('TenantsService', () => {
     });
   });
 
+  describe('getCurrent', () => {
+    it('returns the current tenant of the developer', async () => {
+      const current = { idTenant: 't1', isCurrent: true };
+      const q = resolving([current]);
+      db.select.mockReturnValueOnce(q);
+
+      await expect(service.getCurrent('dev-1')).resolves.toEqual(current);
+      expect(q.innerJoin).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns null when the developer has no current tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.getCurrent('dev-1')).resolves.toBeNull();
+    });
+  });
+
   
