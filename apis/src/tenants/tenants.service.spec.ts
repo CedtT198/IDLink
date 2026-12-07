@@ -17,3 +17,31 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
+
+describe('TenantsService', () => {
+  const developer: any = { type: 'developer', id: 'dev-1', roles: [] };
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  let db: any;
+  let logs: any;
+  let devTenants: any;
+  let service: TenantsService;
+
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // setCurrent() logs the row
+    db = {
+      select: jest.fn(),
+      insert: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      transaction: jest.fn(),
+    };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    devTenants = { findTenantIdsByDeveloper: jest.fn<(...args: any[]) => any>() };
+    service = new TenantsService(db, logs, devTenants);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
