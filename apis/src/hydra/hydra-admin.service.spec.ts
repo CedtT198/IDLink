@@ -62,7 +62,6 @@ describe('HydraAdminService', () => {
     });
   });
 
-
   describe('request', () => {
     it('returns the parsed JSON of a successful call and sends no body for a bodyless request', async () => {
       fetchMock.mockResolvedValue(ok({ hello: 'world' }));
@@ -94,7 +93,6 @@ describe('HydraAdminService', () => {
       expect(init.body).toBe(body);
     });
 
-
     it('throws an HttpException with the Hydra error_description and the upstream status', async () => {
       fetchMock.mockResolvedValue(failure(404, JSON.stringify({ error: 'not_found', error_description: 'Unknown challenge' })));
 
@@ -123,7 +121,6 @@ describe('HydraAdminService', () => {
       expect(error.getStatus()).toBe(500);
     });
 
-
     it('uses the raw text when the error body is not JSON', async () => {
       fetchMock.mockResolvedValue(failure(502, 'Bad Gateway'));
 
@@ -148,7 +145,6 @@ describe('HydraAdminService', () => {
       await expect(service.request('GET', '/x')).rejects.toBe(networkError);
     });
   });
-
 
   describe('login requests', () => {
     it('fetches the login request for a challenge', async () => {
@@ -185,7 +181,6 @@ describe('HydraAdminService', () => {
       expect(lastRequest().json()).toEqual({ subject: 'user-1', remember: true, remember_for: 600, context });
     });
 
-    
     it('maps a Hydra error to GoneException when accepting a login', async () => {
       fetchMock.mockResolvedValue(failure(404, JSON.stringify({ error: 'not_found' })));
 
@@ -207,7 +202,6 @@ describe('HydraAdminService', () => {
       expect(json()).toEqual({ error: 'access_denied', error_description: 'Account locked' });
     });
   });
-
 
   describe('consent requests', () => {
     it('fetches the consent request for a challenge', async () => {
@@ -245,7 +239,6 @@ describe('HydraAdminService', () => {
       });
     });
 
-
     it('propagates the Hydra error when accepting a consent fails', async () => {
       fetchMock.mockResolvedValue(failure(410, JSON.stringify({ error_description: 'Consent expired' })));
 
@@ -255,7 +248,6 @@ describe('HydraAdminService', () => {
       expect(error.getStatus()).toBe(410);
     });
   });
-
 
   describe('logout requests', () => {
     it('fetches the logout request for a challenge', async () => {
@@ -280,7 +272,6 @@ describe('HydraAdminService', () => {
     });
   });
 
-
   describe('introspectToken', () => {
     it('posts the token form-encoded to the introspection endpoint', async () => {
       const introspection = { active: true, sub: 'user-1', scope: 'openid' };
@@ -302,7 +293,6 @@ describe('HydraAdminService', () => {
       await expect(service.introspectToken('revoked')).resolves.toEqual({ active: false });
     });
   });
-
 
   describe('buildAuthorizeUrl', () => {
     it('builds the PKCE authorization URL on the public endpoint', () => {
@@ -327,7 +317,6 @@ describe('HydraAdminService', () => {
       expect(url.searchParams.get('c')).toBeNull();
     });
   });
-
 
   describe('exchangeCode', () => {
     it('exchanges the code on the token endpoint with client basic auth and returns the tokens', async () => {
@@ -354,7 +343,6 @@ describe('HydraAdminService', () => {
       await expect(service.exchangeCode({ code: 'bad', codeVerifier: 'ver-1' })).rejects.toThrow(BadRequestException);
     });
   });
-
 
   describe('refreshToken', () => {
     it('refreshes on the token endpoint with client basic auth and returns the tokens', async () => {
@@ -430,7 +418,6 @@ describe('HydraAdminService', () => {
       });
     });
 
-
     it('lets the caller override the id, grant types, response types and scope', async () => {
       const create = jest.spyOn(OAuth2Api.prototype, 'createOAuth2Client').mockResolvedValue({ data: {} } as any);
 
@@ -452,7 +439,6 @@ describe('HydraAdminService', () => {
         }),
       });
     });
-
 
     it('lets client creation errors propagate', async () => {
       const failure = new Error('conflict');
