@@ -244,4 +244,40 @@ describe('TenantsService', () => {
     });
   });
 
+  describe('findAll', () => {
+    it('returns the page with pagination metadata', async () => {
+      const rows = [{ idTenant: 't1' }];
+      const itemsQuery = resolving(rows);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(resolving([{ total: '45' }]));
+
+      await expect(service.findAll()).resolves.toEqual({
+        items: rows,
+        meta: { page: 1, limit: 20, total: 45, totalPages: 3 },
+      });
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(0);
+    });
+
+    it('caps the page size at 100', async () => {
+      const itemsQuery = resolving([]);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(resolving([{ total: 250 }]));
+
+      const result = await service.findAll(2, 500);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(100);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(100);
+      expect(result.meta).toEqual({ page: 2, limit: 100, total: 250, totalPages: 3 });
+    });
+
+    it('reports a total of 0 when the count query returns nothing', async () => {
+      db.select.mockReturnValueOnce(resolving([])).mockReturnValueOnce(resolving([]));
+
+      const result = await service.findAll();
+
+      expect(result.items).toEqual([]);
+      expect(result.meta).toEqual({ page: 1, limit: 20, total: 0, totalPages: 0 });
+    });
+  });
+
   
