@@ -144,4 +144,33 @@ describe('TenantsService', () => {
         }),
       );
     });
+
+    it('unsets every developer tenant, flags the target one and logs a success', async () => {
+      const updated = { idTenant: 't1', name: 'Acme', isCurrent: true };
+      const tx: any = {
+        select: jest.fn(() => resolving([])),
+        update: jest
+          .fn()
+          .mockReturnValueOnce(resolving(undefined)) // reset isCurrent on all developer tenants
+          .mockReturnValueOnce(resolving([updated])), // flag the new current tenant
+      };
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1', idDeveloper: 'dev-1' }]));
+      db.transaction.mockImplementation(async (callback: any) => callback(tx));
+
+      await expect(service.setCurrent('t1', 'dev-1')).resolves.toEqual(updated);
+
+      expect(tx.update).toHaveBeenCalledTimes(2);
+      const [resetQuery, flagQuery] = tx.update.mock.results.map((r: any) => r.value);
+      expect(resetQuery.set).toHaveBeenCalledWith({ isCurrent: false });
+      expect(flagQuery.set).toHaveBeenCalledWith({ isCurrent: true, updateDate: expect.any(Date) });
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'SUCCESS',
+          description: 'Switched active tenant to "Acme"',
+          entityId: 't1',
+          idTenant: 't1',
+          actorId: 'dev-1',
+        }),
+      );
+    });
     
