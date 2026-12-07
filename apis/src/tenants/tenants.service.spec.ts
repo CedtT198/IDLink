@@ -85,4 +85,15 @@ describe('TenantsService', () => {
       expect(itemsQuery.offset).toHaveBeenCalledWith(10);
     });
 
+    it('defaults to page 1 and a limit of 20', async () => {
+      const itemsQuery = resolving([]);
+      devTenants.findTenantIdsByDeveloper.mockResolvedValue(['t1']);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(resolving([{ count: '0' }]));
+
+      await expect(service.findAllForActor(developer)).resolves.toMatchObject({ page: 1, limit: 20, total: 0 });
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(0);
+    });
+
     
