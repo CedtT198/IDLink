@@ -235,4 +235,13 @@ describe('TenantsService', () => {
     });
   });
 
+  describe('findAllEnvironment', () => {
+    it('returns every environment', async () => {
+      const environments = [{ idEnvironment: 'e1', name: 'dev' }, { idEnvironment: 'e2', name: 'prod' }];
+      db.select.mockReturnValueOnce(resolving(environments));
+
+      await expect(service.findAllEnvironment()).resolves.toEqual(environments);
+    });
+  });
+
   
