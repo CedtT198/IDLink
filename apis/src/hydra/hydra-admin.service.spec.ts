@@ -355,4 +355,29 @@ describe('HydraAdminService', () => {
     });
   });
 
+
+  describe('refreshToken', () => {
+    it('refreshes on the token endpoint with client basic auth and returns the tokens', async () => {
+      const tokens = { access_token: 'at2', refresh_token: 'rt2', id_token: 'it2', expires_in: 3600, token_type: 'bearer' };
+      const post = jest.spyOn(axios, 'post').mockResolvedValue({ data: tokens } as any);
+
+      await expect(service.refreshToken('rt-1')).resolves.toEqual(tokens);
+
+      expect(post).toHaveBeenCalledWith('http://hydra:4444/oauth2/token', expect.any(URLSearchParams), {
+        auth: basicAuth,
+        headers: formHeaders,
+      });
+      expect(Object.fromEntries(post.mock.calls[0][1] as URLSearchParams)).toEqual({
+        grant_type: 'refresh_token',
+        refresh_token: 'rt-1',
+      });
+    });
+
+    it('maps any token endpoint failure to UnauthorizedException', async () => {
+      jest.spyOn(axios, 'post').mockRejectedValue(new Error('token_inactive'));
+
+      await expect(service.refreshToken('expired')).rejects.toThrow(UnauthorizedException);
+    });
+  });
+
   
