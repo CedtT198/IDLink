@@ -208,4 +208,41 @@ describe('HydraAdminService', () => {
     });
   });
 
-  
+
+  describe('consent requests', () => {
+    it('fetches the consent request for a challenge', async () => {
+      const consentRequest = { challenge: 'c1', skip: false, subject: 'user-1', requested_scope: ['openid'] };
+      fetchMock.mockResolvedValue(ok(consentRequest));
+
+      await expect(service.getConsentRequest('c1')).resolves.toEqual(consentRequest);
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/consent?challenge=c1');
+      expect(init.method).toBe('GET');
+    });
+
+    it('accepts a consent with empty claims by default', async () => {
+      await service.acceptConsentRequest('c1', ['openid', 'offline']);
+
+      const { url, init, json } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/consent/accept?challenge=c1');
+      expect(init.method).toBe('PUT');
+      expect(json()).toEqual({
+        grant_scope: ['openid', 'offline'],
+        grant_access_token_audience: [],
+        remember: true,
+        remember_for: 3600,
+        session: { id_token: {}, access_token: {} },
+      });
+    });
+
+    it('puts the given claims in the id token and access token sessions', async () => {
+      await service.acceptConsentRequest('c1', ['openid'], { email: 'a@b.test' }, { roles: ['admin'] });
+
+      expect(lastRequest().json().session).toEqual({
+        id_token: { email: 'a@b.test' },
+        access_token: { roles: ['admin'] },
+      });
+    });
+
+    
