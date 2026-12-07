@@ -256,4 +256,28 @@ describe('HydraAdminService', () => {
     });
   });
 
+
+  describe('logout requests', () => {
+    it('fetches the logout request for a challenge', async () => {
+      fetchMock.mockResolvedValue(ok({ challenge: 'c1', subject: 'user-1' }));
+
+      await expect(service.getLogoutRequest('c1')).resolves.toEqual({ challenge: 'c1', subject: 'user-1' });
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/logout?challenge=c1');
+      expect(init.method).toBe('GET');
+    });
+
+    it('accepts a logout request and returns the redirect', async () => {
+      fetchMock.mockResolvedValue(ok({ redirect_to: 'http://app.test/bye' }));
+
+      await expect(service.acceptLogoutRequest('c1')).resolves.toEqual({ redirect_to: 'http://app.test/bye' });
+
+      const { url, init } = lastRequest();
+      expect(url).toBe('http://hydra:4445/admin/oauth2/auth/requests/logout/accept?challenge=c1');
+      expect(init.method).toBe('PUT');
+      expect(init.body).toBeUndefined();
+    });
+  });
+
   
