@@ -127,4 +127,21 @@ describe('TenantsService', () => {
     });
   });
 
-  
+  describe('setCurrent', () => {
+    it('logs a failure and throws NotFoundException when the tenant is not linked to the developer', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.setCurrent('t-foreign', 'dev-1')).rejects.toThrow(NotFoundException);
+
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          entityType: 'tenants',
+          entityId: 't-foreign',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        }),
+      );
+    });
+    
