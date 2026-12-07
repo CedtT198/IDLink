@@ -413,4 +413,54 @@ describe('TenantsService', () => {
     it.todo('throws NotFoundException when the tenant does not exist');
   });
 
-  
+
+  describe('delete', () => {
+    it('deletes the tenant and logs its name', async () => {
+      const deleteQuery = resolving(undefined);
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1', name: 'Acme' }]));
+      db.delete.mockReturnValueOnce(deleteQuery);
+
+      await expect(service.delete('t1', developer)).resolves.toBeUndefined();
+
+      expect(db.delete).toHaveBeenCalledTimes(1);
+      expect(deleteQuery.where).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'SUCCESS',
+          description: 'Deleted tenant "Acme"',
+          entityId: 't1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        }),
+      );
+    });
+
+    it('falls back to the id in the audit log when the tenant is not found', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await service.delete('t-404', developer);
+
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'SUCCESS', description: 'Deleted tenant "t-404"' }),
+      );
+    });
+
+    it('logs the failure and rethrows without logging a success when the delete fails', async () => {
+      const failure = new Error('foreign key violation');
+      db.select.mockReturnValueOnce(resolving([{ idTenant: 't1', name: 'Acme' }]));
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('t1', developer)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to delete tenant t1',
+          metadata: { error: 'foreign key violation' },
+        }),
+      );
+    });
+  });
+});
