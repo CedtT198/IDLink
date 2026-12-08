@@ -22,5 +22,15 @@ const validPayload = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+describe('PasswordResetService', () => {
+  const dev = { idDeveloper: 'dev-1', email: 'dev@acme.test', firstName: 'Dev', name: 'One' };
+  const originalTtl = process.env.PASSWORD_RESET_TOKEN_TTL;
 
+  let configValues: Record<string, string | undefined>;
+  let config: any;
+  let mail: any;
+  let logs: any;
+  let devService: any;
+  let credentials: any;
+  let sessionStore: any;
 
