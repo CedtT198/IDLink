@@ -8,3 +8,11 @@ const FRONT_URL = 'https://dash.test';
 const NOW = 1_800_000_000_000;
 const DEFAULT_TTL_MS = 3 * 60 * 1000;
 
+/** Builds a token exactly like the service does, so tests can forge variants of it. */
+const base64url = (value: string) => Buffer.from(value).toString('base64url');
+const signature = (body: string, secret = SECRET) => createHmac('sha256', secret).update(body).digest('base64url');
+const makeToken = (payload: unknown, secret = SECRET) => {
+  const body = base64url(JSON.stringify(payload));
+  return `${body}.${signature(body, secret)}`;
+};
+
