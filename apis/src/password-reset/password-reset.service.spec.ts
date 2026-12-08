@@ -104,4 +104,13 @@ describe('requestReset', () => {
       });
     });
 
-    
+    it('signs a token bound to the developer, scoped to password reset, valid for 3 minutes by default', async () => {
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await build().requestReset('dev@acme.test');
+
+      const token = tokenFromEmail();
+      const [body, sig] = token.split('.');
+      expect(sig).toBe(signature(body));
+      expect(payloadOf(token)).toEqual({ sub: 'dev-1', purpose: 'password_reset', exp: NOW + DEFAULT_TTL_MS });
+    });
