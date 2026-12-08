@@ -275,6 +275,12 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).not.toHaveBeenCalled();
     });
 
+    it('propagates a failure to store the new password', async () => {
+      const failure = new Error('db down');
+      credentials.setDevPassword.mockRejectedValue(failure);
+
+      await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).rejects.toBe(failure);
+    });
 
 
 
