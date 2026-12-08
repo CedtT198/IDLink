@@ -111,3 +111,17 @@ describe('MailService', () => {
       expect(sendMail.mock.calls[0][0].text).toBeUndefined();
     });
 
+    it('strips line breaks from the subject to prevent header injection', async () => {
+      await build().send({ to: 'a@b.test', subject: '  Hi\r\nBcc: evil@x.test\n', html: '<p>Hi</p>' });
+
+      expect(sendMail.mock.calls[0][0].subject).toBe('Hi Bcc: evil@x.test');
+    });
+
+    it('lets SMTP failures propagate to the caller', async () => {
+      const failure = new Error('connection refused');
+      sendMail.mockRejectedValue(failure);
+
+      await expect(build().send({ to: 'a@b.test', subject: 'Hello', html: '<p>Hello</p>' })).rejects.toBe(failure);
+    });
+  });
+});
