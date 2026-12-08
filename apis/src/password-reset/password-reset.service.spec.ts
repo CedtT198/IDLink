@@ -65,4 +65,9 @@ const build = () => new PasswordResetService(config, mail, logs, devService, cre
     sessionStore = { client: { set: jest.fn<(...args: any[]) => Promise<string | null>>().mockResolvedValue('OK') } };
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (originalTtl === undefined) delete process.env.PASSWORD_RESET_TOKEN_TTL;
+    else process.env.PASSWORD_RESET_TOKEN_TTL = originalTtl;
+  });
 
