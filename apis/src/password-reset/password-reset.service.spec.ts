@@ -34,3 +34,9 @@ describe('PasswordResetService', () => {
   let credentials: any;
   let sessionStore: any;
 
+const build = () => new PasswordResetService(config, mail, logs, devService, credentials, sessionStore);
+  const serialisedLogs = () => JSON.stringify(logs.record.mock.calls);
+
+
+
+  
