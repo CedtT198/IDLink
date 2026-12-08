@@ -71,4 +71,12 @@ describe('MailService', () => {
       });
     });
 
+    it.each(['false', 'TRUE', '1', 'yes'])('only enables TLS for the exact value "true" (got %p)', (value) => {
+      Object.assign(configValues, { SMTP_HOST: 'smtp.test', SMTP_SECURE: value });
+
+      build();
+
+      expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({ secure: false }));
+    });
+  });
 
