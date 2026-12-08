@@ -42,6 +42,15 @@ describe('MailService', () => {
     });
   });
 
+  describe('transport configuration', () => {
+    it('uses port 587, no TLS and no auth by default', () => {
+      configValues.SMTP_HOST = 'smtp.test';
+
+      build();
+
+      expect(createTransport).toHaveBeenCalledWith({ host: 'smtp.test', port: 587, secure: false, auth: undefined });
+      expect(warn).not.toHaveBeenCalled();
+    });
 
 
-  
+
