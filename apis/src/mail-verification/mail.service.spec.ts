@@ -24,4 +24,24 @@ describe('MailService', () => {
     jest.restoreAllMocks();
   });
 
+  describe('without SMTP_HOST', () => {
+    it('creates no transport and warns at startup', () => {
+      build();
+
+      expect(createTransport).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith('SMTP_HOST is not set: emails cannot be sent.');
+    });
+
+    it('refuses to send instead of silently dropping the email', async () => {
+      const service = build();
+
+      await expect(service.send({ to: 'a@b.test', subject: 'Hi', html: '<p>Hi</p>' })).rejects.toThrow(
+        'SMTP is not configured (missing SMTP_HOST).',
+      );
+      expect(sendMail).not.toHaveBeenCalled();
+    });
+  });
+
+
+
   
