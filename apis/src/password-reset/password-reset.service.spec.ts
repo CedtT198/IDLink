@@ -223,6 +223,13 @@ describe('requestReset', () => {
       expect(calls).toEqual(['mark-used', 'set-password']);
     });
 
+    it('rounds the used-marker TTL up and keeps it at 1 second minimum, even on the expiry boundary', async () => {
+      await build().resetPassword(makeToken(validPayload({ exp: NOW + 200 })), 'new-pw');
+      await build().resetPassword(makeToken(validPayload({ exp: NOW })), 'new-pw'); // exp === now is still valid
+
+      expect(sessionStore.client.set.mock.calls[0].slice(1)).toEqual(['1', 'EX', 1, 'NX']);
+      expect(sessionStore.client.set.mock.calls[1].slice(1)).toEqual(['1', 'EX', 1, 'NX']);
+    });
 
 
 
