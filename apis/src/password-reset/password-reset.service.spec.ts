@@ -205,6 +205,23 @@ describe('requestReset', () => {
       await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).resolves.toBe('http://localhost:5173/login');
     });
 
+    it('marks the token as used for its remaining lifetime before changing the password', async () => {
+      const token = makeToken(validPayload({ exp: NOW + 60_000 }));
+      const calls: string[] = [];
+      sessionStore.client.set.mockImplementation(async () => {
+        calls.push('mark-used');
+        return 'OK';
+      });
+      credentials.setDevPassword.mockImplementation(async () => {
+        calls.push('set-password');
+      });
+
+      await build().resetPassword(token, 'new-pw');
+
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+      expect(sessionStore.client.set).toHaveBeenCalledWith(`pwreset-used:${tokenHash}`, '1', 'EX', 60, 'NX');
+      expect(calls).toEqual(['mark-used', 'set-password']);
+    });
 
 
 
