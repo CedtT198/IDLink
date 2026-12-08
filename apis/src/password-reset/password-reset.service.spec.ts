@@ -167,5 +167,20 @@ describe('requestReset', () => {
       });
     });
 
+    it('sends nothing and logs a failure when the signing secret is missing', async () => {
+      delete configValues.EMAIL_VERIFICATION_SECRET;
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await expect(build().requestReset('dev@acme.test')).resolves.toBeUndefined();
+
+      expect(mail.send).not.toHaveBeenCalled();
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          metadata: { error: expect.stringContaining('EMAIL_VERIFICATION_SECRET') },
+        }),
+      );
+    });
+  });
 
 
