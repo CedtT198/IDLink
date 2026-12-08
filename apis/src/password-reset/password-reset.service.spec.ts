@@ -44,5 +44,25 @@ const build = () => new PasswordResetService(config, mail, logs, devService, cre
   };
   const payloadOf = (token: string) => JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString());
 
-  
+  beforeEach(() => {
+    delete process.env.PASSWORD_RESET_TOKEN_TTL;
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    configValues = { EMAIL_VERIFICATION_SECRET: SECRET, DASHBOARD_FRONT_URL: FRONT_URL };
+    config = {
+      get: jest.fn((key: string) => configValues[key]),
+      getOrThrow: jest.fn((key: string) => {
+        if (configValues[key] === undefined) throw new Error(`Configuration key "${key}" does not exist`);
+        return configValues[key];
+      }),
+    };
+    mail = { send: jest.fn<(options: any) => Promise<void>>().mockResolvedValue(undefined) };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    devService = { findByEmail: jest.fn<(email: string) => Promise<any>>() };
+    credentials = { setDevPassword: jest.fn<(id: string, password: string) => Promise<void>>().mockResolvedValue(undefined) };
+    sessionStore = { client: { set: jest.fn<(...args: any[]) => Promise<string | null>>().mockResolvedValue('OK') } };
+  });
+
 
