@@ -34,10 +34,10 @@ describe('PasswordResetService', () => {
   let credentials: any;
   let sessionStore: any;
 
-const build = () => new PasswordResetService(config, mail, logs, devService, credentials, sessionStore);
+  const build = () => new PasswordResetService(config, mail, logs, devService, credentials, sessionStore);
   const serialisedLogs = () => JSON.stringify(logs.record.mock.calls);
 
-/** The reset token embedded in the link of the first email that was sent. */
+  /** The reset token embedded in the link of the first email that was sent. */
   const tokenFromEmail = () => {
     const { text } = mail.send.mock.calls[0][0];
     return decodeURIComponent(/reset-password\?token=(\S+)/.exec(text)![1]);
@@ -71,7 +71,7 @@ const build = () => new PasswordResetService(config, mail, logs, devService, cre
     else process.env.PASSWORD_RESET_TOKEN_TTL = originalTtl;
   });
 
-describe('requestReset', () => {
+  describe('requestReset', () => {
     it('does nothing and reveals nothing when the email is unknown', async () => {
       devService.findByEmail.mockResolvedValue(null);
 
@@ -335,7 +335,3 @@ describe('requestReset', () => {
     });
   });
 });
-
-
-
-
