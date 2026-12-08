@@ -140,3 +140,15 @@ describe('requestReset', () => {
 
       expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'anon@acme.test' }));
     });
+
+    it('does not write the token into the audit log', async () => {
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await build().requestReset('dev@acme.test');
+
+      expect(serialisedLogs()).not.toContain(tokenFromEmail());
+    });
+
+
+
+
