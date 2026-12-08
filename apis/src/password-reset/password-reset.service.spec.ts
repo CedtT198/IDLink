@@ -183,4 +183,18 @@ describe('requestReset', () => {
     });
   });
 
+  describe('resetPassword', () => {
+    /** Rejection must leave everything untouched: no token burned, no password changed. */
+    const expectRejected = async (attempt: Promise<unknown>, message: string) => {
+      await expect(attempt).rejects.toThrow(message);
+      expect(sessionStore.client.set).not.toHaveBeenCalled();
+      expect(credentials.setDevPassword).not.toHaveBeenCalled();
+    };
+
+
+
+
+
+
+    
 
