@@ -97,5 +97,12 @@ describe('MailService', () => {
       });
     });
 
+    it('uses MAIL_FROM as sender when configured', async () => {
+      configValues.MAIL_FROM = '"Acme" <hello@acme.test>';
+
+      await build().send({ to: 'a@b.test', subject: 'Hello', html: '<p>Hello</p>' });
+
+      expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ from: '"Acme" <hello@acme.test>' }));
+    });
 
 
