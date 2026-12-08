@@ -15,4 +15,12 @@ const makeToken = (payload: unknown, secret = SECRET) => {
   const body = base64url(JSON.stringify(payload));
   return `${body}.${signature(body, secret)}`;
 };
+const validPayload = (overrides: Record<string, unknown> = {}) => ({
+  sub: 'dev-1',
+  purpose: 'password_reset',
+  exp: NOW + 60_000,
+  ...overrides,
+});
+
+
 
