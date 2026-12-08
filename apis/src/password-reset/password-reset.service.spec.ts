@@ -282,6 +282,15 @@ describe('requestReset', () => {
       await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).rejects.toBe(failure);
     });
 
+    it.each([undefined, null, '', 'no-dot', 'a.b.c', '.signature', 'body.'])('rejects the malformed token %p', async (token) => {
+      await expectRejected(build().resetPassword(token as any, 'new-pw'), 'Malformed token.');
+    });
+
+    it('rejects a token signed with another secret', async () => {
+      const token = makeToken(validPayload(), 'some-other-secret');
+
+      await expectRejected(build().resetPassword(token, 'new-pw'), 'Invalid token signature.');
+    });
 
 
 
