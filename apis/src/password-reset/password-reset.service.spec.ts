@@ -191,10 +191,17 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).not.toHaveBeenCalled();
     };
 
+    it('sets the new password for the token subject and returns the login URL', async () => {
+      const token = makeToken(validPayload());
+
+      await expect(build().resetPassword(token, 'new-pw')).resolves.toBe(`${FRONT_URL}/login`);
+
+      expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'new-pw');
+    });
 
 
 
 
 
-    
+
 
