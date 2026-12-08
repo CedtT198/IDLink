@@ -80,4 +80,28 @@ describe('requestReset', () => {
       expect(mail.send).not.toHaveBeenCalled();
       expect(logs.record).not.toHaveBeenCalled();
     });
+
+    it('emails a reset link to the developer and logs a success', async () => {
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await expect(build().requestReset('dev@acme.test')).resolves.toBeUndefined();
+
+      expect(devService.findByEmail).toHaveBeenCalledWith('dev@acme.test');
+      expect(mail.send).toHaveBeenCalledTimes(1);
+      const email = mail.send.mock.calls[0][0];
+      expect(email.to).toBe('dev@acme.test');
+      expect(email.subject).toBe(DEFAULT_PASSWORD_RESET_EMAIL_TEMPLATE.content.subject);
+      expect(email.html).toContain(`${FRONT_URL}/reset-password?token=`);
+      expect(email.text).toContain(`${FRONT_URL}/reset-password?token=`);
+      expect(email.text).toContain('dev@acme.test');
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'SYSTEM',
+        description: 'Sent password reset email to "dev@acme.test"',
+        entityType: 'developers',
+        entityId: 'dev-1',
+        idDeveloper: 'dev-1',
+      });
+    });
+
     
