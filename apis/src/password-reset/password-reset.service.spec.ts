@@ -231,6 +231,13 @@ describe('requestReset', () => {
       expect(sessionStore.client.set.mock.calls[1].slice(1)).toEqual(['1', 'EX', 1, 'NX']);
     });
 
+    it('rejects a link that was already used and does not change the password', async () => {
+      sessionStore.client.set.mockResolvedValue(null); // NX: key already exists
+
+      await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).rejects.toThrow('already been used');
+
+      expect(credentials.setDevPassword).not.toHaveBeenCalled();
+    });
 
 
 
