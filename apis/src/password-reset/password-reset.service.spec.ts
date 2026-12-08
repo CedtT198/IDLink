@@ -37,6 +37,12 @@ describe('PasswordResetService', () => {
 const build = () => new PasswordResetService(config, mail, logs, devService, credentials, sessionStore);
   const serialisedLogs = () => JSON.stringify(logs.record.mock.calls);
 
-
+/** The reset token embedded in the link of the first email that was sent. */
+  const tokenFromEmail = () => {
+    const { text } = mail.send.mock.calls[0][0];
+    return decodeURIComponent(/reset-password\?token=(\S+)/.exec(text)![1]);
+  };
+  const payloadOf = (token: string) => JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString());
 
   
+
