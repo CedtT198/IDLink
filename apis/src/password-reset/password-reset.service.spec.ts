@@ -239,5 +239,21 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).not.toHaveBeenCalled();
     });
 
+    it('accepts a token only once (replay protection)', async () => {
+      const used = new Set<string>();
+      sessionStore.client.set.mockImplementation(async (key: string) => {
+        if (used.has(key)) return null;
+        used.add(key);
+        return 'OK';
+      });
+      const token = makeToken(validPayload());
+      const service = build();
+
+      await expect(service.resetPassword(token, 'first-pw')).resolves.toBe(`${FRONT_URL}/login`);
+      await expect(service.resetPassword(token, 'second-pw')).rejects.toThrow('already been used');
+
+      expect(credentials.setDevPassword).toHaveBeenCalledTimes(1);
+      expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'first-pw');
+    });
 
 
