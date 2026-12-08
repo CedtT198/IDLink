@@ -80,3 +80,22 @@ describe('MailService', () => {
     });
   });
 
+  describe('send', () => {
+    beforeEach(() => {
+      configValues.SMTP_HOST = 'smtp.test';
+    });
+
+    it('sends the message from the default sender', async () => {
+      await build().send({ to: 'a@b.test', subject: 'Hello', html: '<p>Hello</p>', text: 'Hello' });
+
+      expect(sendMail).toHaveBeenCalledWith({
+        from: DEFAULT_FROM,
+        to: 'a@b.test',
+        subject: 'Hello',
+        html: '<p>Hello</p>',
+        text: 'Hello',
+      });
+    });
+
+
+
