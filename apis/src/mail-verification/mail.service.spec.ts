@@ -105,4 +105,9 @@ describe('MailService', () => {
       expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ from: '"Acme" <hello@acme.test>' }));
     });
 
+    it('allows the plain-text part to be omitted', async () => {
+      await build().send({ to: 'a@b.test', subject: 'Hello', html: '<p>Hello</p>' });
+
+      expect(sendMail.mock.calls[0][0].text).toBeUndefined();
+    });
 
