@@ -133,4 +133,10 @@ describe('requestReset', () => {
       expect(mail.send.mock.calls[0][0].text).toContain('http://localhost:5173/reset-password?token=');
     });
 
-    
+    it('still sends the email for a developer without first name or name', async () => {
+      devService.findByEmail.mockResolvedValue({ idDeveloper: 'dev-2', email: 'anon@acme.test', firstName: null, name: null });
+
+      await build().requestReset('anon@acme.test');
+
+      expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'anon@acme.test' }));
+    });
