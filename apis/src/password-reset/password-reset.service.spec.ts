@@ -149,6 +149,23 @@ describe('requestReset', () => {
       expect(serialisedLogs()).not.toContain(tokenFromEmail());
     });
 
+    it('swallows a mail failure (same outcome as for an unknown email) and logs it', async () => {
+      devService.findByEmail.mockResolvedValue(dev);
+      mail.send.mockRejectedValue(new Error('SMTP down'));
+
+      await expect(build().requestReset('dev@acme.test')).resolves.toBeUndefined();
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'SYSTEM',
+        description: 'Failed to send password reset email to "dev@acme.test"',
+        entityType: 'developers',
+        entityId: 'dev-1',
+        idDeveloper: 'dev-1',
+        metadata: { error: 'SMTP down' },
+      });
+    });
 
 
 
