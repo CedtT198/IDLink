@@ -123,3 +123,14 @@ describe('requestReset', () => {
 
       expect(payloadOf(tokenFromEmail()).exp).toBe(NOW + 10 * 60 * 1000);
     });
+
+    it('falls back to the local dashboard URL when DASHBOARD_FRONT_URL is not configured', async () => {
+      delete configValues.DASHBOARD_FRONT_URL;
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await build().requestReset('dev@acme.test');
+
+      expect(mail.send.mock.calls[0][0].text).toContain('http://localhost:5173/reset-password?token=');
+    });
+
+    
