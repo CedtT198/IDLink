@@ -305,8 +305,13 @@ describe('requestReset', () => {
       await expectRejected(build().resetPassword(`${forgedBody}.${validSignature}`, 'new-pw'), 'Invalid token signature.');
     });
 
+    it('rejects a correctly signed token meant for another purpose (e.g. email verification)', async () => {
+      const token = makeToken(validPayload({ purpose: 'email_verification' }));
+
+      await expectRejected(build().resetPassword(token, 'new-pw'), 'Wrong token purpose.');
+    });
 
 
-    
+
 
 
