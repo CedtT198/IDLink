@@ -52,5 +52,23 @@ describe('MailService', () => {
       expect(warn).not.toHaveBeenCalled();
     });
 
+    it('applies the configured port, TLS flag and credentials', () => {
+      Object.assign(configValues, {
+        SMTP_HOST: 'smtp.test',
+        SMTP_PORT: '465',
+        SMTP_SECURE: 'true',
+        SMTP_USER: 'mailer',
+        SMTP_PASS: 'mailer-pass',
+      });
+
+      build();
+
+      expect(createTransport).toHaveBeenCalledWith({
+        host: 'smtp.test',
+        port: 465,
+        secure: true,
+        auth: { user: 'mailer', pass: 'mailer-pass' },
+      });
+    });
 
 
