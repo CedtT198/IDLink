@@ -71,3 +71,13 @@ const build = () => new PasswordResetService(config, mail, logs, devService, cre
     else process.env.PASSWORD_RESET_TOKEN_TTL = originalTtl;
   });
 
+describe('requestReset', () => {
+    it('does nothing and reveals nothing when the email is unknown', async () => {
+      devService.findByEmail.mockResolvedValue(null);
+
+      await expect(build().requestReset('ghost@acme.test')).resolves.toBeUndefined();
+
+      expect(mail.send).not.toHaveBeenCalled();
+      expect(logs.record).not.toHaveBeenCalled();
+    });
+    
