@@ -292,5 +292,21 @@ describe('requestReset', () => {
       await expectRejected(build().resetPassword(token, 'new-pw'), 'Invalid token signature.');
     });
 
+    it('rejects a token whose signature has the wrong length', async () => {
+      const token = `${base64url(JSON.stringify(validPayload()))}.abc`;
+
+      await expectRejected(build().resetPassword(token, 'new-pw'), 'Invalid token signature.');
+    });
+
+    it('rejects a token whose payload was tampered with after signing', async () => {
+      const [, validSignature] = makeToken(validPayload()).split('.');
+      const forgedBody = base64url(JSON.stringify(validPayload({ sub: 'attacker' })));
+
+      await expectRejected(build().resetPassword(`${forgedBody}.${validSignature}`, 'new-pw'), 'Invalid token signature.');
+    });
+
+
+
+    
 
 
