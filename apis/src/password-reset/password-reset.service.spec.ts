@@ -114,3 +114,12 @@ describe('requestReset', () => {
       expect(sig).toBe(signature(body));
       expect(payloadOf(token)).toEqual({ sub: 'dev-1', purpose: 'password_reset', exp: NOW + DEFAULT_TTL_MS });
     });
+
+    it('honours PASSWORD_RESET_TOKEN_TTL (in minutes)', async () => {
+      process.env.PASSWORD_RESET_TOKEN_TTL = '10';
+      devService.findByEmail.mockResolvedValue(dev);
+
+      await build().requestReset('dev@acme.test');
+
+      expect(payloadOf(tokenFromEmail()).exp).toBe(NOW + 10 * 60 * 1000);
+    });
