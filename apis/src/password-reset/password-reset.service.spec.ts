@@ -199,6 +199,11 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'new-pw');
     });
 
+    it('falls back to the local dashboard URL when DASHBOARD_FRONT_URL is not configured', async () => {
+      delete configValues.DASHBOARD_FRONT_URL;
+
+      await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).resolves.toBe('http://localhost:5173/login');
+    });
 
 
 
