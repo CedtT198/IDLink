@@ -266,8 +266,16 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'new-pw');
     });
 
+    it('fails closed when Redis is unavailable', async () => {
+      const failure = new Error('redis down');
+      sessionStore.client.set.mockRejectedValue(failure);
+
+      await expect(build().resetPassword(makeToken(validPayload()), 'new-pw')).rejects.toBe(failure);
+
+      expect(credentials.setDevPassword).not.toHaveBeenCalled();
+    });
 
 
 
-    
+
 
