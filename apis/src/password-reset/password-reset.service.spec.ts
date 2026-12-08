@@ -256,4 +256,18 @@ describe('requestReset', () => {
       expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'first-pw');
     });
 
+    it('accepts the token produced by requestReset (sign and verify agree)', async () => {
+      devService.findByEmail.mockResolvedValue(dev);
+      const service = build();
+      await service.requestReset('dev@acme.test');
+
+      await expect(service.resetPassword(tokenFromEmail(), 'new-pw')).resolves.toBe(`${FRONT_URL}/login`);
+
+      expect(credentials.setDevPassword).toHaveBeenCalledWith('dev-1', 'new-pw');
+    });
+
+
+
+
+    
 
