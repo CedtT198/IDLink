@@ -311,6 +311,30 @@ describe('requestReset', () => {
       await expectRejected(build().resetPassword(token, 'new-pw'), 'Wrong token purpose.');
     });
 
+    it.each([
+      ['a numeric subject', { sub: 123 }],
+      ['a missing subject', { sub: undefined }],
+      ['a string expiry', { exp: String(NOW + 60_000) }],
+      ['a missing expiry', { exp: undefined }],
+    ])('rejects a correctly signed token with %s', async (_label, overrides) => {
+      const token = makeToken(validPayload(overrides));
+
+      await expectRejected(build().resetPassword(token, 'new-pw'), 'Invalid token payload.');
+    });
+
+    it('rejects an expired token', async () => {
+      const token = makeToken(validPayload({ exp: NOW - 1 }));
+
+      await expectRejected(build().resetPassword(token, 'new-pw'), 'Link expired');
+    });
+
+    it('rejects when the signing secret is missing', async () => {
+      delete configValues.EMAIL_VERIFICATION_SECRET;
+
+      await expectRejected(build().resetPassword(makeToken(validPayload()), 'new-pw'), 'EMAIL_VERIFICATION_SECRET');
+    });
+  });
+});
 
 
 
