@@ -316,4 +316,19 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
+
+    it('throws NotFoundException and logs it when the developer has no connection for that provider', async () => {
+      db.select.mockReturnValueOnce(resolving([google, github]));
+
+      await expect(service.unlink(actor, 'azure-ad')).rejects.toThrow(NotFoundException);
+
+      expect(db.delete).not.toHaveBeenCalled();
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to delete connection for developer dev-1: no connection for provider azure-ad.',
+        }),
+      );
+    });
+
     
