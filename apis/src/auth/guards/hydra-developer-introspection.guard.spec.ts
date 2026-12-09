@@ -39,4 +39,22 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     guard = moduleRef.get(HydraDeveloperIntrospectionGuard);
   });
 
+
+  it('lets an active developer token through and attaches the user to the request', async () => {
+    developerHydra.introspectToken.mockResolvedValue(activeToken);
+    const request = requestWith('Bearer tok-1');
+
+    await expect(guard.canActivate(ctx(request))).resolves.toBe(true);
+
+    expect(developerHydra.introspectToken).toHaveBeenCalledWith('tok-1');
+    expect(request.user).toEqual({
+      idUser: 'dev-1',
+      scope: 'openid offline',
+      roles: ['admin'],
+      identityType: 'developer',
+      idTenant: 'tenant-1',
+      clientId: 'dashboard',
+    });
+  });
+
   
