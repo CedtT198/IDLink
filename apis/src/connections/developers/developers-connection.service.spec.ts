@@ -1,16 +1,14 @@
-
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { developersConnection } from '../../database/schemas';
 import { DevelopersConnectionService } from './developers-connection.service';
- 
+
 /**
  * Fake Drizzle query builder: every chained method returns the same object and
  * awaiting it settles with the given result (or error), like a real query.
  */
 const CHAIN_METHODS = ['from', 'where', 'values', 'onConflictDoUpdate', 'returning', 'set'];
-
 
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
@@ -19,7 +17,6 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
-
 
 describe('DevelopersConnectionService', () => {
   const dialect = new PgDialect();
@@ -45,7 +42,6 @@ describe('DevelopersConnectionService', () => {
   let logs: any;
   let service: DevelopersConnectionService;
 
-
   beforeEach(() => {
     db = { select: jest.fn(), insert: jest.fn(), update: jest.fn(), delete: jest.fn() };
     devService = {
@@ -57,7 +53,6 @@ describe('DevelopersConnectionService', () => {
     logs = { record: jest.fn(() => Promise.resolve()) };
     service = new DevelopersConnectionService(db, devService, rolesService, logs);
   });
-
 
   describe('findOrCreateDeveloperConnection', () => {
     describe('when the provider identity is already linked', () => {
@@ -108,7 +103,6 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-
     describe('when the provider identity is not linked yet', () => {
       beforeEach(() => {
         db.select.mockReturnValueOnce(resolving([])); // findByProvider: nothing
@@ -152,7 +146,6 @@ describe('DevelopersConnectionService', () => {
         });
       });
 
-
       it('creates the developer from the provider profile when the email is unknown, then links it', async () => {
         const created = { idDeveloper: 'dev-2', email: 'jane@acme.test' };
         const insertQuery = resolving([{ ...connection, idConnection: 'conn-2', idDeveloper: 'dev-2' }]);
@@ -175,7 +168,6 @@ describe('DevelopersConnectionService', () => {
         );
       });
 
-
       it('carries the provider emailVerified flag over to the new developer', async () => {
         db.insert.mockReturnValueOnce(resolving([connection]));
         devService.findByEmail.mockResolvedValue(null);
@@ -197,7 +189,6 @@ describe('DevelopersConnectionService', () => {
         expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'AUTH' }));
       });
     });
-
 
     /**
      * Real defects found while writing these tests. `it.failing` passes while the defect exists and
@@ -234,7 +225,6 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
-
   describe('link', () => {
     const dto: any = { idDeveloper: 'dev-1', provider: 'google', providerId: 'google-sub-1', emailAtProvider: 'jane@acme.test' };
 
@@ -260,7 +250,6 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-
     it('logs a failure attributed to the actor and rethrows when the insert fails', async () => {
       const failure = new Error('duplicate key');
       db.insert.mockReturnValueOnce(rejecting(failure));
@@ -280,7 +269,6 @@ describe('DevelopersConnectionService', () => {
       });
     });
   });
-
 
   describe('unlink', () => {
     const google = { idConnection: 'conn-g', idDeveloper: 'dev-1', provider: 'google' };
@@ -316,7 +304,6 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-
     it('throws NotFoundException and logs it when the developer has no connection for that provider', async () => {
       db.select.mockReturnValueOnce(resolving([google, github]));
 
@@ -330,7 +317,6 @@ describe('DevelopersConnectionService', () => {
         }),
       );
     });
-
 
     it('deletes the connection of that developer and provider and logs a success', async () => {
       const deleteQuery = resolving(undefined);
@@ -353,7 +339,6 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
-
   describe('findByProvider', () => {
     it('returns the connection matching the provider and provider id', async () => {
       const selectQuery = resolving([connection]);
@@ -371,7 +356,6 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
-
   describe('findAllByIdDev', () => {
     it('returns every connection of the developer', async () => {
       const rows = [connection, { ...connection, idConnection: 'conn-2', provider: 'github' }];
@@ -383,7 +367,6 @@ describe('DevelopersConnectionService', () => {
       expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['dev-1']);
     });
   });
-
 
   describe('updateLastUsedDate', () => {
     it('stamps lastUsedAt on the given connection only', async () => {
@@ -397,7 +380,6 @@ describe('DevelopersConnectionService', () => {
       expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
     });
   });
-
 
   describe('delete', () => {
     it('deletes the connection and logs a success attributed to the actor', async () => {
@@ -419,7 +401,6 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-
     it('logs the failure and rethrows when the delete fails', async () => {
       const failure = new Error('foreign key violation');
       db.delete.mockReturnValueOnce(rejecting(failure));
@@ -437,4 +418,3 @@ describe('DevelopersConnectionService', () => {
     });
   });
 });
-
