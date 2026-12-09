@@ -152,4 +152,27 @@ describe('DevelopersConnectionService', () => {
         });
       });
 
+
+      it('creates the developer from the provider profile when the email is unknown, then links it', async () => {
+        const created = { idDeveloper: 'dev-2', email: 'jane@acme.test' };
+        const insertQuery = resolving([{ ...connection, idConnection: 'conn-2', idDeveloper: 'dev-2' }]);
+        db.insert.mockReturnValueOnce(insertQuery);
+        devService.findByEmail.mockResolvedValue(null); // what DevelopersService.findByEmail returns when nobody matches
+        devService.create.mockResolvedValue(created);
+
+        await expect(service.findOrCreateDeveloperConnection(profile, 'tenant-1')).resolves.toBe(created);
+
+        expect(devService.create).toHaveBeenCalledWith({
+          email: 'jane@acme.test',
+          emailVerified: true,
+          name: 'Doe',
+          firstName: 'Jane',
+          avatarUrl: 'https://img.test/jane.png',
+        });
+        expect(insertQuery.values).toHaveBeenCalledWith(expect.objectContaining({ idDeveloper: 'dev-2', provider: 'google' }));
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'AUTH', entityId: 'dev-2', actorId: 'dev-2', idTenant: 'tenant-1' }),
+        );
+      });
+
       
