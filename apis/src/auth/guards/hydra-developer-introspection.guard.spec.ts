@@ -79,4 +79,14 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
+
+  it.each([
+    ['no Authorization header', undefined],
+    ['a non-bearer scheme', 'Basic dXNlcjpwdw=='],
+  ])('rejects %s without contacting Hydra', async (_label, authorization) => {
+    await expect(guard.canActivate(ctx(requestWith(authorization)))).rejects.toThrow('Token missing.');
+
+    expect(developerHydra.introspectToken).not.toHaveBeenCalled();
+  });
+
   
