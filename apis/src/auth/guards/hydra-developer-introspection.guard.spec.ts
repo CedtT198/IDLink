@@ -8,3 +8,20 @@ function ctx(request: any) {
   return { switchToHttp: () => ({ getRequest: () => request }) } as any;
 }
 
+
+describe('HydraDeveloperIntrospectionGuard', () => {
+  const activeToken = {
+    active: true,
+    sub: 'dev-1',
+    scope: 'openid offline',
+    client_id: 'dashboard',
+    ext: { roles: ['admin'], identityType: 'developer', idTenant: 'tenant-1' },
+  };
+
+  let developerHydra: any;
+  let publicHydra: any;
+  let guard: HydraDeveloperIntrospectionGuard;
+
+  const requestWith = (authorization?: string): any => ({ headers: authorization === undefined ? {} : { authorization } });
+
+  
