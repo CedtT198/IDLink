@@ -343,4 +343,118 @@ describe('UsersConnectionService', () => {
       });
     });
 
-    
+
+    it('throws NotFoundException and logs it when the user has no connection for that provider', async () => {
+      db.select.mockReturnValueOnce(resolving([google, github]));
+
+      await expect(service.unlink(actor, 'azure-ad')).rejects.toThrow(NotFoundException);
+
+      expect(db.delete).not.toHaveBeenCalled();
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to delete connection for user user-1: no connection for provider azure-ad.',
+        }),
+      );
+    });
+
+    it('deletes the connection of that user and provider and logs a success', async () => {
+      const deleteQuery = resolving(undefined);
+      db.select.mockReturnValueOnce(resolving([google, github]));
+      db.delete.mockReturnValueOnce(deleteQuery);
+
+      await expect(service.unlink(actor, 'github')).resolves.toBeUndefined();
+
+      expect(db.delete).toHaveBeenCalledWith(usersConnection);
+      expect(render(deleteQuery.where.mock.calls[0][0]).params).toEqual(['user-1', 'github']);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Deleting connection "github" for user "user-1"',
+        entityType: 'users_connection',
+        entityId: 'conn-h',
+        actorType: 'user',
+        actorId: 'user-1',
+      });
+    });
+  });
+
+  describe('findByProvider', () => {
+    it('returns the connection matching the provider and provider id', async () => {
+      const selectQuery = resolving([connection]);
+      db.select.mockReturnValueOnce(selectQuery);
+
+      await expect(service.findByProvider('google', 'google-sub-1')).resolves.toBe(connection);
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['google', 'google-sub-1']);
+    });
+
+    it('returns undefined when there is none', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findByProvider('google', 'unknown')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('findAllByIdUser', () => {
+    it('returns every connection of the user', async () => {
+      const rows = [connection, { ...connection, idConnection: 'conn-2', provider: 'github' }];
+      const selectQuery = resolving(rows);
+      db.select.mockReturnValueOnce(selectQuery);
+
+      await expect(service.findAllByIdUser('user-1')).resolves.toEqual(rows);
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['user-1']);
+    });
+  });
+
+  describe('updateLastUsedDate', () => {
+    it('stamps lastUsedAt on the given connection only', async () => {
+      const updateQuery = resolving(undefined);
+      db.update.mockReturnValueOnce(updateQuery);
+
+      await expect(service.updateLastUsedDate('conn-1')).resolves.toBeUndefined();
+
+      expect(db.update).toHaveBeenCalledWith(usersConnection);
+      expect(updateQuery.set).toHaveBeenCalledWith({ lastUsedAt: expect.any(Date) });
+      expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+    });
+  });
+
+  describe('delete', () => {
+    it('deletes the connection and logs a success attributed to the actor', async () => {
+      const deleteQuery = resolving(undefined);
+      db.delete.mockReturnValueOnce(deleteQuery);
+
+      await expect(service.delete('conn-1', actor)).resolves.toBeUndefined();
+
+      expect(db.delete).toHaveBeenCalledWith(usersConnection);
+      expect(render(deleteQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Deleted connection conn-1',
+        entityType: 'users_connection',
+        entityId: 'conn-1',
+        actorType: 'user',
+        actorId: 'user-1',
+      });
+    });
+
+    it('logs the failure and rethrows when the delete fails', async () => {
+      const failure = new Error('foreign key violation');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('conn-1', actor)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to delete connection conn-1',
+          metadata: { error: 'foreign key violation' },
+        }),
+      );
+    });
+  });
+});
