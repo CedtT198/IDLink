@@ -99,4 +99,14 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
+
+  it('rejects an active token that has no subject', async () => {
+    developerHydra.introspectToken.mockResolvedValue({ active: true });
+    const request = requestWith('Bearer tok-1');
+
+    await expect(guard.canActivate(ctx(request))).rejects.toThrow(UnauthorizedException);
+
+    expect(request.user).toBeUndefined();
+  });
+
   
