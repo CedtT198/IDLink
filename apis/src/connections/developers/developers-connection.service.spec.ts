@@ -20,3 +20,29 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+
+describe('DevelopersConnectionService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const profile: any = {
+    provider: 'google',
+    providerId: 'google-sub-1',
+    email: 'jane@acme.test',
+    emailVerified: true,
+    firstName: 'Jane',
+    lastName: 'Doe',
+    avatarUrl: 'https://img.test/jane.png',
+    rawProfile: { sub: 'google-sub-1' },
+  };
+  const dev = { idDeveloper: 'dev-1', email: 'jane@acme.test' };
+  const connection = { idConnection: 'conn-1', idDeveloper: 'dev-1', provider: 'google', providerId: 'google-sub-1' };
+  const actor: any = { type: 'developer', id: 'dev-1', roles: [] };
+
+  let db: any;
+  let devService: any;
+  let rolesService: any;
+  let logs: any;
+  let service: DevelopersConnectionService;
+
+  
