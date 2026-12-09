@@ -24,4 +24,19 @@ describe('HydraPublicIntrospectionGuard', () => {
 
   const requestWith = (authorization?: string): any => ({ headers: authorization === undefined ? {} : { authorization } });
 
+
+  // Built through the real Nest container so the @Inject() token wiring is part of what is tested.
+  beforeEach(async () => {
+    developerHydra = { introspectToken: jest.fn<(token: string) => Promise<any>>() };
+    publicHydra = { introspectToken: jest.fn<(token: string) => Promise<any>>() };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HydraPublicIntrospectionGuard,
+        { provide: HYDRA_DEVELOPER_SERVICE, useValue: developerHydra },
+        { provide: HYDRA_PUBLIC_SERVICE, useValue: publicHydra },
+      ],
+    }).compile();
+    guard = moduleRef.get(HydraPublicIntrospectionGuard);
+  });
+
   
