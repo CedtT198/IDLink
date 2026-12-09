@@ -216,4 +216,51 @@ describe('UsersConnectionService', () => {
       });
     });
 
-    
+
+    /**
+     * Real defects found while writing these tests. `it.failing` passes while the defect exists and
+     * starts failing once it is fixed: then change `it.failing` into `it`.
+     */
+    describe('known issues', () => {
+      beforeEach(() => {
+        db.select.mockReturnValueOnce(resolving([])); // no linked connection
+      });
+
+      // The "only if the IdP verified the email" guard is commented out in the service: anyone who
+      // controls an IdP account with someone else's unverified email gets linked to that account.
+      it.failing('does not link an unverified provider email to an existing account', async () => {
+        db.insert.mockReturnValue(resolving([connection]));
+        usersService.findByEmailInTenant.mockResolvedValue(user);
+
+        await service.findOrCreateUserConnection({ ...profile, emailVerified: false }, 'tenant-1').catch(() => undefined);
+
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
+      // UsersService.findByEmailInTenant throws NotFoundException when nobody matches, so a first
+      // social login never reaches `usersService.create`.
+      it.failing('creates the account when the email is unknown in the tenant', async () => {
+        const created = { idUser: 'user-2', email: 'jane@acme.test' };
+        db.insert.mockReturnValue(resolving([{ ...connection, idUser: 'user-2' }]));
+        usersService.findByEmailInTenant.mockRejectedValue(new NotFoundException('User not found in this tenant.'));
+        usersService.create.mockResolvedValue(created);
+
+        await expect(service.findOrCreateUserConnection(profile, 'tenant-1')).resolves.toBe(created);
+      });
+
+      // `!user` is evaluated after the user was created, so the "new account" label is unreachable.
+      it.failing('labels the audit entry "new account" when the user was just created', async () => {
+        db.insert.mockReturnValue(resolving([{ ...connection, idUser: 'user-2' }]));
+        usersService.findByEmailInTenant.mockResolvedValue(undefined);
+        usersService.create.mockResolvedValue({ idUser: 'user-2', email: 'jane@acme.test' });
+
+        await service.findOrCreateUserConnection(profile, 'tenant-1');
+
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'AUTH', description: expect.stringContaining('new account') }),
+        );
+      });
+    });
+  });
+
+  
