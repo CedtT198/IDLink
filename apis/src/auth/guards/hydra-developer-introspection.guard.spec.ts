@@ -57,4 +57,14 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     });
   });
 
+
+  it('defaults the roles to an empty list when the token carries none', async () => {
+    developerHydra.introspectToken.mockResolvedValue({ active: true, sub: 'dev-1' });
+    const request = requestWith('Bearer tok-1');
+
+    await guard.canActivate(ctx(request));
+
+    expect(request.user.roles).toEqual([]);
+  });
+
   
