@@ -419,4 +419,22 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-    
+
+    it('logs the failure and rethrows when the delete fails', async () => {
+      const failure = new Error('foreign key violation');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('conn-1', actor)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'FAILURE',
+          description: 'Failed to delete connection conn-1',
+          metadata: { error: 'foreign key violation' },
+        }),
+      );
+    });
+  });
+});
+
