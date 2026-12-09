@@ -66,4 +66,18 @@ describe('UsersConnectionService', () => {
       expect(logs.record).not.toHaveBeenCalled();
     });
 
-    
+
+    describe('when the provider identity is already linked', () => {
+      it('looks the connection up by provider and provider id', async () => {
+        const selectQuery = resolving([connection]);
+        db.select.mockReturnValueOnce(selectQuery);
+        db.update.mockReturnValueOnce(resolving(undefined));
+        usersService.findById.mockResolvedValue(user);
+        usersService.belongsToTenant.mockResolvedValue(true);
+
+        await service.findOrCreateUserConnection(profile, 'tenant-1');
+
+        expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['google', 'google-sub-1']);
+      });
+
+      
