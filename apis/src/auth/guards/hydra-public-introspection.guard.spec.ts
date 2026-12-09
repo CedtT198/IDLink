@@ -108,4 +108,14 @@ describe('HydraPublicIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
-  
+
+  it('fails closed when Hydra is unreachable', async () => {
+    const failure = new Error('connect ECONNREFUSED');
+    publicHydra.introspectToken.mockRejectedValue(failure);
+    const request = requestWith('Bearer tok-1');
+
+    await expect(guard.canActivate(ctx(request))).rejects.toBe(failure);
+
+    expect(request.user).toBeUndefined();
+  });
+});
