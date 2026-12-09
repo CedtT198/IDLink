@@ -260,4 +260,25 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-    
+
+    it('logs a failure attributed to the actor and rethrows when the insert fails', async () => {
+      const failure = new Error('duplicate key');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.link(dto, actor)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed to link "google" connection for developer dev-1',
+        entityType: 'dev_connection',
+        entityId: 'dev-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+        metadata: { error: 'duplicate key' },
+      });
+    });
+  });
+
+  
