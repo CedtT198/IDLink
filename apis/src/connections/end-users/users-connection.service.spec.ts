@@ -263,4 +263,50 @@ describe('UsersConnectionService', () => {
     });
   });
 
+
+  describe('link', () => {
+    const dto: any = { idUser: 'user-1', provider: 'google', providerId: 'google-sub-1', emailAtProvider: 'jane@acme.test' };
+
+    it('upserts the connection on (user, provider), only refreshing lastUsedAt on conflict, and logs a success', async () => {
+      const insertQuery = resolving([connection]);
+      db.insert.mockReturnValueOnce(insertQuery);
+
+      await expect(service.link(dto, actor)).resolves.toBe(connection);
+
+      expect(db.insert).toHaveBeenCalledWith(usersConnection);
+      expect(insertQuery.values).toHaveBeenCalledWith(dto);
+      const [conflict] = insertQuery.onConflictDoUpdate.mock.calls[0];
+      expect(conflict.target).toEqual([usersConnection.idUser, usersConnection.provider]);
+      expect(conflict.set).toEqual({ lastUsedAt: expect.any(Date) });
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Linked "google" connection to user',
+        entityType: 'users_connection',
+        entityId: 'conn-1',
+        actorType: 'user',
+        actorId: 'user-1',
+      });
+    });
+
+    it('logs a failure attributed to the actor and rethrows when the insert fails', async () => {
+      const failure = new Error('duplicate key');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.link(dto, actor)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed to link "google" connection for user user-1',
+        entityType: 'users_connection',
+        entityId: 'user-1',
+        actorType: 'user',
+        actorId: 'user-1',
+        metadata: { error: 'duplicate key' },
+      });
+    });
+  });
+
   
