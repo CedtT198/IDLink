@@ -79,4 +79,23 @@ describe('HydraPublicIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
+
+  it.each([
+    ['no Authorization header', undefined],
+    ['a non-bearer scheme', 'Basic dXNlcjpwdw=='],
+  ])('rejects %s without contacting Hydra', async (_label, authorization) => {
+    await expect(guard.canActivate(ctx(requestWith(authorization)))).rejects.toThrow('Token missing.');
+
+    expect(publicHydra.introspectToken).not.toHaveBeenCalled();
+  });
+
+  it('rejects an inactive (expired or revoked) token and leaves the request anonymous', async () => {
+    publicHydra.introspectToken.mockResolvedValue({ active: false });
+    const request = requestWith('Bearer expired');
+
+    await expect(guard.canActivate(ctx(request))).rejects.toThrow('Invalid token, has expired or revoked.');
+
+    expect(request.user).toBeUndefined();
+  });
+
   
