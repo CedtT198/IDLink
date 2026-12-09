@@ -398,4 +398,25 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
-  
+
+  describe('delete', () => {
+    it('deletes the connection and logs a success attributed to the actor', async () => {
+      const deleteQuery = resolving(undefined);
+      db.delete.mockReturnValueOnce(deleteQuery);
+
+      await expect(service.delete('conn-1', actor)).resolves.toBeUndefined();
+
+      expect(db.delete).toHaveBeenCalledWith(developersConnection);
+      expect(render(deleteQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Deleted connection conn-1',
+        entityType: 'dev_connection',
+        entityId: 'conn-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+      });
+    });
+
+    
