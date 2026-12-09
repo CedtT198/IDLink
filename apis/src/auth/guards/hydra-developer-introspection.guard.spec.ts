@@ -8,7 +8,6 @@ function ctx(request: any) {
   return { switchToHttp: () => ({ getRequest: () => request }) } as any;
 }
 
-
 describe('HydraDeveloperIntrospectionGuard', () => {
   const activeToken = {
     active: true,
@@ -24,7 +23,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
 
   const requestWith = (authorization?: string): any => ({ headers: authorization === undefined ? {} : { authorization } });
 
-
   // Built through the real Nest container so the @Inject() token wiring is part of what is tested.
   beforeEach(async () => {
     developerHydra = { introspectToken: jest.fn<(token: string) => Promise<any>>() };
@@ -38,7 +36,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     }).compile();
     guard = moduleRef.get(HydraDeveloperIntrospectionGuard);
   });
-
 
   it('lets an active developer token through and attaches the user to the request', async () => {
     developerHydra.introspectToken.mockResolvedValue(activeToken);
@@ -57,7 +54,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     });
   });
 
-
   it('defaults the roles to an empty list when the token carries none', async () => {
     developerHydra.introspectToken.mockResolvedValue({ active: true, sub: 'dev-1' });
     const request = requestWith('Bearer tok-1');
@@ -66,7 +62,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
 
     expect(request.user.roles).toEqual([]);
   });
-
 
   it('only consults the developer Hydra: a token that is valid for the public Hydra is refused', async () => {
     developerHydra.introspectToken.mockResolvedValue({ active: false });
@@ -79,7 +74,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
-
   it.each([
     ['no Authorization header', undefined],
     ['a non-bearer scheme', 'Basic dXNlcjpwdw=='],
@@ -88,7 +82,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
 
     expect(developerHydra.introspectToken).not.toHaveBeenCalled();
   });
-
 
   it('rejects an inactive (expired or revoked) token and leaves the request anonymous', async () => {
     developerHydra.introspectToken.mockResolvedValue({ active: false });
@@ -99,7 +92,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(request.user).toBeUndefined();
   });
 
-
   it('rejects an active token that has no subject', async () => {
     developerHydra.introspectToken.mockResolvedValue({ active: true });
     const request = requestWith('Bearer tok-1');
@@ -108,7 +100,6 @@ describe('HydraDeveloperIntrospectionGuard', () => {
 
     expect(request.user).toBeUndefined();
   });
-
 
   it('fails closed when Hydra is unreachable', async () => {
     const failure = new Error('connect ECONNREFUSED');
