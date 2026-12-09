@@ -234,4 +234,30 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
-  
+
+  describe('link', () => {
+    const dto: any = { idDeveloper: 'dev-1', provider: 'google', providerId: 'google-sub-1', emailAtProvider: 'jane@acme.test' };
+
+    it('upserts the connection on (developer, provider), only refreshing lastUsedAt on conflict, and logs a success', async () => {
+      const insertQuery = resolving([connection]);
+      db.insert.mockReturnValueOnce(insertQuery);
+
+      await expect(service.link(dto, actor)).resolves.toBe(connection);
+
+      expect(db.insert).toHaveBeenCalledWith(developersConnection);
+      expect(insertQuery.values).toHaveBeenCalledWith(dto);
+      const [conflict] = insertQuery.onConflictDoUpdate.mock.calls[0];
+      expect(conflict.target).toEqual([developersConnection.idDeveloper, developersConnection.provider]);
+      expect(conflict.set).toEqual({ lastUsedAt: expect.any(Date) });
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Linked "google" connection to dev',
+        entityType: 'dev_connection',
+        entityId: 'conn-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+      });
+    });
+
+    
