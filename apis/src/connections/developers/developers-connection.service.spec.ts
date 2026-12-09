@@ -175,4 +175,27 @@ describe('DevelopersConnectionService', () => {
         );
       });
 
-      
+
+      it('carries the provider emailVerified flag over to the new developer', async () => {
+        db.insert.mockReturnValueOnce(resolving([connection]));
+        devService.findByEmail.mockResolvedValue(null);
+        devService.create.mockResolvedValue(dev);
+
+        await service.findOrCreateDeveloperConnection({ ...profile, emailVerified: false }, 'tenant-1');
+
+        expect(devService.create).toHaveBeenCalledWith(expect.objectContaining({ emailVerified: false }));
+      });
+
+      it('propagates a failure to store the link and logs it, without an AUTH success entry', async () => {
+        const failure = new Error('connection lost');
+        db.insert.mockReturnValueOnce(rejecting(failure));
+        devService.findByEmail.mockResolvedValue(dev);
+
+        await expect(service.findOrCreateDeveloperConnection(profile, 'tenant-1')).rejects.toBe(failure);
+
+        expect(logs.record).toHaveBeenCalledWith(expect.objectContaining({ status: 'FAILURE', metadata: { error: 'connection lost' } }));
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'AUTH' }));
+      });
+    });
+
+    
