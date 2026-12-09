@@ -89,4 +89,14 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(developerHydra.introspectToken).not.toHaveBeenCalled();
   });
 
+
+  it('rejects an inactive (expired or revoked) token and leaves the request anonymous', async () => {
+    developerHydra.introspectToken.mockResolvedValue({ active: false });
+    const request = requestWith('Bearer expired');
+
+    await expect(guard.canActivate(ctx(request))).rejects.toThrow('Invalid token, has expired or revoked.');
+
+    expect(request.user).toBeUndefined();
+  });
+
   
