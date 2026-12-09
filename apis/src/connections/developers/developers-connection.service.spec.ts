@@ -45,4 +45,17 @@ describe('DevelopersConnectionService', () => {
   let logs: any;
   let service: DevelopersConnectionService;
 
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), update: jest.fn(), delete: jest.fn() };
+    devService = {
+      findById: jest.fn<(...args: any[]) => Promise<any>>(),
+      findByEmail: jest.fn<(...args: any[]) => Promise<any>>(),
+      create: jest.fn<(...args: any[]) => Promise<any>>(),
+    };
+    rolesService = {}; // injected but not used by this service
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new DevelopersConnectionService(db, devService, rolesService, logs);
+  });
+
   
