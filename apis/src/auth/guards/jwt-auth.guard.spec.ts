@@ -34,3 +34,15 @@ describe('JwtAuthGuard', () => {
     expect(request.user).toEqual({ idUser: 'user-1' });
     expect(seen).toEqual(['Bearer tok-1']);
   });
+
+
+  it('throws UnauthorizedException and leaves the request anonymous when the strategy rejects the token', async () => {
+    useJwtStrategy(function () {
+      this.fail('No auth token', 401);
+    });
+    const request: any = { headers: {} };
+
+    await expect(new JwtAuthGuard().canActivate(ctx(request))).rejects.toThrow(UnauthorizedException);
+
+    expect(request.user).toBeUndefined();
+  });
