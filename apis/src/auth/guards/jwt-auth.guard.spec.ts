@@ -46,3 +46,15 @@ describe('JwtAuthGuard', () => {
 
     expect(request.user).toBeUndefined();
   });
+
+
+  it('rethrows an error raised by the strategy instead of masking it as a 401', async () => {
+    const failure = new Error('secretOrKey is missing');
+    useJwtStrategy(function () {
+      this.error(failure);
+    });
+
+    await expect(new JwtAuthGuard().canActivate(ctx({ headers: {} }))).rejects.toBe(failure);
+  });
+
+  
