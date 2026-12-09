@@ -58,4 +58,54 @@ describe('DevelopersConnectionService', () => {
     service = new DevelopersConnectionService(db, devService, rolesService, logs);
   });
 
-  
+
+  describe('findOrCreateDeveloperConnection', () => {
+    describe('when the provider identity is already linked', () => {
+      it('looks the connection up by provider and provider id', async () => {
+        const selectQuery = resolving([connection]);
+        db.select.mockReturnValueOnce(selectQuery);
+        db.update.mockReturnValueOnce(resolving(undefined));
+        devService.findById.mockResolvedValue(dev);
+
+        await service.findOrCreateDeveloperConnection(profile, 'tenant-1');
+
+        expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['google', 'google-sub-1']);
+      });
+
+      it('returns the developer, bumps lastUsedAt and logs a success without creating anything', async () => {
+        const updateQuery = resolving(undefined);
+        db.select.mockReturnValueOnce(resolving([connection]));
+        db.update.mockReturnValueOnce(updateQuery);
+        devService.findById.mockResolvedValue(dev);
+
+        await expect(service.findOrCreateDeveloperConnection(profile, 'tenant-1')).resolves.toBe(dev);
+
+        expect(devService.findById).toHaveBeenCalledWith('dev-1');
+        expect(updateQuery.set).toHaveBeenCalledWith({ lastUsedAt: expect.any(Date) });
+        expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Developer authenticated via "google" (existing connection)',
+          entityType: 'dev_connection',
+          idTenant: 'tenant-1',
+          entityId: 'conn-1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+        expect(devService.findByEmail).not.toHaveBeenCalled();
+        expect(devService.create).not.toHaveBeenCalled();
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
+      it('does not require a tenant (developers are not tenant-scoped)', async () => {
+        db.select.mockReturnValueOnce(resolving([connection]));
+        db.update.mockReturnValueOnce(resolving(undefined));
+        devService.findById.mockResolvedValue(dev);
+
+        await expect(service.findOrCreateDeveloperConnection(profile)).resolves.toBe(dev);
+      });
+    });
+
+    
