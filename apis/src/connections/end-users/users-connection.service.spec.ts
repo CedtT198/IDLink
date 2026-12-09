@@ -179,4 +179,41 @@ describe('UsersConnectionService', () => {
         });
       });
 
-      
+
+      // NB: this is the contract the service code assumes ("nothing found => falsy").
+      // The real UsersService.findByEmailInTenant throws instead: see "known issues" below.
+      it('creates the user from the provider profile when the lookup finds nobody, then links it', async () => {
+        const created = { idUser: 'user-2', email: 'jane@acme.test' };
+        const insertQuery = resolving([{ ...connection, idConnection: 'conn-2', idUser: 'user-2' }]);
+        db.insert.mockReturnValueOnce(insertQuery);
+        usersService.findByEmailInTenant.mockResolvedValue(undefined);
+        usersService.create.mockResolvedValue(created);
+
+        await expect(service.findOrCreateUserConnection(profile, 'tenant-1')).resolves.toBe(created);
+
+        expect(usersService.create).toHaveBeenCalledWith({
+          email: 'jane@acme.test',
+          emailVerified: true,
+          name: 'Doe',
+          firstName: 'Jane',
+          avatarUrl: 'https://img.test/jane.png',
+        });
+        expect(insertQuery.values).toHaveBeenCalledWith(expect.objectContaining({ idUser: 'user-2', provider: 'google' }));
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'AUTH', entityType: 'users', entityId: 'user-2', actorId: 'user-2', idTenant: 'tenant-1' }),
+        );
+      });
+
+      it('propagates a failure to store the link and logs it', async () => {
+        const failure = new Error('connection lost');
+        db.insert.mockReturnValueOnce(rejecting(failure));
+        usersService.findByEmailInTenant.mockResolvedValue(user);
+
+        await expect(service.findOrCreateUserConnection(profile, 'tenant-1')).rejects.toBe(failure);
+
+        expect(logs.record).toHaveBeenCalledWith(expect.objectContaining({ status: 'FAILURE', metadata: { error: 'connection lost' } }));
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'AUTH' }));
+      });
+    });
+
+    
