@@ -54,4 +54,16 @@ describe('UsersConnectionService', () => {
     service = new UsersConnectionService(db, usersService, logs);
   });
 
-  
+
+  describe('findOrCreateUserConnection', () => {
+    it.each([undefined, ''])('refuses to authenticate without a tenant (%p) and touches nothing', async (idTenant) => {
+      const attempt = service.findOrCreateUserConnection(profile, idTenant);
+
+      await expect(attempt).rejects.toThrow(UnauthorizedException);
+      await expect(attempt).rejects.toThrow('Missing tenant context.');
+      expect(db.select).not.toHaveBeenCalled();
+      expect(usersService.findById).not.toHaveBeenCalled();
+      expect(logs.record).not.toHaveBeenCalled();
+    });
+
+    
