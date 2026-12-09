@@ -12,3 +12,5 @@ function ctx(request: any) {
   return { switchToHttp: () => ({ getRequest: () => request, getResponse: () => ({}) }) } as any;
 }
 
+const useJwtStrategy = (authenticate: (this: any, req: any) => void) =>
+  passport.use('jwt', { name: 'jwt', authenticate } as any);
