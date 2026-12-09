@@ -384,4 +384,18 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
+
+  describe('updateLastUsedDate', () => {
+    it('stamps lastUsedAt on the given connection only', async () => {
+      const updateQuery = resolving(undefined);
+      db.update.mockReturnValueOnce(updateQuery);
+
+      await expect(service.updateLastUsedDate('conn-1')).resolves.toBeUndefined();
+
+      expect(db.update).toHaveBeenCalledWith(developersConnection);
+      expect(updateQuery.set).toHaveBeenCalledWith({ lastUsedAt: expect.any(Date) });
+      expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+    });
+  });
+
   
