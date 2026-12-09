@@ -14,3 +14,23 @@ function ctx(request: any) {
 
 const useJwtStrategy = (authenticate: (this: any, req: any) => void) =>
   passport.use('jwt', { name: 'jwt', authenticate } as any);
+
+
+describe('JwtAuthGuard', () => {
+  afterEach(() => {
+    passport.unuse('jwt');
+  });
+
+  it('lets the request through and exposes the authenticated user when the jwt strategy succeeds', async () => {
+    const seen: any[] = [];
+    useJwtStrategy(function (req) {
+      seen.push(req.headers.authorization);
+      this.success({ idUser: 'user-1' }, { scope: 'openid' });
+    });
+    const request: any = { headers: { authorization: 'Bearer tok-1' } };
+
+    await expect(new JwtAuthGuard().canActivate(ctx(request))).resolves.toBe(true);
+
+    expect(request.user).toEqual({ idUser: 'user-1' });
+    expect(seen).toEqual(['Bearer tok-1']);
+  });
