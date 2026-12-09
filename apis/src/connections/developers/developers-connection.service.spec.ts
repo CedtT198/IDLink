@@ -331,4 +331,26 @@ describe('DevelopersConnectionService', () => {
       );
     });
 
-    
+
+    it('deletes the connection of that developer and provider and logs a success', async () => {
+      const deleteQuery = resolving(undefined);
+      db.select.mockReturnValueOnce(resolving([google, github]));
+      db.delete.mockReturnValueOnce(deleteQuery);
+
+      await expect(service.unlink(actor, 'github')).resolves.toBeUndefined();
+
+      expect(db.delete).toHaveBeenCalledWith(developersConnection);
+      expect(render(deleteQuery.where.mock.calls[0][0]).params).toEqual(['dev-1', 'github']);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Deleting connection "github" for developer "dev-1"',
+        entityType: 'dev_connection',
+        entityId: 'conn-h',
+        actorType: 'developer',
+        actorId: 'dev-1',
+      });
+    });
+  });
+
+  
