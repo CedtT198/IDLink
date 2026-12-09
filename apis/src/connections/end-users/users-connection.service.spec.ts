@@ -80,4 +80,34 @@ describe('UsersConnectionService', () => {
         expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['google', 'google-sub-1']);
       });
 
+
+      it('returns the user, bumps lastUsedAt and logs a success when the user belongs to the tenant', async () => {
+        const updateQuery = resolving(undefined);
+        db.select.mockReturnValueOnce(resolving([connection]));
+        db.update.mockReturnValueOnce(updateQuery);
+        usersService.findById.mockResolvedValue(user);
+        usersService.belongsToTenant.mockResolvedValue(true);
+
+        await expect(service.findOrCreateUserConnection(profile, 'tenant-1')).resolves.toBe(user);
+
+        expect(usersService.findById).toHaveBeenCalledWith('user-1');
+        expect(usersService.belongsToTenant).toHaveBeenCalledWith('user-1', 'tenant-1');
+        expect(updateQuery.set).toHaveBeenCalledWith({ lastUsedAt: expect.any(Date) });
+        expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['conn-1']);
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'User authenticated via "google" (existing connection)',
+          entityType: 'users_connection',
+          idTenant: 'tenant-1',
+          entityId: 'conn-1',
+          actorType: 'user',
+          actorId: 'user-1',
+        });
+        expect(usersService.findByEmailInTenant).not.toHaveBeenCalled();
+        expect(usersService.create).not.toHaveBeenCalled();
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
       
