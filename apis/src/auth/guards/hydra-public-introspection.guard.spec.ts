@@ -39,4 +39,22 @@ describe('HydraPublicIntrospectionGuard', () => {
     guard = moduleRef.get(HydraPublicIntrospectionGuard);
   });
 
+
+  it('lets an active end-user token through and attaches the user to the request', async () => {
+    publicHydra.introspectToken.mockResolvedValue(activeToken);
+    const request = requestWith('Bearer tok-1');
+
+    await expect(guard.canActivate(ctx(request))).resolves.toBe(true);
+
+    expect(publicHydra.introspectToken).toHaveBeenCalledWith('tok-1');
+    expect(request.user).toEqual({
+      idUser: 'user-1',
+      scope: 'openid offline',
+      roles: ['member'],
+      identityType: 'user',
+      idTenant: 'tenant-1',
+      clientId: 'customer-app',
+    });
+  });
+
   
