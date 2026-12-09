@@ -134,4 +134,49 @@ describe('UsersConnectionService', () => {
       });
     });
 
-    
+
+    describe('when the provider identity is not linked yet', () => {
+      beforeEach(() => {
+        db.select.mockReturnValueOnce(resolving([])); // findByProvider: nothing
+      });
+
+      it('links the provider to the existing user of the tenant (matched by email) without creating a user', async () => {
+        const insertQuery = resolving([connection]);
+        db.insert.mockReturnValueOnce(insertQuery);
+        usersService.findByEmailInTenant.mockResolvedValue(user);
+
+        await expect(service.findOrCreateUserConnection(profile, 'tenant-1')).resolves.toBe(user);
+
+        expect(usersService.findByEmailInTenant).toHaveBeenCalledWith('jane@acme.test', 'tenant-1');
+        expect(usersService.create).not.toHaveBeenCalled();
+        expect(db.insert).toHaveBeenCalledWith(usersConnection);
+        expect(insertQuery.values).toHaveBeenCalledWith({
+          idUser: 'user-1',
+          provider: 'google',
+          providerId: 'google-sub-1',
+          emailAtProvider: 'jane@acme.test',
+          rawProfile: { sub: 'google-sub-1' },
+        });
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Linked "google" connection to user',
+          entityType: 'users_connection',
+          entityId: 'conn-1',
+          actorType: 'user',
+          actorId: 'user-1',
+        });
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'AUTH',
+          description: 'User authenticated via "google" (linked to existing account)',
+          entityType: 'users',
+          entityId: 'user-1',
+          idTenant: 'tenant-1',
+          actorType: 'user',
+          actorId: 'user-1',
+          metadata: { idTenant: 'tenant-1' },
+        });
+      });
+
+      
