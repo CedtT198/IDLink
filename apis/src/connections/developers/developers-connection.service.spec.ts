@@ -371,4 +371,17 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
+
+  describe('findAllByIdDev', () => {
+    it('returns every connection of the developer', async () => {
+      const rows = [connection, { ...connection, idConnection: 'conn-2', provider: 'github' }];
+      const selectQuery = resolving(rows);
+      db.select.mockReturnValueOnce(selectQuery);
+
+      await expect(service.findAllByIdDev('dev-1')).resolves.toEqual(rows);
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['dev-1']);
+    });
+  });
+
   
