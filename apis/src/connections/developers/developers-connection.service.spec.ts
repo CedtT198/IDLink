@@ -353,4 +353,22 @@ describe('DevelopersConnectionService', () => {
     });
   });
 
+
+  describe('findByProvider', () => {
+    it('returns the connection matching the provider and provider id', async () => {
+      const selectQuery = resolving([connection]);
+      db.select.mockReturnValueOnce(selectQuery);
+
+      await expect(service.findByProvider('google', 'google-sub-1')).resolves.toBe(connection);
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['google', 'google-sub-1']);
+    });
+
+    it('returns undefined when there is none', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findByProvider('google', 'unknown')).resolves.toBeUndefined();
+    });
+  });
+
   
