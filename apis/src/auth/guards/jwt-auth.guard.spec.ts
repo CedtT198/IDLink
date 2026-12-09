@@ -57,4 +57,9 @@ describe('JwtAuthGuard', () => {
     await expect(new JwtAuthGuard().canActivate(ctx({ headers: {} }))).rejects.toBe(failure);
   });
 
-  
+
+  it("relies on the strategy registered under the name 'jwt'", async () => {
+    // nothing registered under 'jwt': passport itself complains about the unknown strategy
+    await expect(new JwtAuthGuard().canActivate(ctx({ headers: {} }))).rejects.toThrow('Unknown authentication strategy "jwt"');
+  });
+});
