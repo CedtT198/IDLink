@@ -198,4 +198,40 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-    
+
+    /**
+     * Real defects found while writing these tests. `it.failing` passes while the defect exists and
+     * starts failing once it is fixed: then change `it.failing` into `it`.
+     */
+    describe('known issues', () => {
+      beforeEach(() => {
+        db.select.mockReturnValueOnce(resolving([])); // no linked connection
+      });
+
+      // The "only if the IdP verified the email" guard is commented out in the service: anyone who
+      // controls an IdP account with someone else's unverified email gets linked to that developer account.
+      it.failing('does not link an unverified provider email to an existing developer account', async () => {
+        db.insert.mockReturnValue(resolving([connection]));
+        devService.findByEmail.mockResolvedValue(dev);
+
+        await service.findOrCreateDeveloperConnection({ ...profile, emailVerified: false }, 'tenant-1').catch(() => undefined);
+
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
+      // `!dev` is evaluated after the developer was created, so the "new account" label is unreachable.
+      it.failing('labels the audit entry "new account" when the developer was just created', async () => {
+        db.insert.mockReturnValue(resolving([{ ...connection, idDeveloper: 'dev-2' }]));
+        devService.findByEmail.mockResolvedValue(null);
+        devService.create.mockResolvedValue({ idDeveloper: 'dev-2', email: 'jane@acme.test' });
+
+        await service.findOrCreateDeveloperConnection(profile, 'tenant-1');
+
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'AUTH', description: expect.stringContaining('new account') }),
+        );
+      });
+    });
+  });
+
+  
