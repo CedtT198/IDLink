@@ -108,4 +108,48 @@ describe('DevelopersConnectionService', () => {
       });
     });
 
-    
+
+    describe('when the provider identity is not linked yet', () => {
+      beforeEach(() => {
+        db.select.mockReturnValueOnce(resolving([])); // findByProvider: nothing
+      });
+
+      it('links the provider to the existing developer (matched by email) without creating one', async () => {
+        const insertQuery = resolving([connection]);
+        db.insert.mockReturnValueOnce(insertQuery);
+        devService.findByEmail.mockResolvedValue(dev);
+
+        await expect(service.findOrCreateDeveloperConnection(profile, 'tenant-1')).resolves.toBe(dev);
+
+        expect(devService.findByEmail).toHaveBeenCalledWith('jane@acme.test');
+        expect(devService.create).not.toHaveBeenCalled();
+        expect(db.insert).toHaveBeenCalledWith(developersConnection);
+        expect(insertQuery.values).toHaveBeenCalledWith({
+          idDeveloper: 'dev-1',
+          provider: 'google',
+          providerId: 'google-sub-1',
+          emailAtProvider: 'jane@acme.test',
+          rawProfile: { sub: 'google-sub-1' },
+        });
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Linked "google" connection to dev',
+          entityType: 'dev_connection',
+          entityId: 'conn-1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'AUTH',
+          description: 'Developer authenticated via "google" (linked to existing account)',
+          entityType: 'dev_connection',
+          entityId: 'dev-1',
+          idTenant: 'tenant-1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
+
+      
