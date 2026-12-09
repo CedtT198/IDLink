@@ -67,4 +67,16 @@ describe('HydraDeveloperIntrospectionGuard', () => {
     expect(request.user.roles).toEqual([]);
   });
 
+
+  it('only consults the developer Hydra: a token that is valid for the public Hydra is refused', async () => {
+    developerHydra.introspectToken.mockResolvedValue({ active: false });
+    publicHydra.introspectToken.mockResolvedValue(activeToken);
+    const request = requestWith('Bearer end-user-token');
+
+    await expect(guard.canActivate(ctx(request))).rejects.toThrow(UnauthorizedException);
+
+    expect(publicHydra.introspectToken).not.toHaveBeenCalled();
+    expect(request.user).toBeUndefined();
+  });
+
   
