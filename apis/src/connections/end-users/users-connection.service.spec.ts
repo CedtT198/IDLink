@@ -309,4 +309,38 @@ describe('UsersConnectionService', () => {
     });
   });
 
-  
+  describe('unlink', () => {
+    const google = { idConnection: 'conn-g', idUser: 'user-1', provider: 'google' };
+    const github = { idConnection: 'conn-h', idUser: 'user-1', provider: 'github' };
+
+    it('looks up the identities of the acting user only', async () => {
+      const selectQuery = resolving([google, github]);
+      db.select.mockReturnValueOnce(selectQuery);
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await service.unlink(actor, 'github');
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['user-1']);
+    });
+
+    it.each([
+      ['their only connection', [google]],
+      ['no connection at all', []],
+    ])('refuses to unlink %s, logs it and deletes nothing', async (_label, identities) => {
+      db.select.mockReturnValueOnce(resolving(identities));
+
+      await expect(service.unlink(actor, 'google')).rejects.toThrow(BadRequestException);
+
+      expect(db.delete).not.toHaveBeenCalled();
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed to delete connection for user user-1: cannot unlink the last connection.',
+        entityType: 'users_connection',
+        entityId: 'user-1',
+        actorType: 'user',
+        actorId: 'user-1',
+      });
+    });
+
+    
