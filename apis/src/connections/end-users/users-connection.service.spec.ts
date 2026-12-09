@@ -19,3 +19,39 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+describe('UsersConnectionService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const profile: any = {
+    provider: 'google',
+    providerId: 'google-sub-1',
+    email: 'jane@acme.test',
+    emailVerified: true,
+    firstName: 'Jane',
+    lastName: 'Doe',
+    avatarUrl: 'https://img.test/jane.png',
+    rawProfile: { sub: 'google-sub-1' },
+  };
+  const user = { idUser: 'user-1', email: 'jane@acme.test' };
+  const connection = { idConnection: 'conn-1', idUser: 'user-1', provider: 'google', providerId: 'google-sub-1' };
+  const actor: any = { type: 'user', id: 'user-1', roles: [] };
+
+  let db: any;
+  let usersService: any;
+  let logs: any;
+  let service: UsersConnectionService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), update: jest.fn(), delete: jest.fn() };
+    usersService = {
+      findById: jest.fn<(...args: any[]) => Promise<any>>(),
+      belongsToTenant: jest.fn<(...args: any[]) => Promise<boolean>>(),
+      findByEmailInTenant: jest.fn<(...args: any[]) => Promise<any>>(),
+      create: jest.fn<(...args: any[]) => Promise<any>>(),
+    };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new UsersConnectionService(db, usersService, logs);
+  });
+
+  
