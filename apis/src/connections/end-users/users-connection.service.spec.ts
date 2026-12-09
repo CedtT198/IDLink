@@ -111,3 +111,27 @@ describe('UsersConnectionService', () => {
       });
 
       
+      it('refuses a user who belongs to another tenant, logs a security failure and does not touch lastUsedAt', async () => {
+        db.select.mockReturnValueOnce(resolving([connection]));
+        usersService.findById.mockResolvedValue(user);
+        usersService.belongsToTenant.mockResolvedValue(false);
+
+        const attempt = service.findOrCreateUserConnection(profile, 'tenant-2');
+
+        await expect(attempt).rejects.toThrow(UnauthorizedException);
+        await expect(attempt).rejects.toThrow('This account does not belong to this tenant.');
+        expect(db.update).not.toHaveBeenCalled();
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'FAILURE',
+          type: 'SECURITY',
+          description: 'Connection tenant mismatch for provider "google"',
+          entityType: 'users_connection',
+          idTenant: 'tenant-2',
+          entityId: 'conn-1',
+          metadata: { expectedTenant: 'tenant-2' },
+        });
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+      });
+    });
+
+    
