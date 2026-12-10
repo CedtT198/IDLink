@@ -123,4 +123,24 @@ describe('DevelopersService', () => {
       });
     });
 
+
+    it('hides any other database failure behind a generic InternalServerErrorException, and logs the real one', async () => {
+      const failure = new Error('connection to server at "10.0.0.5" lost');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      const attempt = service.create(dto);
+
+      await expect(attempt).rejects.toThrow(InternalServerErrorException);
+      await expect(attempt).rejects.toThrow('Unable to create developer.');
+      await expect(attempt).rejects.not.toThrow('10.0.0.5');
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed to create developer "dev@acme.test"',
+        entityType: 'developers',
+        actorType: 'developer',
+        metadata: { error: 'connection to server at "10.0.0.5" lost', code: undefined },
+      });
+    });
+
     
