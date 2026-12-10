@@ -206,4 +206,41 @@ describe('LogsService', () => {
     });
   });
 
-  
+
+  describe('findOneForActor', () => {
+    const developer: any = { type: 'developer', id: 'dev-1', roles: [] };
+    const endUser: any = { type: 'user', id: 'user-1', roles: [] };
+    const someoneElsesLog = { idLog: 'log-1', actorType: 'developer', actorId: 'dev-2', idTenant: 'tenant-1' };
+
+    const givenLog = (row?: unknown) => {
+      const selectQuery = resolving(row ? [row] : []);
+      db.select.mockReturnValueOnce(selectQuery);
+      return selectQuery;
+    };
+
+    it('looks the log up by id', async () => {
+      const selectQuery = givenLog({ ...someoneElsesLog, actorId: 'dev-1' });
+
+      await service.findOneForActor('log-1', developer);
+
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['log-1']);
+    });
+
+    it('throws NotFoundException when the log does not exist', async () => {
+      givenLog(undefined);
+
+      await expect(service.findOneForActor('missing', developer)).rejects.toThrow(new NotFoundException('Log not found.'));
+
+      expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
+    });
+
+    it('returns a log written by the actor himself, without any tenant lookup', async () => {
+      const own = { idLog: 'log-1', actorType: 'developer', actorId: 'dev-1', idTenant: 'tenant-9' };
+      givenLog(own);
+
+      await expect(service.findOneForActor('log-1', developer)).resolves.toBe(own);
+
+      expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
+    });
+
+    
