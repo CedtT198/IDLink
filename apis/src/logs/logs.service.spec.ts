@@ -141,4 +141,43 @@ describe('LogsService', () => {
       expect(params).toEqual(expectedParams);
     });
 
-    
+
+    it('searches the description with a case-insensitive contains', async () => {
+      const { itemsQuery } = await run(filters({ search: 'login' }));
+
+      const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
+      expect(sql).toContain('ilike');
+      expect(params).toEqual(['%login%']);
+    });
+
+    it('filters on an inclusive date range', async () => {
+      const startDate = '2026-01-01T00:00:00.000Z';
+      const endDate = '2026-12-31T23:59:59.999Z';
+
+      const { itemsQuery } = await run(filters({ startDate, endDate }));
+
+      const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
+      expect(sql).toContain('>=');
+      expect(sql).toContain('<=');
+      expect(params).toEqual([startDate, endDate]);
+    });
+
+    it('combines every filter with AND, in a stable order', async () => {
+      const { itemsQuery } = await run(
+        filters({
+          search: 'x',
+          status: 'SUCCESS',
+          type: 'AUTH',
+          entityType: 'users',
+          idApplication: 'app-1',
+          idUser: 'user-1',
+          idTenant: 'tenant-1',
+          idDeveloper: 'dev-1',
+          startDate: '2026-01-01T00:00:00.000Z',
+          endDate: '2026-12-31T23:59:59.999Z',
+          actorType: 'user',
+          actorId: 'actor-1',
+        }),
+      );
+
+      
