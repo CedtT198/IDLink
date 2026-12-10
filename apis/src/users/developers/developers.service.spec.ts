@@ -204,4 +204,9 @@ describe('DevelopersService', () => {
       expect(values.updateDate.getTime()).toBeGreaterThan(stale.getTime());
     });
 
-    
+
+    it('logs the failure with the actor and rethrows the original error when the update fails', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(resolving([dev]));
+      db.update.mockReturnValueOnce(rejecting(failure));
+
