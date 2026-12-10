@@ -10,7 +10,6 @@ import { DevelopersService } from './developers.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'values', 'returning', 'set'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -78,7 +77,6 @@ describe('DevelopersService', () => {
     });
   });
 
-
   describe('create', () => {
     const dto: any = { email: 'dev@acme.test', name: 'Doe', firstName: 'Jane' };
 
@@ -123,7 +121,6 @@ describe('DevelopersService', () => {
       });
     });
 
-
     it('hides any other database failure behind a generic InternalServerErrorException, and logs the real one', async () => {
       const failure = new Error('connection to server at "10.0.0.5" lost');
       db.insert.mockReturnValueOnce(rejecting(failure));
@@ -153,7 +150,6 @@ describe('DevelopersService', () => {
     });
   });
 
-
   describe('update', () => {
     it('looks the developer up, updates only that row and stamps updateDate', async () => {
       const updated = { ...dev, firstName: 'Janet' };
@@ -167,7 +163,6 @@ describe('DevelopersService', () => {
       expect(updateQuery.set).toHaveBeenCalledWith({ firstName: 'Janet', updateDate: expect.any(Date) });
       expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['dev-1']);
     });
-
 
     it('logs the changes and attributes the update to the acting developer', async () => {
       const dto = { firstName: 'Janet' };
@@ -189,7 +184,6 @@ describe('DevelopersService', () => {
       });
     });
 
-
     it('always stamps updateDate itself: a value in the payload cannot override it', async () => {
       const stale = new Date(0);
       const updateQuery = resolving([dev]);
@@ -204,12 +198,10 @@ describe('DevelopersService', () => {
       expect(values.updateDate.getTime()).toBeGreaterThan(stale.getTime());
     });
 
-
     it('logs the failure with the actor and rethrows the original error when the update fails', async () => {
       const failure = new Error('connection lost');
       db.select.mockReturnValueOnce(resolving([dev]));
       db.update.mockReturnValueOnce(rejecting(failure));
-
 
       await expect(service.update('dev-1', { firstName: 'Janet' }, actor)).rejects.toBe(failure);
 
