@@ -268,4 +268,44 @@ describe('LogsService', () => {
       expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
     });
 
-    
+
+    it("hides another actor's log from an end user, even when it belongs to a tenant, without a tenant lookup", async () => {
+      givenLog(someoneElsesLog);
+
+      await expect(service.findOneForActor('log-1', endUser)).rejects.toThrow(NotFoundException);
+
+      expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
+    });
+
+    it('does not treat a developer log as an end-user log that happens to share the same id', async () => {
+      givenLog({ idLog: 'log-1', actorType: 'developer', actorId: 'shared-id', idTenant: null });
+
+      await expect(service.findOneForActor('log-1', { type: 'user', id: 'shared-id', roles: [] } as any)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  // Built through the real Nest container: the circular dependency on DevelopersTenantService is
+  // declared with forwardRef(), so this checks it is injected into the right constructor parameter.
+  describe('dependency injection', () => {
+    it('injects the database and the developer-tenant service', async () => {
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          LogsService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: DevelopersTenantService, useValue: devTenantService },
+        ],
+      }).compile();
+      const injected = moduleRef.get(LogsService);
+      db.select.mockReturnValueOnce(resolving([{ idLog: 'log-1', actorType: 'developer', actorId: 'dev-2', idTenant: 'tenant-1' }]));
+      devTenantService.findTenantIdsByDeveloper.mockResolvedValue(['tenant-1']);
+
+      await expect(injected.findOneForActor('log-1', { type: 'developer', id: 'dev-1', roles: [] } as any)).resolves.toMatchObject({
+        idLog: 'log-1',
+      });
+
+      expect(devTenantService.findTenantIdsByDeveloper).toHaveBeenCalledWith('dev-1');
+    });
+  });
+});
