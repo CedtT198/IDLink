@@ -13,7 +13,6 @@ import { LogsService } from './logs.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'orderBy', 'limit', 'offset', 'values', 'returning'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -72,7 +71,6 @@ describe('LogsService', () => {
       expect(console.error).toHaveBeenCalledWith('Failed to write log: ', failure);
     });
 
-
     it('also swallows an error thrown synchronously while building the query', async () => {
       db.insert.mockImplementation(() => {
         throw new Error('driver not ready');
@@ -81,7 +79,6 @@ describe('LogsService', () => {
       await expect(service.record(entry)).resolves.toBeNull();
     });
   });
-
 
   describe('findAll', () => {
     /** Runs findAll and returns the two queries it issued (rows first, then count). */
@@ -141,7 +138,6 @@ describe('LogsService', () => {
       expect(params).toEqual(expectedParams);
     });
 
-
     it('searches the description with a case-insensitive contains', async () => {
       const { itemsQuery } = await run(filters({ search: 'login' }));
 
@@ -180,7 +176,6 @@ describe('LogsService', () => {
         }),
       );
 
-
       const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
       expect(sql.match(/ and /g)).toHaveLength(11);
       expect(params).toEqual([
@@ -205,7 +200,6 @@ describe('LogsService', () => {
       expect(render(countQuery.where.mock.calls[0][0])).toEqual(render(itemsQuery.where.mock.calls[0][0]));
     });
   });
-
 
   describe('findOneForActor', () => {
     const developer: any = { type: 'developer', id: 'dev-1', roles: [] };
@@ -243,7 +237,6 @@ describe('LogsService', () => {
       expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
     });
 
-
     it("returns another actor's log to a developer who is linked to the log's tenant", async () => {
       givenLog(someoneElsesLog);
       devTenantService.findTenantIdsByDeveloper.mockResolvedValue(['tenant-0', 'tenant-1']);
@@ -267,7 +260,6 @@ describe('LogsService', () => {
 
       expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
     });
-
 
     it("hides another actor's log from an end user, even when it belongs to a tenant, without a tenant lookup", async () => {
       givenLog(someoneElsesLog);
