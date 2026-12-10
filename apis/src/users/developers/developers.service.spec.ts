@@ -210,3 +210,29 @@ describe('DevelopersService', () => {
       db.select.mockReturnValueOnce(resolving([dev]));
       db.update.mockReturnValueOnce(rejecting(failure));
 
+
+      await expect(service.update('dev-1', { firstName: 'Janet' }, actor)).rejects.toBe(failure);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed to update developer dev-1',
+        entityType: 'developers',
+        entityId: 'dev-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+        metadata: { error: 'connection lost' },
+      });
+    });
+
+    // findById() returns null and update() ignores it: today a missing developer ends in a TypeError
+    // (reading `.email` of the empty result), which is logged as a failure and surfaces as a 500.
+    it.todo('throws NotFoundException when the developer does not exist');
+
+    // PATCH /developers/:id lets a developer change `email` (UpdateDeveloperDto only omits
+    // `emailVerified`), and update() keeps `emailVerified` as it was: a new, never-verified address
+    // inherits the "verified" flag of the old one.
+    it.todo('resets emailVerified to false when the email is changed');
+  });
+});
