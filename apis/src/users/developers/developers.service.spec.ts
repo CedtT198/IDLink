@@ -78,4 +78,49 @@ describe('DevelopersService', () => {
     });
   });
 
-  
+
+  describe('create', () => {
+    const dto: any = { email: 'dev@acme.test', name: 'Doe', firstName: 'Jane' };
+
+    it('inserts the developer and logs a success attributed to the new account', async () => {
+      const insertQuery = resolving([dev]);
+      db.insert.mockReturnValueOnce(insertQuery);
+
+      await expect(service.create(dto)).resolves.toBe(dev);
+
+      expect(db.insert).toHaveBeenCalledWith(developers);
+      expect(insertQuery.values).toHaveBeenCalledWith(dto);
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Created developer account "dev@acme.test"',
+        entityType: 'developers',
+        entityId: 'dev-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+      });
+    });
+
+    it.each([
+      ['directly on the error', (code: string) => Object.assign(new Error('duplicate key value'), { code })],
+      ['on the error cause (driver-wrapped errors)', (code: string) => Object.assign(new Error('Failed query'), { cause: { code } })],
+    ])('maps a unique-violation (23505) found %s to ConflictException and logs it', async (_where, makeError) => {
+      const failure = makeError('23505');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      const attempt = service.create(dto);
+
+      await expect(attempt).rejects.toThrow(ConflictException);
+      await expect(attempt).rejects.toThrow('This email has already an existing account.');
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'FAILURE',
+        type: 'API_OPERATION',
+        description: 'Failed because this email has already an existing account: "dev@acme.test".',
+        entityType: 'developers',
+        actorType: 'developer',
+        metadata: { error: failure.message, code: '23505' },
+      });
+    });
+
+    
