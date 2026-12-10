@@ -243,4 +243,29 @@ describe('LogsService', () => {
       expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
     });
 
+
+    it("returns another actor's log to a developer who is linked to the log's tenant", async () => {
+      givenLog(someoneElsesLog);
+      devTenantService.findTenantIdsByDeveloper.mockResolvedValue(['tenant-0', 'tenant-1']);
+
+      await expect(service.findOneForActor('log-1', developer)).resolves.toBe(someoneElsesLog);
+
+      expect(devTenantService.findTenantIdsByDeveloper).toHaveBeenCalledWith('dev-1');
+    });
+
+    it("hides a log from a developer who is not linked to the log's tenant, exactly like a missing log", async () => {
+      givenLog(someoneElsesLog);
+      devTenantService.findTenantIdsByDeveloper.mockResolvedValue(['tenant-0']);
+
+      await expect(service.findOneForActor('log-1', developer)).rejects.toThrow(new NotFoundException('Log not found.'));
+    });
+
+    it('hides a log that has no tenant from other developers, without a tenant lookup', async () => {
+      givenLog({ ...someoneElsesLog, idTenant: null });
+
+      await expect(service.findOneForActor('log-1', developer)).rejects.toThrow(NotFoundException);
+
+      expect(devTenantService.findTenantIdsByDeveloper).not.toHaveBeenCalled();
+    });
+
     
