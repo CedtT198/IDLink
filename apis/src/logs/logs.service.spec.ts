@@ -180,4 +180,30 @@ describe('LogsService', () => {
         }),
       );
 
-      
+
+      const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
+      expect(sql.match(/ and /g)).toHaveLength(11);
+      expect(params).toEqual([
+        '%x%',
+        'SUCCESS',
+        'AUTH',
+        'users',
+        'app-1',
+        'user-1',
+        'tenant-1',
+        'dev-1',
+        '2026-01-01T00:00:00.000Z',
+        '2026-12-31T23:59:59.999Z',
+        'user',
+        'actor-1',
+      ]);
+    });
+
+    it('applies the same conditions to the rows and to the total, so the count matches the filtered list', async () => {
+      const { itemsQuery, countQuery } = await run(filters({ idTenant: 'tenant-1', status: 'FAILURE' }));
+
+      expect(render(countQuery.where.mock.calls[0][0])).toEqual(render(itemsQuery.where.mock.calls[0][0]));
+    });
+  });
+
+  
