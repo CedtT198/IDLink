@@ -143,4 +143,14 @@ describe('DevelopersService', () => {
       });
     });
 
-    
+    it('does not log a success when the insert fails', async () => {
+      db.insert.mockReturnValueOnce(rejecting(new Error('boom')));
+
+      await expect(service.create(dto)).rejects.toThrow(InternalServerErrorException);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+    });
+  });
+
+  
