@@ -82,4 +82,63 @@ describe('LogsService', () => {
     });
   });
 
-  
+
+  describe('findAll', () => {
+    /** Runs findAll and returns the two queries it issued (rows first, then count). */
+    const run = async (filter: any, rows: unknown[] = [], count: unknown = [{ count: '0' }]) => {
+      const itemsQuery = resolving(rows);
+      const countQuery = resolving(count);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(countQuery);
+      const result = await service.findAll(filter);
+      return { result, itemsQuery, countQuery };
+    };
+
+    it('applies no condition when there is no filter', async () => {
+      const { itemsQuery, countQuery } = await run(filters());
+
+      expect(itemsQuery.where).toHaveBeenCalledWith(undefined);
+      expect(countQuery.where).toHaveBeenCalledWith(undefined);
+    });
+
+    it('returns the rows with pagination metadata, newest first', async () => {
+      const rows = [{ idLog: 'log-2' }, { idLog: 'log-1' }];
+
+      const { result, itemsQuery } = await run(filters({ page: 3, limit: 20 }), rows, [{ count: '45' }]);
+
+      expect(result).toEqual({ items: rows, meta: { page: 3, limit: 20, total: 45, totalPages: 3 } });
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(40);
+      expect(render(itemsQuery.orderBy.mock.calls[0][0]).sql).toContain('desc');
+    });
+
+    it('reports a total of 0 and no page when the count query returns nothing', async () => {
+      const { result } = await run(filters(), [], []);
+
+      expect(result.meta).toEqual({ page: 1, limit: 10, total: 0, totalPages: 0 });
+    });
+
+    it('rounds the page count up', async () => {
+      const { result } = await run(filters({ limit: 10 }), [], [{ count: '11' }]);
+
+      expect(result.meta.totalPages).toBe(2);
+    });
+
+    it.each([
+      ['status', { status: 'FAILURE' }, ['FAILURE']],
+      ['type', { type: 'SECURITY' }, ['SECURITY']],
+      ['entityType', { entityType: 'tenants' }, ['tenants']],
+      ['idApplication', { idApplication: 'app-1' }, ['app-1']],
+      ['idUser', { idUser: 'user-1' }, ['user-1']],
+      ['idTenant', { idTenant: 'tenant-1' }, ['tenant-1']],
+      ['idDeveloper', { idDeveloper: 'dev-1' }, ['dev-1']],
+      ['actorType', { actorType: 'developer' }, ['developer']],
+      ['actorId', { actorId: 'actor-1' }, ['actor-1']],
+    ])('filters on %s with a bound parameter', async (_name, filter, expectedParams) => {
+      const { itemsQuery } = await run(filters(filter));
+
+      const { sql, params } = render(itemsQuery.where.mock.calls[0][0]);
+      expect(sql).toContain('=');
+      expect(params).toEqual(expectedParams);
+    });
+
+    
