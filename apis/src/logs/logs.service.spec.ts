@@ -72,4 +72,14 @@ describe('LogsService', () => {
       expect(console.error).toHaveBeenCalledWith('Failed to write log: ', failure);
     });
 
-    
+
+    it('also swallows an error thrown synchronously while building the query', async () => {
+      db.insert.mockImplementation(() => {
+        throw new Error('driver not ready');
+      });
+
+      await expect(service.record(entry)).resolves.toBeNull();
+    });
+  });
+
+  
