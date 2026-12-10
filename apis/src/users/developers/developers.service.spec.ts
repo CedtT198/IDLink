@@ -153,4 +153,40 @@ describe('DevelopersService', () => {
     });
   });
 
-  
+
+  describe('update', () => {
+    it('looks the developer up, updates only that row and stamps updateDate', async () => {
+      const updated = { ...dev, firstName: 'Janet' };
+      const updateQuery = resolving([updated]);
+      db.select.mockReturnValueOnce(resolving([dev])); // findById
+      db.update.mockReturnValueOnce(updateQuery);
+
+      await expect(service.update('dev-1', { firstName: 'Janet' }, actor)).resolves.toBe(updated);
+
+      expect(db.update).toHaveBeenCalledWith(developers);
+      expect(updateQuery.set).toHaveBeenCalledWith({ firstName: 'Janet', updateDate: expect.any(Date) });
+      expect(render(updateQuery.where.mock.calls[0][0]).params).toEqual(['dev-1']);
+    });
+
+
+    it('logs the changes and attributes the update to the acting developer', async () => {
+      const dto = { firstName: 'Janet' };
+      db.select.mockReturnValueOnce(resolving([dev]));
+      db.update.mockReturnValueOnce(resolving([{ ...dev, ...dto }]));
+
+      await service.update('dev-1', dto, actor);
+
+      expect(logs.record).toHaveBeenCalledTimes(1);
+      expect(logs.record).toHaveBeenCalledWith({
+        status: 'SUCCESS',
+        type: 'API_OPERATION',
+        description: 'Updated developer "dev@acme.test"',
+        entityType: 'developers',
+        entityId: 'dev-1',
+        actorType: 'developer',
+        actorId: 'dev-1',
+        metadata: { changes: dto },
+      });
+    });
+
+    
