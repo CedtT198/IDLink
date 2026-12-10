@@ -189,4 +189,19 @@ describe('DevelopersService', () => {
       });
     });
 
+
+    it('always stamps updateDate itself: a value in the payload cannot override it', async () => {
+      const stale = new Date(0);
+      const updateQuery = resolving([dev]);
+      db.select.mockReturnValueOnce(resolving([dev]));
+      db.update.mockReturnValueOnce(updateQuery);
+
+      await service.update('dev-1', { updateDate: stale } as any, actor);
+
+      const [values] = updateQuery.set.mock.calls[0];
+      expect(values.updateDate).toBeInstanceOf(Date);
+      expect(values.updateDate).not.toBe(stale);
+      expect(values.updateDate.getTime()).toBeGreaterThan(stale.getTime());
+    });
+
     
