@@ -216,4 +216,22 @@ describe('EmailTemplateService', () => {
         await expect(service.upsert(ID_TENANT, dto, actor)).resolves.toBe(createdRow);
       });
 
+
+      it('records a SUCCESS log about the new template, attributed to the actor', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({
+            status: 'SUCCESS',
+            type: 'API_OPERATION',
+            description: 'New end-user email template',
+            idTenant: ID_TENANT,
+            entityId: 'tpl-new',
+            actorType: 'developer',
+            actorId: 'dev-1',
+          }),
+        );
+      });
+
       
