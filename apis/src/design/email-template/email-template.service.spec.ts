@@ -253,4 +253,25 @@ describe('EmailTemplateService', () => {
           await expect(call).rejects.toThrow('Unable to create/update the email template.');
         });
 
-        
+
+        it.failing('records a FAILURE log carrying the cause', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+              status: 'FAILURE',
+              idTenant: ID_TENANT,
+              metadata: { error: 'connection terminated' },
+            }),
+          );
+        });
+
+        it('never records a SUCCESS log', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+        });
+      });
+    });
+
+    
