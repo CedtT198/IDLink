@@ -13,7 +13,6 @@ import { LoginDesignService } from './login-design.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'set', 'values', 'returning'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -50,7 +49,6 @@ describe('LoginDesignService', () => {
     jest.restoreAllMocks();
   });
 
-
   describe('upsert', () => {
     describe('when the tenant already has a design', () => {
       const updatedRow = { ...existing, colors: { primary: '#000000' } };
@@ -71,7 +69,6 @@ describe('LoginDesignService', () => {
         expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
       });
 
-
       it('updates the existing row instead of inserting a second one', async () => {
         await service.upsert(ID_TENANT, dto, actor);
 
@@ -86,7 +83,6 @@ describe('LoginDesignService', () => {
           expect.objectContaining({ colors: dto.colors, fonts: dto.fonts, borders: dto.borders }),
         );
       });
-
 
       it('restricts the update to the rows of the tenant', async () => {
         await service.upsert(ID_TENANT, dto, actor);
@@ -124,7 +120,6 @@ describe('LoginDesignService', () => {
         });
       });
 
-
       // The table has an `update_date` column (default now) that is only filled at insert time, so
       // it never moves afterwards. Other services set `updateDate: new Date()` in their updates.
       it.failing('refreshes updateDate when the design is updated', async () => {
@@ -148,7 +143,6 @@ describe('LoginDesignService', () => {
           await expect(call).rejects.toThrow('Unable to create/update the design.');
           await expect(call).rejects.not.toThrow('deadlock');
         });
-
 
         it('records a single FAILURE log carrying the cause, and no SUCCESS log', async () => {
           await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
@@ -174,7 +168,6 @@ describe('LoginDesignService', () => {
         });
       });
     });
-
 
     describe('when the tenant has no design yet', () => {
       const createdRow = { idLoginDesign: 'design-new', idTenant: ID_TENANT, ...dto };
@@ -204,7 +197,6 @@ describe('LoginDesignService', () => {
         });
       });
 
-
       it('takes the tenant from the argument, never from the payload', async () => {
         await service.upsert(ID_TENANT, { ...dto, idTenant: 'other-tenant' }, actor);
 
@@ -230,7 +222,6 @@ describe('LoginDesignService', () => {
           actorId: 'dev-1',
         });
       });
-
 
       describe('when the insert fails', () => {
         // Realistic case: two first saves racing, the second one hits login_designs_tenant_unique.
@@ -274,8 +265,6 @@ describe('LoginDesignService', () => {
       });
     });
 
-
-
     describe('when the lookup itself fails', () => {
       // The lookup runs outside the try block: the raw database error comes out, unlogged.
       it('propagates the database error as is', async () => {
@@ -289,7 +278,6 @@ describe('LoginDesignService', () => {
       });
     });
   });
-
 
   describe('findByTenant', () => {
     it('returns the design of the tenant', async () => {
@@ -308,29 +296,28 @@ describe('LoginDesignService', () => {
       expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
     });
 
-    
     it('returns undefined, and does not throw, when the tenant has no design yet', async () => {
       db.select.mockReturnValueOnce(resolving([]));
- 
+
       await expect(service.findByTenant(ID_TENANT)).resolves.toBeUndefined();
     });
- 
+
     it('does not write a log (this read is public and called on every login page)', async () => {
       db.select.mockReturnValueOnce(resolving([existing]));
- 
+
       await service.findByTenant(ID_TENANT);
- 
+
       expect(logs.record).not.toHaveBeenCalled();
     });
- 
+
     it('propagates database failures', async () => {
       const failure = new Error('connection lost');
       db.select.mockReturnValueOnce(rejecting(failure));
- 
+
       await expect(service.findByTenant(ID_TENANT)).rejects.toBe(failure);
     });
   });
- 
+
   describe('dependency injection', () => {
     it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
       db.select.mockReturnValueOnce(resolving([existing]));
@@ -341,13 +328,11 @@ describe('LoginDesignService', () => {
           { provide: LogsService, useValue: logs },
         ],
       }).compile();
- 
+
       const resolved = moduleRef.get(LoginDesignService);
- 
+
       await expect(resolved.findByTenant(ID_TENANT)).resolves.toBe(existing);
       expect(db.select).toHaveBeenCalledTimes(1);
     });
   });
 });
- 
-Claude a terminé la réponse
