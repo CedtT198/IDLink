@@ -102,4 +102,33 @@ describe('SubscriptionService', () => {
       expect(cards.map((card) => card.includes)).toEqual([[], []]);
     });
 
+
+    it('builds the comparison table: one row per feature with the value of each plan, booleans and strings preserved', async () => {
+      givenCatalog();
+
+      const { sections: table } = await service.getCatalog();
+
+      expect(table).toEqual([
+        {
+          title: 'Limits',
+          rows: [
+            { label: 'Applications', values: { free: '1', pro: '10' } },
+            { label: 'SSO', values: { free: false, pro: true } },
+          ],
+        },
+        { title: 'Support', rows: [{ label: 'Email support', values: {} }] },
+        { title: 'Coming soon', rows: [] },
+      ]);
+    });
+
+    it('ignores the values of plans that are not in the catalogue (inactive plans)', async () => {
+      givenCatalog();
+
+      const { sections: table } = await service.getCatalog();
+
+      const applications = table[0].rows[0];
+      expect(applications.values).not.toHaveProperty('retired');
+      expect(JSON.stringify(table)).not.toContain('999');
+    });
+
     
