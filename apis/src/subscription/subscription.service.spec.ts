@@ -82,4 +82,24 @@ describe('SubscriptionService', () => {
       return queries;
     };
 
+
+    it('builds the plan cards: code as id, price in currency units, and the includes of each plan', async () => {
+      givenCatalog();
+
+      const { plans: cards } = await service.getCatalog();
+
+      expect(cards).toEqual([
+        { id: 'free', name: 'Free', price: 0, audience: 'Hobby projects', includes: ['1 application'] },
+        { id: 'pro', name: 'Pro', price: 19.99, audience: 'Small teams', includes: ['10 applications', 'Priority support'] },
+      ]);
+    });
+
+    it('gives a plan without any include an empty list', async () => {
+      givenCatalog({ includes: [] });
+
+      const { plans: cards } = await service.getCatalog();
+
+      expect(cards.map((card) => card.includes)).toEqual([[], []]);
+    });
+
     
