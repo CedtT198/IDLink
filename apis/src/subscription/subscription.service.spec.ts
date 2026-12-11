@@ -207,4 +207,30 @@ describe('SubscriptionService', () => {
       expect(selectQuery.limit).toHaveBeenCalledWith(1);
     });
 
-    
+
+    it("falls back to the 'free' plan when the developer has no subscription", async () => {
+      givenSubscription(undefined);
+
+      await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'free' });
+    });
+
+    it.each([
+      ['an active subscription without end date', subscription()],
+      ['an active subscription with a future end date', subscription({ currentPeriodEnd: new Date(NOW + 60_000) })],
+      ['a past_due subscription', subscription({ status: 'past_due' })],
+      ['a canceled subscription whose paid period is still running', subscription({ status: 'canceled', currentPeriodEnd: new Date(NOW + 1) })],
+    ])('keeps the paid plan for %s', async (_label, row) => {
+      givenSubscription(row);
+
+      await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'pro' });
+    });
+
+    it.each([
+      ['a canceled subscription with no end date', subscription({ status: 'canceled', currentPeriodEnd: null })],
+      ['a canceled subscription whose period ended in the past', subscription({ status: 'canceled', currentPeriodEnd: new Date(NOW - 60_000) })],
+      ['a canceled subscription whose period ends exactly now', subscription({ status: 'canceled', currentPeriodEnd: new Date(NOW) })],
+    ])("falls back to 'free' for %s", async (_label, row) => {
+      givenSubscription(row);
+
+      await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'free' });
+    });
