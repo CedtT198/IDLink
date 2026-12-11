@@ -8,3 +8,12 @@ import { SubscriptionService } from './subscription.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'orderBy', 'innerJoin', 'limit'];
 
+
+function query(settle: () => Promise<unknown>): any {
+  const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
+  for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
+  return q;
+}
+const resolving = (result: unknown) => query(() => Promise.resolve(result));
+const rejecting = (error: unknown) => query(() => Promise.reject(error));
+
