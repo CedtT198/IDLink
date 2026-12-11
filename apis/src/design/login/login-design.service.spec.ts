@@ -204,4 +204,31 @@ describe('LoginDesignService', () => {
         });
       });
 
+
+      it('takes the tenant from the argument, never from the payload', async () => {
+        await service.upsert(ID_TENANT, { ...dto, idTenant: 'other-tenant' }, actor);
+
+        expect(write.values.mock.calls[0][0].idTenant).toBe(ID_TENANT);
+      });
+
+      it('returns the created row', async () => {
+        await expect(service.upsert(ID_TENANT, dto, actor)).resolves.toBe(createdRow);
+      });
+
+      it('records a SUCCESS log about the new design, attributed to the actor', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'New end-user login design',
+          entityType: 'login-design',
+          idTenant: ID_TENANT,
+          entityId: 'design-new',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
+
       
