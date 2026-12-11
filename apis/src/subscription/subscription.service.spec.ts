@@ -234,3 +234,24 @@ describe('SubscriptionService', () => {
 
       await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'free' });
     });
+
+
+    it('returns the code of whatever plan the subscription points to', async () => {
+      givenSubscription(subscription({ code: 'business' }));
+
+      await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'business' });
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.getCurrentPlan('dev-1')).rejects.toBe(failure);
+    });
+
+    // Only `canceled` subscriptions are ever treated as expired. An `active` or `past_due` one whose
+    // currentPeriodEnd is in the past (or with cancelAtPeriodEnd set) keeps its paid plan until
+    // something else flips its status.
+    it.todo("falls back to 'free' when an active or past_due subscription is past its currentPeriodEnd");
+  });
+});
