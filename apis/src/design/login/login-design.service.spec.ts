@@ -231,4 +231,27 @@ describe('LoginDesignService', () => {
         });
       });
 
-      
+
+      describe('when the insert fails', () => {
+        // Realistic case: two first saves racing, the second one hits login_designs_tenant_unique.
+        const failure = Object.assign(
+          new Error('duplicate key value violates unique constraint "login_designs_tenant_unique"'),
+          { code: '23505' },
+        );
+
+        beforeEach(() => {
+          db.insert.mockReset();
+          db.insert.mockReturnValueOnce(rejecting(failure));
+        });
+
+        // The catch block reads `existing.idLoginDesign`, but on this path `existing` is undefined:
+        // the handler itself throws a TypeError, so the caller gets that instead of the intended 500
+        // and the FAILURE log is never written.
+        it.failing('answers with a generic 500', async () => {
+          const call = service.upsert(ID_TENANT, dto, actor);
+
+          await expect(call).rejects.toBeInstanceOf(InternalServerErrorException);
+          await expect(call).rejects.toThrow('Unable to create/update the design.');
+        });
+
+        
