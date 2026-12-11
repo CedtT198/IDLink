@@ -274,4 +274,20 @@ describe('LoginDesignService', () => {
       });
     });
 
-    
+
+
+    describe('when the lookup itself fails', () => {
+      // The lookup runs outside the try block: the raw database error comes out, unlogged.
+      it('propagates the database error as is', async () => {
+        const failure = new Error('connection lost');
+        db.select.mockReturnValueOnce(rejecting(failure));
+
+        await expect(service.upsert(ID_TENANT, dto, actor)).rejects.toBe(failure);
+        expect(db.insert).not.toHaveBeenCalled();
+        expect(db.update).not.toHaveBeenCalled();
+        expect(logs.record).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  
