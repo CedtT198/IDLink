@@ -17,3 +17,21 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+
+describe('SubscriptionService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  let db: any;
+  let service: SubscriptionService;
+
+  beforeEach(() => {
+    db = { select: jest.fn() };
+    service = new SubscriptionService(db);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  
