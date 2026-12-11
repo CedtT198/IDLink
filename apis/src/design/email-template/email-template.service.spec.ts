@@ -177,4 +177,43 @@ describe('EmailTemplateService', () => {
       });
     });
 
-    
+
+    describe('when the tenant has no template yet', () => {
+      const createdRow = { idEmailTemplate: 'tpl-new', idTenant: ID_TENANT, ...dto };
+      let write: any;
+
+      beforeEach(() => {
+        write = resolving([createdRow]);
+        db.select.mockReturnValueOnce(resolving([]));
+        db.insert.mockReturnValueOnce(write);
+      });
+
+      it('inserts a row for the tenant instead of updating', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(db.insert).toHaveBeenCalledWith(emailTemplates);
+        expect(db.update).not.toHaveBeenCalled();
+      });
+
+      it('inserts the tenant id and the three design parts', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.values).toHaveBeenCalledWith({
+          idTenant: ID_TENANT,
+          content: dto.content,
+          colors: dto.colors,
+          style: dto.style,
+        });
+      });
+
+      it('takes the tenant from the argument, never from the payload', async () => {
+        await service.upsert(ID_TENANT, { ...dto, idTenant: 'other-tenant' }, actor);
+
+        expect(write.values.mock.calls[0][0].idTenant).toBe(ID_TENANT);
+      });
+
+      it('returns the created row', async () => {
+        await expect(service.upsert(ID_TENANT, dto, actor)).resolves.toBe(createdRow);
+      });
+
+      
