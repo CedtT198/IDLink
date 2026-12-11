@@ -143,4 +143,38 @@ describe('EmailTemplateService', () => {
           db.update.mockReturnValueOnce(rejecting(failure));
         });
 
-        
+
+        it('answers with a generic 500 that does not leak the database error', async () => {
+          const call = service.upsert(ID_TENANT, dto, actor);
+
+          await expect(call).rejects.toBeInstanceOf(InternalServerErrorException);
+          await expect(call).rejects.toThrow('Unable to create/update the email template.');
+          await expect(call).rejects.not.toThrow('deadlock');
+        });
+
+        it('records a single FAILURE log carrying the cause, and no SUCCESS log', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).toHaveBeenCalledTimes(1);
+          expect(logs.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+              status: 'FAILURE',
+              type: 'API_OPERATION',
+              idTenant: ID_TENANT,
+              entityId: 'tpl-1',
+              actorType: 'developer',
+              actorId: 'dev-1',
+              metadata: { error: 'deadlock detected' },
+            }),
+          );
+        });
+
+        it('reports the failure on the server console', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(console.error).toHaveBeenCalledWith('Failed to create/update the email template', failure);
+        });
+      });
+    });
+
+    
