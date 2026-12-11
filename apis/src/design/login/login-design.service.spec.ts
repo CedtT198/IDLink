@@ -123,3 +123,30 @@ describe('LoginDesignService', () => {
           actorId: 'dev-1',
         });
       });
+
+
+      // The table has an `update_date` column (default now) that is only filled at insert time, so
+      // it never moves afterwards. Other services set `updateDate: new Date()` in their updates.
+      it.failing('refreshes updateDate when the design is updated', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.set.mock.calls[0][0]).toHaveProperty('updateDate');
+      });
+
+      describe('when the update fails', () => {
+        const failure = new Error('deadlock detected');
+
+        beforeEach(() => {
+          db.update.mockReset();
+          db.update.mockReturnValueOnce(rejecting(failure));
+        });
+
+        it('answers with a generic 500 that does not leak the database error', async () => {
+          const call = service.upsert(ID_TENANT, dto, actor);
+
+          await expect(call).rejects.toBeInstanceOf(InternalServerErrorException);
+          await expect(call).rejects.toThrow('Unable to create/update the design.');
+          await expect(call).rejects.not.toThrow('deadlock');
+        });
+
+        
