@@ -8,7 +8,6 @@ import { SubscriptionService } from './subscription.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'orderBy', 'innerJoin', 'limit'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -16,7 +15,6 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
-
 
 describe('SubscriptionService', () => {
   const dialect = new PgDialect();
@@ -33,7 +31,6 @@ describe('SubscriptionService', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
-
 
   describe('getCatalog', () => {
     const plans = [
@@ -82,7 +79,6 @@ describe('SubscriptionService', () => {
       return queries;
     };
 
-
     it('builds the plan cards: code as id, price in currency units, and the includes of each plan', async () => {
       givenCatalog();
 
@@ -101,7 +97,6 @@ describe('SubscriptionService', () => {
 
       expect(cards.map((card) => card.includes)).toEqual([[], []]);
     });
-
 
     it('builds the comparison table: one row per feature with the value of each plan, booleans and strings preserved', async () => {
       givenCatalog();
@@ -130,7 +125,6 @@ describe('SubscriptionService', () => {
       expect(applications.values).not.toHaveProperty('retired');
       expect(JSON.stringify(table)).not.toContain('999');
     });
-
 
     it('drops features that belong to no known section', async () => {
       givenCatalog({ features: [...features, { idFeature: 'f-orphan', idFeatureSection: 's-deleted', label: 'Orphan', position: 9 }] });
@@ -178,7 +172,6 @@ describe('SubscriptionService', () => {
     });
   });
 
-
   describe('getCurrentPlan', () => {
     const NOW = 1_800_000_000_000;
     const subscription = (overrides: Record<string, unknown> = {}) => ({
@@ -207,7 +200,6 @@ describe('SubscriptionService', () => {
       expect(selectQuery.limit).toHaveBeenCalledWith(1);
     });
 
-
     it("falls back to the 'free' plan when the developer has no subscription", async () => {
       givenSubscription(undefined);
 
@@ -234,7 +226,6 @@ describe('SubscriptionService', () => {
 
       await expect(service.getCurrentPlan('dev-1')).resolves.toEqual({ plan: 'free' });
     });
-
 
     it('returns the code of whatever plan the subscription points to', async () => {
       givenSubscription(subscription({ code: 'business' }));
