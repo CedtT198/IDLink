@@ -51,4 +51,39 @@ describe('EmailTemplateService', () => {
     jest.restoreAllMocks();
   });
 
-  
+
+  describe('upsert', () => {
+    describe('when the tenant already has a template', () => {
+      const updatedRow = { ...existing, content: { subject: 'Updated' } };
+      let lookup: any;
+      let write: any;
+
+      beforeEach(() => {
+        lookup = resolving([existing]);
+        write = resolving([updatedRow]);
+        db.select.mockReturnValueOnce(lookup);
+        db.update.mockReturnValueOnce(write);
+      });
+
+      it("looks the template up by tenant, and only that tenant's", async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(lookup.from).toHaveBeenCalledWith(emailTemplates);
+        expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+        expect(lookup.limit).toHaveBeenCalledWith(1);
+      });
+
+      it('updates the existing row instead of inserting a second one', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(db.update).toHaveBeenCalledWith(emailTemplates);
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
+      it('writes the three design parts of the DTO', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.set).toHaveBeenCalledWith(
+          expect.objectContaining({ content: dto.content, colors: dto.colors, style: dto.style }),
+        );
+      });
