@@ -34,4 +34,52 @@ describe('SubscriptionService', () => {
     jest.restoreAllMocks();
   });
 
-  
+
+  describe('getCatalog', () => {
+    const plans = [
+      { idPlan: 'p-free', code: 'free', name: 'Free', priceCents: 0, audience: 'Hobby projects', rank: 1, isActive: true },
+      { idPlan: 'p-pro', code: 'pro', name: 'Pro', priceCents: 1999, audience: 'Small teams', rank: 2, isActive: true },
+    ];
+    const includes = [
+      { idPlan: 'p-free', label: '1 application', position: 1 },
+      { idPlan: 'p-pro', label: '10 applications', position: 1 },
+      { idPlan: 'p-pro', label: 'Priority support', position: 2 },
+      { idPlan: 'p-retired', label: 'Included by an inactive plan', position: 1 },
+    ];
+    const sections = [
+      { idFeatureSection: 's-limits', title: 'Limits', position: 1 },
+      { idFeatureSection: 's-support', title: 'Support', position: 2 },
+      { idFeatureSection: 's-empty', title: 'Coming soon', position: 3 },
+    ];
+    const features = [
+      { idFeature: 'f-apps', idFeatureSection: 's-limits', label: 'Applications', position: 1 },
+      { idFeature: 'f-sso', idFeatureSection: 's-limits', label: 'SSO', position: 2 },
+      { idFeature: 'f-mail', idFeatureSection: 's-support', label: 'Email support', position: 1 },
+    ];
+    const planFeatures = [
+      { idPlan: 'p-free', idFeature: 'f-apps', value: '1' },
+      { idPlan: 'p-pro', idFeature: 'f-apps', value: '10' },
+      { idPlan: 'p-free', idFeature: 'f-sso', value: false },
+      { idPlan: 'p-pro', idFeature: 'f-sso', value: true },
+      { idPlan: 'p-retired', idFeature: 'f-apps', value: '999' },
+    ];
+
+    /** getCatalog fires five selects, in this order: plans, includes, sections, features, plan features. */
+    const givenCatalog = (rows: { plans?: any[]; includes?: any[]; sections?: any[]; features?: any[]; planFeatures?: any[] } = {}) => {
+      const queries = {
+        plans: resolving(rows.plans ?? plans),
+        includes: resolving(rows.includes ?? includes),
+        sections: resolving(rows.sections ?? sections),
+        features: resolving(rows.features ?? features),
+        planFeatures: resolving(rows.planFeatures ?? planFeatures),
+      };
+      db.select
+        .mockReturnValueOnce(queries.plans)
+        .mockReturnValueOnce(queries.includes)
+        .mockReturnValueOnce(queries.sections)
+        .mockReturnValueOnce(queries.features)
+        .mockReturnValueOnce(queries.planFeatures);
+      return queries;
+    };
+
+    
