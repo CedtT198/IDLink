@@ -288,3 +288,37 @@ describe('EmailTemplateService', () => {
       });
     });
   });
+
+
+  describe('findByTenant', () => {
+    it('returns the template of the tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([existing]));
+
+      await expect(service.findByTenant(ID_TENANT)).resolves.toBe(existing);
+    });
+
+    it('filters on the requested tenant only', async () => {
+      const lookup = resolving([existing]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findByTenant(ID_TENANT);
+
+      expect(lookup.from).toHaveBeenCalledWith(emailTemplates);
+      expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+    });
+
+    it('returns undefined, and does not throw, when the tenant has no template yet', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findByTenant(ID_TENANT)).resolves.toBeUndefined();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findByTenant(ID_TENANT)).rejects.toBe(failure);
+    });
+  });
+
+  
