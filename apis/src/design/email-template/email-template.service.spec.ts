@@ -321,4 +321,23 @@ describe('EmailTemplateService', () => {
     });
   });
 
-  
+
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
+      const lookup = resolving([existing]);
+      db.select.mockReturnValueOnce(lookup);
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          EmailTemplateService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: LogsService, useValue: logs },
+        ],
+      }).compile();
+
+      const resolved = moduleRef.get(EmailTemplateService);
+
+      await expect(resolved.findByTenant(ID_TENANT)).resolves.toBe(existing);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
+  });
+});
