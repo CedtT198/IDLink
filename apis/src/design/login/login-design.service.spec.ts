@@ -149,4 +149,59 @@ describe('LoginDesignService', () => {
           await expect(call).rejects.not.toThrow('deadlock');
         });
 
-        
+
+        it('records a single FAILURE log carrying the cause, and no SUCCESS log', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).toHaveBeenCalledTimes(1);
+          expect(logs.record).toHaveBeenCalledWith({
+            status: 'FAILURE',
+            type: 'API_OPERATION',
+            description: 'Failed to create/update login design',
+            entityType: 'login-design',
+            idTenant: ID_TENANT,
+            entityId: 'design-1',
+            actorType: 'developer',
+            actorId: 'dev-1',
+            metadata: { error: 'deadlock detected' },
+          });
+        });
+
+        it('reports the failure on the server console', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(console.error).toHaveBeenCalledWith('Failed to create/update the login design', failure);
+        });
+      });
+    });
+
+
+    describe('when the tenant has no design yet', () => {
+      const createdRow = { idLoginDesign: 'design-new', idTenant: ID_TENANT, ...dto };
+      let write: any;
+
+      beforeEach(() => {
+        write = resolving([createdRow]);
+        db.select.mockReturnValueOnce(resolving([]));
+        db.insert.mockReturnValueOnce(write);
+      });
+
+      it('inserts a row for the tenant instead of updating', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(db.insert).toHaveBeenCalledWith(loginDesigns);
+        expect(db.update).not.toHaveBeenCalled();
+      });
+
+      it('inserts the tenant id and the three design parts', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.values).toHaveBeenCalledWith({
+          idTenant: ID_TENANT,
+          colors: dto.colors,
+          fonts: dto.fonts,
+          borders: dto.borders,
+        });
+      });
+
+      
