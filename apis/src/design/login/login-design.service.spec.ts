@@ -103,3 +103,23 @@ describe('LoginDesignService', () => {
         expect(written).not.toHaveProperty('idTenant');
         expect(written).not.toHaveProperty('idLoginDesign');
       });
+
+      it('returns the updated row', async () => {
+        await expect(service.upsert(ID_TENANT, dto, actor)).resolves.toBe(updatedRow);
+      });
+
+      it('records a SUCCESS log about the existing design, attributed to the actor', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Updating end-user login design',
+          entityType: 'login-design',
+          idTenant: ID_TENANT,
+          entityId: 'design-1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
