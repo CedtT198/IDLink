@@ -87,4 +87,19 @@ describe('LoginDesignService', () => {
         );
       });
 
-      
+
+      it('restricts the update to the rows of the tenant', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(render(write.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+      });
+
+      it('never lets the payload move the design to another tenant', async () => {
+        const hostile = { ...dto, idTenant: 'other-tenant', idLoginDesign: 'other-design' };
+
+        await service.upsert(ID_TENANT, hostile, actor);
+
+        const written = write.set.mock.calls[0][0];
+        expect(written).not.toHaveProperty('idTenant');
+        expect(written).not.toHaveProperty('idLoginDesign');
+      });
