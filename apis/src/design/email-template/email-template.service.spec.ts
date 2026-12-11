@@ -234,4 +234,23 @@ describe('EmailTemplateService', () => {
         );
       });
 
-      
+
+      describe('when the insert fails', () => {
+        const failure = new Error('connection terminated');
+
+        beforeEach(() => {
+          db.insert.mockReset();
+          db.insert.mockReturnValueOnce(rejecting(failure));
+        });
+
+        // The catch block reads `existing.idEmailTemplate`, but on this path `existing` is undefined:
+        // the handler itself throws a TypeError, so the caller gets that instead of the intended 500
+        // and the FAILURE log is never written.
+        it.failing('answers with a generic 500', async () => {
+          const call = service.upsert(ID_TENANT, dto, actor);
+
+          await expect(call).rejects.toBeInstanceOf(InternalServerErrorException);
+          await expect(call).rejects.toThrow('Unable to create/update the email template.');
+        });
+
+        
