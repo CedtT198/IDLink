@@ -290,4 +290,22 @@ describe('LoginDesignService', () => {
     });
   });
 
-  
+
+  describe('findByTenant', () => {
+    it('returns the design of the tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([existing]));
+
+      await expect(service.findByTenant(ID_TENANT)).resolves.toBe(existing);
+    });
+
+    it('filters on the requested tenant only', async () => {
+      const lookup = resolving([existing]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findByTenant(ID_TENANT);
+
+      expect(lookup.from).toHaveBeenCalledWith(loginDesigns);
+      expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+    });
+
+    
