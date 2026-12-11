@@ -112,4 +112,35 @@ describe('EmailTemplateService', () => {
       it('records a SUCCESS log about the existing template, attributed to the actor', async () => {
         await service.upsert(ID_TENANT, dto, actor);
 
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({
+            status: 'SUCCESS',
+            type: 'API_OPERATION',
+            description: 'Updating end-user email template design',
+            idTenant: ID_TENANT,
+            entityId: 'tpl-1',
+            actorType: 'developer',
+            actorId: 'dev-1',
+          }),
+        );
+      });
+
+      // The table has an `update_date` column (default now) that is only filled at insert time, so
+      // it never moves afterwards. Other services set `updateDate: new Date()` in their updates.
+      it.failing('refreshes updateDate when the template is updated', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.set.mock.calls[0][0]).toHaveProperty('updateDate');
+      });
+
+      describe('when the update fails', () => {
+        const failure = new Error('deadlock detected');
+
+        beforeEach(() => {
+          db.update.mockReset();
+          db.update.mockReturnValueOnce(rejecting(failure));
+        });
+
         
