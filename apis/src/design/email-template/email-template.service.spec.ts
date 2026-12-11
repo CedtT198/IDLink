@@ -22,3 +22,33 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+
+describe('EmailTemplateService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const ID_TENANT = 'tenant-1';
+  const actor: any = { type: 'developer', id: 'dev-1', roles: [] };
+  const dto: any = {
+    content: { subject: 'Hello', body: 'Body' },
+    colors: { pageBackground: '#ffffff' },
+    style: { family: 'Inter', align: 'left' },
+  };
+  const existing = { idEmailTemplate: 'tpl-1', idTenant: ID_TENANT, ...dto };
+
+  let db: any;
+  let logs: { record: jest.Mock<(...args: any[]) => Promise<unknown>> };
+  let service: EmailTemplateService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), update: jest.fn() };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new EmailTemplateService(db, logs as any);
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  
