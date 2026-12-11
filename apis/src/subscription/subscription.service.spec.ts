@@ -178,4 +178,33 @@ describe('SubscriptionService', () => {
     });
   });
 
-  
+
+  describe('getCurrentPlan', () => {
+    const NOW = 1_800_000_000_000;
+    const subscription = (overrides: Record<string, unknown> = {}) => ({
+      code: 'pro',
+      status: 'active',
+      currentPeriodEnd: null,
+      ...overrides,
+    });
+    const givenSubscription = (row?: unknown) => {
+      const selectQuery = resolving(row ? [row] : []);
+      db.select.mockReturnValueOnce(selectQuery);
+      return selectQuery;
+    };
+
+    beforeEach(() => {
+      jest.spyOn(Date, 'now').mockReturnValue(NOW);
+    });
+
+    it("looks up the developer's own subscription joined to its plan, and nobody else's", async () => {
+      const selectQuery = givenSubscription(subscription());
+
+      await service.getCurrentPlan('dev-1');
+
+      expect(selectQuery.innerJoin).toHaveBeenCalledTimes(1);
+      expect(render(selectQuery.where.mock.calls[0][0]).params).toEqual(['dev-1']);
+      expect(selectQuery.limit).toHaveBeenCalledWith(1);
+    });
+
+    
