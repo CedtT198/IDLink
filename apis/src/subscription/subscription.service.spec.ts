@@ -131,4 +131,51 @@ describe('SubscriptionService', () => {
       expect(JSON.stringify(table)).not.toContain('999');
     });
 
-    
+
+    it('drops features that belong to no known section', async () => {
+      givenCatalog({ features: [...features, { idFeature: 'f-orphan', idFeatureSection: 's-deleted', label: 'Orphan', position: 9 }] });
+
+      const { sections: table } = await service.getCatalog();
+
+      expect(JSON.stringify(table)).not.toContain('Orphan');
+    });
+
+    it('returns an empty catalogue when nothing is configured', async () => {
+      givenCatalog({ plans: [], includes: [], sections: [], features: [], planFeatures: [] });
+
+      await expect(service.getCatalog()).resolves.toEqual({ plans: [], sections: [] });
+    });
+
+    it('only asks for active plans', async () => {
+      const queries = givenCatalog();
+
+      await service.getCatalog();
+
+      expect(render(queries.plans.where.mock.calls[0][0]).params).toEqual([true]);
+    });
+
+    it('asks the database for rank and position ordering (the display order comes from the queries)', async () => {
+      const queries = givenCatalog();
+
+      await service.getCatalog();
+
+      expect(render(queries.plans.orderBy.mock.calls[0][0]).sql).toMatch(/"rank" asc/);
+      expect(render(queries.includes.orderBy.mock.calls[0][0]).sql).toMatch(/"position" asc/);
+      expect(render(queries.sections.orderBy.mock.calls[0][0]).sql).toMatch(/"position" asc/);
+      expect(render(queries.features.orderBy.mock.calls[0][0]).sql).toMatch(/"position" asc/);
+    });
+
+    it('fails as a whole when one of the queries fails', async () => {
+      const failure = new Error('connection lost');
+      db.select
+        .mockReturnValueOnce(resolving(plans))
+        .mockReturnValueOnce(resolving(includes))
+        .mockReturnValueOnce(rejecting(failure))
+        .mockReturnValueOnce(resolving(features))
+        .mockReturnValueOnce(resolving(planFeatures));
+
+      await expect(service.getCatalog()).rejects.toBe(failure);
+    });
+  });
+
+  
