@@ -87,3 +87,29 @@ describe('EmailTemplateService', () => {
           expect.objectContaining({ content: dto.content, colors: dto.colors, style: dto.style }),
         );
       });
+
+
+      it('restricts the update to the rows of the tenant', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(render(write.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+      });
+
+      it('never lets the payload move the template to another tenant', async () => {
+        const hostile = { ...dto, idTenant: 'other-tenant', idEmailTemplate: 'other-template' };
+
+        await service.upsert(ID_TENANT, hostile, actor);
+
+        const written = write.set.mock.calls[0][0];
+        expect(written).not.toHaveProperty('idTenant');
+        expect(written).not.toHaveProperty('idEmailTemplate');
+      });
+
+      it('returns the updated row', async () => {
+        await expect(service.upsert(ID_TENANT, dto, actor)).resolves.toBe(updatedRow);
+      });
+
+      it('records a SUCCESS log about the existing template, attributed to the actor', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        
