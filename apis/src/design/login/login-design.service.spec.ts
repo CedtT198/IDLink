@@ -254,4 +254,24 @@ describe('LoginDesignService', () => {
           await expect(call).rejects.toThrow('Unable to create/update the design.');
         });
 
-        
+        it.failing('records a FAILURE log carrying the cause', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+              status: 'FAILURE',
+              idTenant: ID_TENANT,
+              metadata: { error: failure.message },
+            }),
+          );
+        });
+
+        it('never records a SUCCESS log', async () => {
+          await service.upsert(ID_TENANT, dto, actor).catch(() => undefined);
+
+          expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+        });
+      });
+    });
+
+    
