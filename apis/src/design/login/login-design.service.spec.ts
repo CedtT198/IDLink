@@ -50,4 +50,25 @@ describe('LoginDesignService', () => {
     jest.restoreAllMocks();
   });
 
-  
+
+  describe('upsert', () => {
+    describe('when the tenant already has a design', () => {
+      const updatedRow = { ...existing, colors: { primary: '#000000' } };
+      let lookup: any;
+      let write: any;
+
+      beforeEach(() => {
+        lookup = resolving([existing]);
+        write = resolving([updatedRow]);
+        db.select.mockReturnValueOnce(lookup);
+        db.update.mockReturnValueOnce(write);
+      });
+
+      it("looks the design up by tenant, and only that tenant's", async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(lookup.from).toHaveBeenCalledWith(loginDesigns);
+        expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
+      });
+
+      
