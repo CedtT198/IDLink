@@ -21,3 +21,33 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
+
+describe('LoginDesignService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const ID_TENANT = 'tenant-1';
+  const actor: any = { type: 'developer', id: 'dev-1', roles: [] };
+  const dto: any = {
+    colors: { primary: '#696cff', background: '#ffffff' },
+    fonts: { family: 'Inter', size: 14 },
+    borders: { radius: 8 },
+  };
+  const existing = { idLoginDesign: 'design-1', idTenant: ID_TENANT, ...dto };
+
+  let db: any;
+  let logs: { record: jest.Mock<(...args: any[]) => Promise<unknown>> };
+  let service: LoginDesignService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), update: jest.fn() };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new LoginDesignService(db, logs as any);
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  
