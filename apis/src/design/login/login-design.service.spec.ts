@@ -309,3 +309,45 @@ describe('LoginDesignService', () => {
     });
 
     
+    it('returns undefined, and does not throw, when the tenant has no design yet', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+ 
+      await expect(service.findByTenant(ID_TENANT)).resolves.toBeUndefined();
+    });
+ 
+    it('does not write a log (this read is public and called on every login page)', async () => {
+      db.select.mockReturnValueOnce(resolving([existing]));
+ 
+      await service.findByTenant(ID_TENANT);
+ 
+      expect(logs.record).not.toHaveBeenCalled();
+    });
+ 
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+ 
+      await expect(service.findByTenant(ID_TENANT)).rejects.toBe(failure);
+    });
+  });
+ 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
+      db.select.mockReturnValueOnce(resolving([existing]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          LoginDesignService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: LogsService, useValue: logs },
+        ],
+      }).compile();
+ 
+      const resolved = moduleRef.get(LoginDesignService);
+ 
+      await expect(resolved.findByTenant(ID_TENANT)).resolves.toBe(existing);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+ 
+Claude a terminé la réponse
