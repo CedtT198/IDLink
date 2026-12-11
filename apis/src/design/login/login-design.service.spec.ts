@@ -71,4 +71,20 @@ describe('LoginDesignService', () => {
         expect(render(lookup.where.mock.calls[0][0]).params).toEqual([ID_TENANT]);
       });
 
+
+      it('updates the existing row instead of inserting a second one', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(db.update).toHaveBeenCalledWith(loginDesigns);
+        expect(db.insert).not.toHaveBeenCalled();
+      });
+
+      it('writes the three design parts of the DTO', async () => {
+        await service.upsert(ID_TENANT, dto, actor);
+
+        expect(write.set).toHaveBeenCalledWith(
+          expect.objectContaining({ colors: dto.colors, fonts: dto.fonts, borders: dto.borders }),
+        );
+      });
+
       
