@@ -152,6 +152,24 @@ describe('ApplicationConnectionsService', () => {
         await expect(service.create(dto, ID_TENANT, actor)).resolves.toBe(createdRow);
       });
 
+      it('records a single SUCCESS log scoped to the tenant and the application, attributed to the actor', async () => {
+        await service.create(dto, ID_TENANT, actor);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: `Turn on external provider 'provider-1' for application "app-1"`,
+          entityType: 'application_connections',
+          entityId: 'app-1:provider-1',
+          idTenant: ID_TENANT,
+          idApplication: ID_APPLICATION,
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
+    });
+
 
 
 
