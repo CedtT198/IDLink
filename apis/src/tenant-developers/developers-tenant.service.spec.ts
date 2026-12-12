@@ -68,4 +68,18 @@ describe('DevelopersTenantService', () => {
       expect(lookup.limit).toHaveBeenCalledWith(1);
     });
 
+
+    it('requires BOTH the developer and the tenant to match (a link to another tenant is not access)', async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.hasAccess(ID_DEVELOPER, ID_TENANT);
+
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toMatch(/"id_developer" = \$1/);
+      expect(sql).toMatch(/"id_tenant" = \$2/);
+      expect(sql).toMatch(/ and /);
+      expect(params).toEqual([ID_DEVELOPER, ID_TENANT]);
+    });
+
     
