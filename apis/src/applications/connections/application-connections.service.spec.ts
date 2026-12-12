@@ -87,6 +87,21 @@ describe('ApplicationConnectionsService', () => {
       });
     });
 
+    it('joins each connection to its provider on the provider id', async () => {
+      const lookup = resolving(rows);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllByIdApplication(ID_APPLICATION);
+
+      expect(lookup.from).toHaveBeenCalledWith(applicationConnections);
+      expect(lookup.innerJoin).toHaveBeenCalledTimes(1);
+      const [joinedTable, condition] = lookup.innerJoin.mock.calls[0];
+      expect(joinedTable).toBe(externalProviders);
+      expect(render(condition).sql).toBe(
+        '"external_providers"."id_external_providers" = "application_connections"."id_external_providers"',
+      );
+    });
+
 
 
 
