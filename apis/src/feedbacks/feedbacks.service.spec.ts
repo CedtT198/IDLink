@@ -129,6 +129,27 @@ describe('FeedbacksService', () => {
         expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
       });
 
+      // `metadata.error` is `err.message`, and a DrizzleQueryError message ends with
+      // "params: <every bound value>": the author's email and comment end up in the logs table.
+      it.failing('keeps the email and the comment of the author out of the FAILURE log', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        const logged = JSON.stringify(logs.record.mock.calls);
+        expect(logged).not.toContain(dto.email);
+        expect(logged).not.toContain(dto.comment);
+      });
+
+      // `metadata.code` is `err.code`, which is undefined on a DrizzleQueryError (the code is on
+      // `err.cause.code`): the SQLSTATE never reaches the log.
+      it.failing('records the SQLSTATE of the database error in the FAILURE log', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ metadata: expect.objectContaining({ code: '23503' }) }),
+        );
+      });
+    });
+  });
 
 
 
