@@ -126,6 +126,24 @@ describe('DevelopersTenantService', () => {
     });
   });
 
+  describe('create', () => {
+    const dto = { idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT };
+    const linkRow = { idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT, role: 'owner', creationDate: new Date(0) };
+
+    describe('when the link is created', () => {
+      let write: any;
+
+      beforeEach(() => {
+        write = resolving([linkRow]);
+        db.insert.mockReturnValueOnce(write);
+      });
+
+      it('inserts into developers_tenant with the owner role by default', async () => {
+        await service.create(dto);
+
+        expect(db.insert).toHaveBeenCalledWith(developersTenant);
+        expect(write.values).toHaveBeenCalledWith({ role: 'owner', idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT });
+      });
 
 
 
