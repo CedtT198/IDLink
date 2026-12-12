@@ -82,4 +82,10 @@ describe('DevelopersTenantService', () => {
       expect(params).toEqual([ID_DEVELOPER, ID_TENANT]);
     });
 
-    
+    it('never grants access when the lookup fails (fails closed)', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.hasAccess(ID_DEVELOPER, ID_TENANT)).rejects.toBe(failure);
+    });
+  });
