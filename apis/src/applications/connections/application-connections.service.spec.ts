@@ -129,6 +129,28 @@ describe('ApplicationConnectionsService', () => {
     });
   });
 
+  describe('create', () => {
+    const dto = { idApplication: ID_APPLICATION, idExternalProviders: ID_PROVIDER };
+    const createdRow = { idApplication: ID_APPLICATION, idExternalProviders: ID_PROVIDER };
+
+    describe('when the connection is created', () => {
+      let write: any;
+
+      beforeEach(() => {
+        write = resolving([createdRow]);
+        db.insert.mockReturnValueOnce(write);
+      });
+
+      it('inserts the application / provider pair', async () => {
+        await service.create(dto, ID_TENANT, actor);
+
+        expect(db.insert).toHaveBeenCalledWith(applicationConnections);
+        expect(write.values).toHaveBeenCalledWith(dto);
+      });
+
+      it('returns the created row', async () => {
+        await expect(service.create(dto, ID_TENANT, actor)).resolves.toBe(createdRow);
+      });
 
 
 
