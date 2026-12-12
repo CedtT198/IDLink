@@ -21,6 +21,28 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+describe('FeedbacksService', () => {
+  const dto: any = {
+    idDeveloper: 'dev-1',
+    email: 'alice@example.com',
+    comment: 'The dashboard is great but the docs are thin',
+    rating: 9,
+  };
+  const storedRow = { idFeedback: 'feedback-1', ...dto, creationDate: new Date(0) };
+
+  let db: any;
+  let logs: { record: jest.Mock<(...args: any[]) => Promise<unknown>> };
+  let service: FeedbacksService;
+
+  beforeEach(() => {
+    db = { insert: jest.fn() };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new FeedbacksService(db, logs as any);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
 
 
