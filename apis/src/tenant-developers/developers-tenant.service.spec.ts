@@ -217,6 +217,24 @@ describe('DevelopersTenantService', () => {
     });
   });
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
+      db.insert.mockReturnValueOnce(
+        resolving([{ idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT, role: 'owner', creationDate: new Date(0) }]),
+      );
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          DevelopersTenantService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: LogsService, useValue: logs },
+        ],
+      }).compile();
+
+      await moduleRef.get(DevelopersTenantService).create({ idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT });
+
+      expect(db.insert).toHaveBeenCalledWith(developersTenant);
+      expect(logs.record).toHaveBeenCalledTimes(1);
+    });
 
 
 
