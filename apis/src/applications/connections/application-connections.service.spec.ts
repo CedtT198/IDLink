@@ -294,6 +294,25 @@ describe('ApplicationConnectionsService', () => {
     });
   });
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          ApplicationConnectionsService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: LogsService, useValue: logs },
+        ],
+      }).compile();
+
+      await moduleRef.get(ApplicationConnectionsService).delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor);
+
+      expect(db.delete).toHaveBeenCalledWith(applicationConnections);
+      expect(logs.record).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
 
 
 
