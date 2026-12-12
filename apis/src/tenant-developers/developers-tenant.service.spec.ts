@@ -13,7 +13,6 @@ import { DevelopersTenantService } from './developers-tenant.service';
  */
 const CHAIN_METHODS = ['from', 'where', 'limit', 'values', 'returning'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -43,7 +42,6 @@ describe('DevelopersTenantService', () => {
     jest.restoreAllMocks();
   });
 
-
   describe('hasAccess', () => {
     it('grants access when the developer is linked to the tenant', async () => {
       db.select.mockReturnValueOnce(resolving([{ idTenant: ID_TENANT }]));
@@ -67,7 +65,6 @@ describe('DevelopersTenantService', () => {
       expect(lookup.from).toHaveBeenCalledWith(developersTenant);
       expect(lookup.limit).toHaveBeenCalledWith(1);
     });
-
 
     it('requires BOTH the developer and the tenant to match (a link to another tenant is not access)', async () => {
       const lookup = resolving([]);
@@ -177,7 +174,6 @@ describe('DevelopersTenantService', () => {
       });
     });
 
-
     describe('when the insert fails', () => {
       const failure = Object.assign(
         new Error('duplicate key value violates unique constraint "developers_tenant_pkey"'),
@@ -257,8 +253,3 @@ describe('DevelopersTenantService', () => {
     });
   });
 });
-
-
-
-
-
