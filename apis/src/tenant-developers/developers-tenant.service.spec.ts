@@ -99,6 +99,24 @@ describe('DevelopersTenantService', () => {
       await expect(service.findTenantIdsByDeveloper(ID_DEVELOPER)).resolves.toEqual(['tenant-b', 'tenant-a', 'tenant-c']);
     });
 
+    it('returns an empty list when the developer has no tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findTenantIdsByDeveloper(ID_DEVELOPER)).resolves.toEqual([]);
+    });
+
+    it("only reads the tenant column, filtered on this developer and nobody else's", async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findTenantIdsByDeveloper(ID_DEVELOPER);
+
+      expect(db.select).toHaveBeenCalledWith({ idTenant: developersTenant.idTenant });
+      expect(lookup.from).toHaveBeenCalledWith(developersTenant);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toMatch(/"id_developer" = \$1/);
+      expect(params).toEqual([ID_DEVELOPER]);
+    });
 
 
 
@@ -109,4 +127,4 @@ describe('DevelopersTenantService', () => {
 
 
 
-    
+
