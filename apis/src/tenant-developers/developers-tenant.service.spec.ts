@@ -209,6 +209,14 @@ describe('DevelopersTenantService', () => {
         });
       });
 
+      it('never records a SUCCESS log', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+      });
+    });
+  });
+
 
 
 
