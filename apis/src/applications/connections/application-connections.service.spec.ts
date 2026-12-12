@@ -22,6 +22,28 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
+describe('ApplicationConnectionsService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const ID_APPLICATION = 'app-1';
+  const ID_PROVIDER = 'provider-1';
+  const ID_TENANT = 'tenant-1';
+  const actor: any = { type: 'developer', id: 'dev-1', roles: [] };
+
+  let db: any;
+  let logs: { record: jest.Mock<(...args: any[]) => Promise<unknown>> };
+  let service: ApplicationConnectionsService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), delete: jest.fn() };
+    logs = { record: jest.fn(() => Promise.resolve()) };
+    service = new ApplicationConnectionsService(db, logs as any);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
 
 
