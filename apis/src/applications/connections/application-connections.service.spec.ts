@@ -113,6 +113,22 @@ describe('ApplicationConnectionsService', () => {
       expect(params).toEqual([ID_APPLICATION]);
     });
 
+    it('does not write a log (public read)', async () => {
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await service.findAllByIdApplication(ID_APPLICATION);
+
+      expect(logs.record).not.toHaveBeenCalled();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAllByIdApplication(ID_APPLICATION)).rejects.toBe(failure);
+    });
+  });
+
 
 
 
