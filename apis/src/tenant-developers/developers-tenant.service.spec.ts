@@ -165,6 +165,18 @@ describe('DevelopersTenantService', () => {
         });
       });
 
+      it('words the log with the role actually stored, not the one it asked for', async () => {
+        db.insert.mockReset();
+        db.insert.mockReturnValueOnce(resolving([{ ...linkRow, role: 'admin' }]));
+
+        await service.create(dto);
+
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({ description: 'Linked developer to tenant as "admin"' }),
+        );
+      });
+    });
+
 
 
 
