@@ -210,6 +210,52 @@ describe('ApplicationConnectionsService', () => {
     });
   });
 
+  describe('delete', () => {
+    describe('when the connection is deleted', () => {
+      let removal: any;
+
+      beforeEach(() => {
+        removal = resolving(undefined);
+        db.delete.mockReturnValueOnce(removal);
+      });
+
+      it('deletes from application_connections', async () => {
+        await service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor);
+
+        expect(db.delete).toHaveBeenCalledWith(applicationConnections);
+      });
+
+      it('targets exactly one application / provider pair (never every connection of the application)', async () => {
+        await service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor);
+
+        const { sql, params } = render(removal.where.mock.calls[0][0]);
+        expect(sql).toMatch(/"id_application" = \$1/);
+        expect(sql).toMatch(/"id_external_providers" = \$2/);
+        expect(sql).toMatch(/ and /);
+        expect(params).toEqual([ID_APPLICATION, ID_PROVIDER]);
+      });
+
+      it('resolves with no value', async () => {
+        await expect(service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor)).resolves.toBeUndefined();
+      });
+
+      it('records a single SUCCESS log scoped to the tenant and the application, attributed to the actor', async () => {
+        await service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: `Turn off external provider 'provider-1' for application "app-1"`,
+          entityType: 'application_connections',
+          entityId: 'app-1:provider-1',
+          idApplication: ID_APPLICATION,
+          idTenant: ID_TENANT,
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
+    });
 
 
 
