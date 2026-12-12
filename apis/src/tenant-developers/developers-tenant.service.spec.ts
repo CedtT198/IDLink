@@ -43,4 +43,29 @@ describe('DevelopersTenantService', () => {
     jest.restoreAllMocks();
   });
 
-  
+
+  describe('hasAccess', () => {
+    it('grants access when the developer is linked to the tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([{ idTenant: ID_TENANT }]));
+
+      await expect(service.hasAccess(ID_DEVELOPER, ID_TENANT)).resolves.toBe(true);
+    });
+
+    it('denies access when there is no link between the developer and the tenant', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.hasAccess(ID_DEVELOPER, ID_TENANT)).resolves.toBe(false);
+    });
+
+    it('only reads the tenant column of developers_tenant and stops at the first match', async () => {
+      const lookup = resolving([{ idTenant: ID_TENANT }]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.hasAccess(ID_DEVELOPER, ID_TENANT);
+
+      expect(db.select).toHaveBeenCalledWith({ idTenant: developersTenant.idTenant });
+      expect(lookup.from).toHaveBeenCalledWith(developersTenant);
+      expect(lookup.limit).toHaveBeenCalledWith(1);
+    });
+
+    
