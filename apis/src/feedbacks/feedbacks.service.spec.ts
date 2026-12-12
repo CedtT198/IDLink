@@ -152,5 +152,23 @@ describe('FeedbacksService', () => {
   });
 
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database and the LogsService through the Nest container', async () => {
+      db.insert.mockReturnValueOnce(resolving([storedRow]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          FeedbacksService,
+          { provide: DRIZZLE, useValue: db },
+          { provide: LogsService, useValue: logs },
+        ],
+      }).compile();
+
+      await moduleRef.get(FeedbacksService).create(dto);
+
+      expect(db.insert).toHaveBeenCalledWith(feedbacks);
+      expect(logs.record).toHaveBeenCalledTimes(1);
+    });
+  });
+});
 
 
