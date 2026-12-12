@@ -90,6 +90,45 @@ describe('FeedbacksService', () => {
     });
 
 
+    describe('when the insert fails', () => {
+      // What the app really gets from drizzle-orm 0.45 + node-postgres: the pg error is wrapped in a
+      // DrizzleQueryError whose message embeds the SQL *and the bound values*, and whose SQLSTATE
+      // lives on `.cause`, not on the error itself.
+      const pgError = Object.assign(
+        new Error('insert or update on table "feedbacks" violates foreign key constraint "feedbacks_id_developer_fkey"'),
+        { code: '23503' },
+      );
+      const failure = new DrizzleQueryError(
+        'insert into "feedbacks" ("id_feedback", "id_developer", "comment", "email", "rating") values (default, $1, $2, $3, $4)',
+        [dto.idDeveloper, dto.comment, dto.email, dto.rating],
+        pgError,
+      );
+
+      beforeEach(() => {
+        db.insert.mockReturnValueOnce(rejecting(failure));
+      });
+
+      it('rethrows the original error untouched', async () => {
+        await expect(service.create(dto)).rejects.toBe(failure);
+      });
+
+      it('records a single FAILURE log credited to the developer, and no SUCCESS log', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith(
+          expect.objectContaining({
+            status: 'FAILURE',
+            type: 'API_OPERATION',
+            description: 'Failed to create feedback',
+            entityType: 'feedbacks',
+            actorType: 'developer',
+            actorId: 'dev-1',
+          }),
+        );
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+      });
+
 
 
 
