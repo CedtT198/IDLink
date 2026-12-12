@@ -178,6 +178,36 @@ describe('DevelopersTenantService', () => {
     });
 
 
+    describe('when the insert fails', () => {
+      const failure = Object.assign(
+        new Error('duplicate key value violates unique constraint "developers_tenant_pkey"'),
+        { code: '23505' },
+      );
+
+      beforeEach(() => {
+        db.insert.mockReturnValueOnce(rejecting(failure));
+      });
+
+      it('rethrows the original error untouched, so callers can still read its code', async () => {
+        await expect(service.create(dto)).rejects.toBe(failure);
+      });
+
+      it('records a single FAILURE log with the cause and the database error code', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'FAILURE',
+          type: 'API_OPERATION',
+          description: 'Failed to link developer dev-1 to tenant tenant-1',
+          entityType: 'developers_tenant',
+          entityId: 'dev-1:tenant-1',
+          idTenant: ID_TENANT,
+          actorType: 'developer',
+          actorId: ID_DEVELOPER,
+          metadata: { error: failure.message, code: '23505' },
+        });
+      });
 
 
 
