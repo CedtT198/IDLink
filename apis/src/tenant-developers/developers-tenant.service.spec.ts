@@ -89,3 +89,24 @@ describe('DevelopersTenantService', () => {
       await expect(service.hasAccess(ID_DEVELOPER, ID_TENANT)).rejects.toBe(failure);
     });
   });
+
+  describe('findTenantIdsByDeveloper', () => {
+    it('returns the ids of the tenants of the developer, in row order', async () => {
+      db.select.mockReturnValueOnce(
+        resolving([{ idTenant: 'tenant-b' }, { idTenant: 'tenant-a' }, { idTenant: 'tenant-c' }]),
+      );
+
+      await expect(service.findTenantIdsByDeveloper(ID_DEVELOPER)).resolves.toEqual(['tenant-b', 'tenant-a', 'tenant-c']);
+    });
+
+
+
+
+
+
+
+
+
+
+
+    
