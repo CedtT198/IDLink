@@ -65,6 +65,28 @@ describe('ApplicationConnectionsService', () => {
       await expect(service.findAllByIdApplication(ID_APPLICATION)).resolves.toBe(rows);
     });
 
+    it('returns an empty list when the application has no connection', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAllByIdApplication(ID_APPLICATION)).resolves.toEqual([]);
+    });
+
+    it('selects the connection ids and only the id, name and description of the provider', async () => {
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await service.findAllByIdApplication(ID_APPLICATION);
+
+      expect(db.select).toHaveBeenCalledWith({
+        idExternalProviders: applicationConnections.idExternalProviders,
+        idApplication: applicationConnections.idApplication,
+        externalProvider: {
+          idExternalProviders: externalProviders.idExternalProviders,
+          name: externalProviders.name,
+          description: externalProviders.description,
+        },
+      });
+    });
+
 
 
 
