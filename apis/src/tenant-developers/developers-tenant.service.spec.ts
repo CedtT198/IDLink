@@ -118,6 +118,14 @@ describe('DevelopersTenantService', () => {
       expect(params).toEqual([ID_DEVELOPER]);
     });
 
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findTenantIdsByDeveloper(ID_DEVELOPER)).rejects.toBe(failure);
+    });
+  });
+
 
 
 
