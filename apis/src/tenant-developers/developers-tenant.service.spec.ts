@@ -145,6 +145,25 @@ describe('DevelopersTenantService', () => {
         expect(write.values).toHaveBeenCalledWith({ role: 'owner', idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT });
       });
 
+      it('returns the created row', async () => {
+        await expect(service.create(dto)).resolves.toBe(linkRow);
+      });
+
+      it('records a single SUCCESS log, attributed to the developer who is linked', async () => {
+        await service.create(dto);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Linked developer to tenant as "owner"',
+          entityType: 'developers_tenant',
+          entityId: 'dev-1:tenant-1',
+          idTenant: ID_TENANT,
+          actorType: 'developer',
+          actorId: ID_DEVELOPER,
+        });
+      });
 
 
 
