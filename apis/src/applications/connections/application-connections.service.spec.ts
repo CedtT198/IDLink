@@ -170,6 +170,38 @@ describe('ApplicationConnectionsService', () => {
       });
     });
 
+    describe('when the insert fails', () => {
+      const failure = Object.assign(
+        new Error('duplicate key value violates unique constraint "application_connections_pkey"'),
+        { code: '23505' },
+      );
+
+      beforeEach(() => {
+        db.insert.mockReturnValueOnce(rejecting(failure));
+      });
+
+      it('rethrows the original error untouched, so callers can still read its code', async () => {
+        await expect(service.create(dto, ID_TENANT, actor)).rejects.toBe(failure);
+      });
+
+      it('records a single FAILURE log with the cause and the database error code', async () => {
+        await service.create(dto, ID_TENANT, actor).catch(() => undefined);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'FAILURE',
+          type: 'API_OPERATION',
+          description: `Failed to turn on external provider 'provider-1' for application "app-1"`,
+          entityType: 'application_connections',
+          entityId: 'app-1:provider-1',
+          idTenant: ID_TENANT,
+          idApplication: ID_APPLICATION,
+          actorType: 'developer',
+          actorId: 'dev-1',
+          metadata: { error: failure.message, code: '23505' },
+        });
+      });
+
 
 
 
