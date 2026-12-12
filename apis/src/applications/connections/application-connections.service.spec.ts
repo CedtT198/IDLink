@@ -202,6 +202,14 @@ describe('ApplicationConnectionsService', () => {
         });
       });
 
+      it('never records a SUCCESS log', async () => {
+        await service.create(dto, ID_TENANT, actor).catch(() => undefined);
+
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+      });
+    });
+  });
+
 
 
 
