@@ -102,6 +102,17 @@ describe('ApplicationConnectionsService', () => {
       );
     });
 
+    it("only returns the connections of the requested application, never another one's", async () => {
+      const lookup = resolving(rows);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllByIdApplication(ID_APPLICATION);
+
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"application_connections"."id_application" = $1');
+      expect(params).toEqual([ID_APPLICATION]);
+    });
+
 
 
 
