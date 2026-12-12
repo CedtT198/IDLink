@@ -45,6 +45,26 @@ describe('ApplicationConnectionsService', () => {
     jest.restoreAllMocks();
   });
 
+  describe('findAllByIdApplication', () => {
+    const rows = [
+      {
+        idExternalProviders: 'provider-1',
+        idApplication: ID_APPLICATION,
+        externalProvider: { idExternalProviders: 'provider-1', name: 'Google', description: 'Sign in with Google' },
+      },
+      {
+        idExternalProviders: 'provider-2',
+        idApplication: ID_APPLICATION,
+        externalProvider: { idExternalProviders: 'provider-2', name: 'Facebook', description: 'Sign in with Facebook' },
+      },
+    ];
+
+    it('returns the connections of the application with their provider', async () => {
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await expect(service.findAllByIdApplication(ID_APPLICATION)).resolves.toBe(rows);
+    });
+
 
 
 
