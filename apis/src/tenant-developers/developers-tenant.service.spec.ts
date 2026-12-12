@@ -236,6 +236,27 @@ describe('DevelopersTenantService', () => {
       expect(logs.record).toHaveBeenCalledTimes(1);
     });
 
+    // LogsService and DevelopersTenantService inject each other (forwardRef on both sides): check that
+    // the real pair still resolves, and that the link and its log both go through the same database.
+    it('resolves the circular dependency with the real LogsService', async () => {
+      jest.spyOn(console, 'log').mockImplementation(() => undefined);
+      const linkWrite = resolving([{ idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT, role: 'owner', creationDate: new Date(0) }]);
+      const logWrite = resolving([{ idLog: 'log-1' }]);
+      db.insert.mockReturnValueOnce(linkWrite).mockReturnValueOnce(logWrite);
+      const moduleRef = await Test.createTestingModule({
+        providers: [DevelopersTenantService, LogsService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await moduleRef.get(DevelopersTenantService).create({ idDeveloper: ID_DEVELOPER, idTenant: ID_TENANT });
+
+      expect(db.insert).toHaveBeenNthCalledWith(1, developersTenant);
+      expect(db.insert).toHaveBeenNthCalledWith(2, logsTable);
+      expect(logWrite.values).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'SUCCESS', entityType: 'developers_tenant', idTenant: ID_TENANT }),
+      );
+    });
+  });
+});
 
 
 
