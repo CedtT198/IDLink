@@ -257,6 +257,43 @@ describe('ApplicationConnectionsService', () => {
       });
     });
 
+    describe('when the delete fails', () => {
+      const failure = Object.assign(new Error('connection terminated'), { code: '57P01' });
+
+      beforeEach(() => {
+        db.delete.mockReturnValueOnce(rejecting(failure));
+      });
+
+      it('rethrows the original error untouched', async () => {
+        await expect(service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor)).rejects.toBe(failure);
+      });
+
+      it('records a single FAILURE log with the cause and the database error code', async () => {
+        await service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor).catch(() => undefined);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'FAILURE',
+          type: 'API_OPERATION',
+          description: `Failed to turn off external provider 'provider-1' for application "app-1"`,
+          entityType: 'application_connections',
+          entityId: 'app-1:provider-1',
+          idApplication: ID_APPLICATION,
+          idTenant: ID_TENANT,
+          actorType: 'developer',
+          actorId: 'dev-1',
+          metadata: { error: 'connection terminated', code: '57P01' },
+        });
+      });
+
+      it('never records a SUCCESS log', async () => {
+        await service.delete(ID_APPLICATION, ID_PROVIDER, ID_TENANT, actor).catch(() => undefined);
+
+        expect(logs.record).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'SUCCESS' }));
+      });
+    });
+  });
+
 
 
 
