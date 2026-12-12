@@ -45,6 +45,49 @@ describe('FeedbacksService', () => {
   });
 
 
+  describe('create', () => {
+    describe('when the feedback is stored', () => {
+      let write: any;
+
+      beforeEach(() => {
+        write = resolving([storedRow]);
+        db.insert.mockReturnValueOnce(write);
+      });
+
+      it('inserts the DTO into feedbacks', async () => {
+        await service.create(dto);
+
+        expect(db.insert).toHaveBeenCalledWith(feedbacks);
+        expect(write.values).toHaveBeenCalledWith(dto);
+      });
+
+      it('returns the stored feedback', async () => {
+        await expect(service.create(dto)).resolves.toBe(storedRow);
+      });
+
+      it('records a single SUCCESS log that points at the stored row and credits the developer', async () => {
+        await service.create(dto);
+
+        expect(logs.record).toHaveBeenCalledTimes(1);
+        expect(logs.record).toHaveBeenCalledWith({
+          status: 'SUCCESS',
+          type: 'API_OPERATION',
+          description: 'Created feedback',
+          entityType: 'feedbacks',
+          entityId: 'feedback-1',
+          actorType: 'developer',
+          actorId: 'dev-1',
+        });
+      });
+
+      it('keeps the email and the comment of the author out of the log', async () => {
+        await service.create(dto);
+
+        const logged = JSON.stringify(logs.record.mock.calls);
+        expect(logged).not.toContain(dto.email);
+        expect(logged).not.toContain(dto.comment);
+      });
+    });
 
 
 
