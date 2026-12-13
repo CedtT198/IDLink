@@ -91,6 +91,24 @@ describe('OTPConfigService', () => {
       await expect(service.findByApplicationId(ID_APPLICATION)).resolves.toBeUndefined();
     });
 
+    it("reads otp_config filtered on this application and nobody else's", async () => {
+      const lookup = resolving([row]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findByApplicationId(ID_APPLICATION);
+
+      expect(lookup.from).toHaveBeenCalledWith(otpConfig);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"otp_config"."id_application" = $1');
+      expect(params).toEqual([ID_APPLICATION]);
+    });
+
+    it('returns the first row the database gives back', async () => {
+      const older = { ...row, idOtpConfig: 'otp-0', duration: 60 };
+      db.select.mockReturnValueOnce(resolving([older, row]));
+
+      await expect(service.findByApplicationId(ID_APPLICATION)).resolves.toBe(older);
+    });
 
 
 
