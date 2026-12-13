@@ -20,6 +20,25 @@ const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
 
+describe('OTPConfigService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const ID_APPLICATION = 'app-1';
+  const row = { idOtpConfig: 'otp-1', idApplication: ID_APPLICATION, duration: 300, updateDate: new Date(0) };
+
+  let db: any;
+  let service: OTPConfigService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn() };
+    service = new OTPConfigService(db);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
 
 
 
