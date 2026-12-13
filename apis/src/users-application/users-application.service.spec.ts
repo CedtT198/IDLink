@@ -84,5 +84,20 @@ describe('UsersApplicationService', () => {
         db.insert.mockReturnValueOnce(rejecting(failure));
       });
 
+      it('answers with a generic 500', async () => {
+        const call = service.create(dto);
+
+        await expect(call).rejects.toBeInstanceOf(InternalServerErrorException);
+        await expect(call).rejects.toThrow('Unable to create user in the application.');
+      });
+
+      it('does not leak the SQL, the bound values or the database error to the caller', async () => {
+        const error: any = await service.create(dto).catch((e) => e);
+
+        const exposed = JSON.stringify(error.getResponse());
+        expect(exposed).not.toContain('insert into');
+        expect(exposed).not.toContain(dto.idUser);
+        expect(exposed).not.toContain('foreign key');
+      });
 
 
