@@ -102,6 +102,14 @@ describe('SessionsService', () => {
       expect(result.meta).toMatchObject({ page: 1, limit: 20 });
     });
 
+    it('skips the previous pages: offset = (page - 1) * limit', async () => {
+      const { itemsQuery } = givenPage([], 100);
+
+      await service.findAll(4, 10);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(10);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(30);
+    });
 
 
 
