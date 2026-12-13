@@ -9,7 +9,6 @@ import { SessionsService } from './sessions.service';
  * Fake Drizzle query builder: every chained method returns the same object and
  * awaiting it settles with the given result (or error), like a real query.
  */
-
 const CHAIN_METHODS = ['from', 'where', 'limit', 'offset', 'values', 'returning'];
 
 function query(settle: () => Promise<unknown>): any {
@@ -19,7 +18,6 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
-
 
 describe('SessionsService', () => {
   const dialect = new PgDialect();
