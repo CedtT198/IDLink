@@ -123,4 +123,17 @@ describe('OTPConfigService', () => {
     it.todo('returns the most recent configuration when an application has several (or forbids duplicates)');
   });
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database through the Nest container', async () => {
+      db.select.mockReturnValueOnce(resolving([row]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [OTPConfigService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await expect(moduleRef.get(OTPConfigService).findByApplicationId(ID_APPLICATION)).resolves.toBe(row);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
 
