@@ -38,6 +38,25 @@ describe('SessionsService', () => {
   let db: any;
   let service: SessionsService;
 
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), delete: jest.fn() };
+    service = new SessionsService(db);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('create', () => {
+    it('inserts the session into the sessions table as given', async () => {
+      const write = resolving([session(1)]);
+      db.insert.mockReturnValueOnce(write);
+
+      await service.create(session(1));
+
+      expect(db.insert).toHaveBeenCalledWith(sessions);
+      expect(write.values).toHaveBeenCalledWith(session(1));
+    });
 
 
 
