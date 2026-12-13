@@ -128,5 +128,25 @@ describe('SessionsService', () => {
       expect(itemsQuery.offset).toHaveBeenCalledWith(200);
     });
 
+    it('reads the page from the sessions table, and counts every session for the total', async () => {
+      const { itemsQuery, totalQuery } = givenPage([], 5);
+
+      await service.findAll();
+
+      expect(db.select).toHaveBeenCalledTimes(2);
+      expect(db.select.mock.calls[0]).toEqual([]);
+      expect(itemsQuery.from).toHaveBeenCalledWith(sessions);
+      expect(render(db.select.mock.calls[1][0].total).sql).toBe('count(*)');
+      expect(totalQuery.from).toHaveBeenCalledWith(sessions);
+    });
+
+    it('turns the count returned by the driver (a string for bigint) into a number', async () => {
+      givenPage([], '42');
+
+      const { meta } = await service.findAll(1, 20);
+
+      expect(meta.total).toBe(42);
+      expect(meta.totalPages).toBe(3);
+    });
 
 
