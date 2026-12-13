@@ -110,5 +110,17 @@ describe('OTPConfigService', () => {
       await expect(service.findByApplicationId(ID_APPLICATION)).resolves.toBe(older);
     });
 
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findByApplicationId(ID_APPLICATION)).rejects.toBe(failure);
+    });
+
+    // otp_config has no unique constraint on id_application, `create` always inserts, and this read has
+    // no ORDER BY: after a second POST (the only way to "change" the duration) which row comes back
+    // is up to the database.
+    it.todo('returns the most recent configuration when an application has several (or forbids duplicates)');
+  });
 
 
