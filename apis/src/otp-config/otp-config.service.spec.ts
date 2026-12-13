@@ -19,7 +19,6 @@ function query(settle: () => Promise<unknown>): any {
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
-
 describe('OTPConfigService', () => {
   const dialect = new PgDialect();
   const render = (condition: any) => dialect.sqlToQuery(condition);
@@ -135,5 +134,3 @@ describe('OTPConfigService', () => {
     });
   });
 });
-
-
