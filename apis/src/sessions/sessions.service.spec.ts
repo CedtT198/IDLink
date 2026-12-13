@@ -266,3 +266,15 @@ describe('SessionsService', () => {
     });
   });
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database through the Nest container', async () => {
+      db.select.mockReturnValueOnce(resolving([session(1)]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [SessionsService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await expect(moduleRef.get(SessionsService).findAllById('user-1')).resolves.toEqual([session(1)]);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
+  });
+});
