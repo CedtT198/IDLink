@@ -120,6 +120,13 @@ describe('SessionsService', () => {
       expect(result.meta.limit).toBe(100);
     });
 
+    it('computes the offset from the capped limit, not from the requested one', async () => {
+      const { itemsQuery } = givenPage([], 1000);
+
+      await service.findAll(3, 500);
+
+      expect(itemsQuery.offset).toHaveBeenCalledWith(200);
+    });
 
 
 
