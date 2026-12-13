@@ -68,6 +68,15 @@ describe('OTPConfigService', () => {
       expect(input).toEqual(dto);
     });
 
+    // No try/catch and no LogsService here: the database error comes out as is (a DrizzleQueryError in
+    // production, whose message carries the SQL and the bound values) and nothing is written to the logs.
+    it('propagates database failures as is', async () => {
+      const failure = new Error('connection lost');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.create(dto)).rejects.toBe(failure);
+    });
+  });
 
 
 
