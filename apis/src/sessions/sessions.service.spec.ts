@@ -58,6 +58,21 @@ describe('SessionsService', () => {
       expect(write.values).toHaveBeenCalledWith(session(1));
     });
 
+    it('returns the stored session', async () => {
+      const stored = session(1);
+      db.insert.mockReturnValueOnce(resolving([stored]));
+
+      await expect(service.create(session(1))).resolves.toBe(stored);
+    });
+
+    it('propagates database failures as is', async () => {
+      const failure = new Error('connection lost');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.create(session(1))).rejects.toBe(failure);
+    });
+  });
+
 
 
 
