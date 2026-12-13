@@ -252,3 +252,17 @@ describe('SessionsService', () => {
       expect(params).toEqual(['session-1']);
     });
 
+    it('resolves with no value', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await expect(service.delete('session-1')).resolves.toBeUndefined();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('session-1')).rejects.toBe(failure);
+    });
+  });
+
