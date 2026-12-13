@@ -39,6 +39,34 @@ describe('OTPConfigService', () => {
     jest.restoreAllMocks();
   });
 
+  describe('create', () => {
+    const dto = { idApplication: ID_APPLICATION, duration: 300 };
+
+    it('inserts the application and its OTP duration into otp_config', async () => {
+      const write = resolving([row]);
+      db.insert.mockReturnValueOnce(write);
+
+      await service.create(dto);
+
+      expect(db.insert).toHaveBeenCalledTimes(1);
+      expect(db.insert).toHaveBeenCalledWith(otpConfig);
+      expect(write.values).toHaveBeenCalledWith({ idApplication: ID_APPLICATION, duration: 300 });
+    });
+
+    it('returns the stored configuration', async () => {
+      db.insert.mockReturnValueOnce(resolving([row]));
+
+      await expect(service.create(dto)).resolves.toBe(row);
+    });
+
+    it('does not alter the object it was given', async () => {
+      db.insert.mockReturnValueOnce(resolving([row]));
+      const input = { ...dto };
+
+      await service.create(input);
+
+      expect(input).toEqual(dto);
+    });
 
 
 
