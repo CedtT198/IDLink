@@ -56,6 +56,33 @@ describe('UsersApplicationService', () => {
         expect(write.values).toHaveBeenCalledWith({ idUser: 'user-1', idApplication: 'app-1' });
       });
 
+      it('returns the stored link', async () => {
+        await expect(service.create(dto)).resolves.toBe(linkRow);
+      });
 
-      
+      it('stays silent on the server console', async () => {
+        await service.create(dto);
+
+        expect(console.log).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when the insert fails', () => {
+      // What the app really gets from drizzle-orm + node-postgres: the pg error wrapped in a
+      // DrizzleQueryError whose message embeds the SQL and the bound values.
+      const pgError = Object.assign(
+        new Error('insert or update on table "users_application" violates foreign key constraint'),
+        { code: '23503' },
+      );
+      const failure = new DrizzleQueryError(
+        'insert into "users_application" ("id_user", "id_application", "creation_date") values ($1, $2, default)',
+        [dto.idUser, dto.idApplication],
+        pgError,
+      );
+
+      beforeEach(() => {
+        db.insert.mockReturnValueOnce(rejecting(failure));
+      });
+
+
 
