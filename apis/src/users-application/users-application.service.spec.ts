@@ -112,4 +112,16 @@ describe('UsersApplicationService', () => {
     });
   });
 
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database through the Nest container', async () => {
+      db.insert.mockReturnValueOnce(resolving([linkRow]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [UsersApplicationService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await expect(moduleRef.get(UsersApplicationService).create(dto)).resolves.toBe(linkRow);
+      expect(db.insert).toHaveBeenCalledWith(usersApplication);
+    });
+  });
+});
 
