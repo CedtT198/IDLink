@@ -12,7 +12,6 @@ import { UsersApplicationService } from './users-application.service';
  */
 const CHAIN_METHODS = ['values', 'returning'];
 
-
 function query(settle: () => Promise<unknown>): any {
   const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
   for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
@@ -20,7 +19,6 @@ function query(settle: () => Promise<unknown>): any {
 }
 const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
-
 
 describe('UsersApplicationService', () => {
   const dto = { idUser: 'user-1', idApplication: 'app-1' };
@@ -124,4 +122,3 @@ describe('UsersApplicationService', () => {
     });
   });
 });
-
