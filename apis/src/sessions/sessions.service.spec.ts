@@ -73,6 +73,24 @@ describe('SessionsService', () => {
     });
   });
 
+  describe('findAll', () => {
+    /** findAll fires two selects, in this order: the page of items, then the total count. */
+    const givenPage = (items: unknown[], total: unknown = items.length) => {
+      const itemsQuery = resolving(items);
+      const totalQuery = resolving([{ total }]);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(totalQuery);
+      return { itemsQuery, totalQuery };
+    };
+
+    it('returns the items of the page together with the pagination meta', async () => {
+      const items = [session(1), session(2)];
+      givenPage(items, 25);
+
+      await expect(service.findAll(2, 10)).resolves.toEqual({
+        items,
+        meta: { page: 2, limit: 10, total: 25, totalPages: 3 },
+      });
+    });
 
 
 
