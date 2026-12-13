@@ -198,4 +198,18 @@ describe('SessionsService', () => {
     it.todo('orders the pages deterministically');
   });
 
+  describe('findAllById', () => {
+    it('returns the sessions of the user', async () => {
+      const rows = [session(1), session(2)];
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await expect(service.findAllById('user-1')).resolves.toBe(rows);
+    });
+
+    it('returns an empty list when the user has no session', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAllById('user-1')).resolves.toEqual([]);
+    });
+
 
