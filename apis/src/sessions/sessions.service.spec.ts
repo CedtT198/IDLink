@@ -163,4 +163,19 @@ describe('SessionsService', () => {
       expect(meta.totalPages).toBe(pages);
     });
 
+    it('counts zero sessions when the count query returns no row', async () => {
+      db.select.mockReturnValueOnce(resolving([])).mockReturnValueOnce(resolving([]));
+
+      const { meta } = await service.findAll();
+
+      expect(meta).toMatchObject({ total: 0, totalPages: 0 });
+    });
+
+    it('fails when the page query fails', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure)).mockReturnValueOnce(resolving([{ total: 1 }]));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
 
