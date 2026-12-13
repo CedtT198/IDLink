@@ -224,4 +224,12 @@ describe('SessionsService', () => {
       expect(params).toEqual(['user-1']);
     });
 
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAllById('user-1')).rejects.toBe(failure);
+    });
+  });
+
 
