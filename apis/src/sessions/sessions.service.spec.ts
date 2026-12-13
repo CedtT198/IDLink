@@ -212,4 +212,16 @@ describe('SessionsService', () => {
       await expect(service.findAllById('user-1')).resolves.toEqual([]);
     });
 
+    it("reads the sessions table filtered on this user and nobody else's", async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllById('user-1');
+
+      expect(lookup.from).toHaveBeenCalledWith(sessions);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_user" = $1');
+      expect(params).toEqual(['user-1']);
+    });
+
 
