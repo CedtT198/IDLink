@@ -78,6 +78,19 @@ describe('OTPConfigService', () => {
     });
   });
 
+  describe('findByApplicationId', () => {
+    it('returns the configuration of the application', async () => {
+      db.select.mockReturnValueOnce(resolving([row]));
+
+      await expect(service.findByApplicationId(ID_APPLICATION)).resolves.toBe(row);
+    });
+
+    it('returns undefined, and does not throw, when the application has no configuration', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findByApplicationId(ID_APPLICATION)).resolves.toBeUndefined();
+    });
+
 
 
 
