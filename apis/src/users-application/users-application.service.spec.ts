@@ -100,4 +100,16 @@ describe('UsersApplicationService', () => {
         expect(exposed).not.toContain('foreign key');
       });
 
+      it('reports the failure on the server console', async () => {
+        await service.create(dto).catch(() => undefined);
+
+        expect(console.log).toHaveBeenCalledTimes(1);
+      });
+
+      // The catch block logs a fixed "ERROR CREATING USER" line and drops `err`: neither the cause
+      // nor the SQLSTATE (23503 here) is recorded anywhere, so a failure can't be diagnosed afterwards.
+      it.todo('keeps the cause of the failure observable (logged, or attached to the exception)');
+    });
+  });
+
 
