@@ -195,6 +195,22 @@ describe('init-system-data script', () => {
     jest.restoreAllMocks();
   });
 
+  describe('reference data', () => {
+    it('opens the application context of AppModule and seeds the subscription catalog with its database, first', async () => {
+      const ctx = await run();
+
+      expect(ctx.createApplicationContext).toHaveBeenCalledTimes(1);
+      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledTimes(1);
+      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledWith(ctx.db);
+      expect(ctx.events.slice(0, 2)).toEqual(['context-created', 'seed:subscription']);
+    });
+
+    it('seeds the three environments', async () => {
+      const ctx = await run();
+
+      expect(ctx.into(environment).map((insert) => insert.values.name)).toEqual(['Development', 'Staging', 'Production']);
+    });
+
 
 
 
