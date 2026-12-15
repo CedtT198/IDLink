@@ -92,6 +92,16 @@ describe('SessionsService', () => {
       });
     });
 
+    it('defaults to the first page of 20', async () => {
+      const { itemsQuery } = givenPage([]);
+
+      const result = await service.findAll();
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(0);
+      expect(result.meta).toMatchObject({ page: 1, limit: 20 });
+    });
+
 
 
 
