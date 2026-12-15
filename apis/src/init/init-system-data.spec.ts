@@ -311,6 +311,22 @@ describe('init-system-data script', () => {
       expect(ctx.credService.setDevPassword).toHaveBeenCalledWith('dev-1', 'S3cret!pass');
     });
 
+    it('creates the admin tenant in the first environment, ignoring an existing one', async () => {
+      const ctx = await run();
+
+      const [insert] = ctx.into(tenants);
+      expect(insert.values).toEqual({ name: 'admin-tenant', friendlyName: 'Admin tenant', idEnvironment: 'env-1' });
+      expect(insert.conflictIgnored).toBe(true);
+      expect(insert.returning).toBe(true);
+    });
+
+    it('makes the admin the owner of the admin tenant', async () => {
+      const ctx = await run();
+
+      const [insert] = ctx.into(developersTenant);
+      expect(insert.values).toEqual({ idDeveloper: 'dev-1', idTenant: 'tenant-1', role: 'owner' });
+    });
+
 
 
 
