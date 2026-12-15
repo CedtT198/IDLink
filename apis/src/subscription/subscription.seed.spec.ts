@@ -198,6 +198,40 @@ describe('SessionsService', () => {
     it.todo('orders the pages deterministically');
   });
 
+  describe('findAllById', () => {
+    it('returns the sessions of the user', async () => {
+      const rows = [session(1), session(2)];
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await expect(service.findAllById('user-1')).resolves.toBe(rows);
+    });
+
+    it('returns an empty list when the user has no session', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAllById('user-1')).resolves.toEqual([]);
+    });
+
+    it("reads the sessions table filtered on this user and nobody else's", async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllById('user-1');
+
+      expect(lookup.from).toHaveBeenCalledWith(sessions);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_user" = $1');
+      expect(params).toEqual(['user-1']);
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAllById('user-1')).rejects.toBe(failure);
+    });
+  });
+
 
 
 
