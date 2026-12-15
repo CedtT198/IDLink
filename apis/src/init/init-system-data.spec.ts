@@ -296,6 +296,21 @@ describe('init-system-data script', () => {
     });
   });
 
+  describe('on a fresh install', () => {
+    it('creates the admin developer from ADMIN_EMAIL', async () => {
+      const ctx = await run();
+
+      expect(ctx.devService.create).toHaveBeenCalledTimes(1);
+      expect(ctx.devService.create).toHaveBeenCalledWith({ email: 'root@idlink.test', name: 'Admin', firstName: 'Admin' });
+    });
+
+    it("sets the admin's password from ADMIN_PASSWORD", async () => {
+      const ctx = await run();
+
+      expect(ctx.credService.setDevPassword).toHaveBeenCalledTimes(1);
+      expect(ctx.credService.setDevPassword).toHaveBeenCalledWith('dev-1', 'S3cret!pass');
+    });
+
 
 
 
