@@ -241,6 +241,23 @@ describe('init-system-data script', () => {
       for (const insert of seeded) expect(insert.values.description).toEqual(expect.any(String));
     });
 
+    it('can be re-run: every reference row is inserted with ON CONFLICT DO NOTHING', async () => {
+      const ctx = await run();
+
+      const seeded = [environment, applicationTypes, externalProviders, mfa].flatMap((table) => ctx.into(table));
+      expect(seeded).toHaveLength(11);
+      expect(seeded.every((insert) => insert.conflictIgnored)).toBe(true);
+    });
+
+    it('seeds the reference data before looking for the admin', async () => {
+      const ctx = await run();
+
+      const lastSeed = ctx.events.lastIndexOf(`insert:${name(mfa)}`);
+      expect(lastSeed).toBeGreaterThan(-1);
+      expect(lastSeed).toBeLessThan(ctx.events.indexOf(`select:${name(developers)}`));
+    });
+  });
+
 
 
 
