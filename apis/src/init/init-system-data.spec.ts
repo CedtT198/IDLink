@@ -35,3 +35,13 @@ function loadBootstrap(): () => Promise<void> {
   new Function('exports', 'require', outputText)(moduleExports, require);
   return moduleExports.__bootstrap;
 }
+
+// Stand-ins for the injection tokens and the heavy collaborators of the script.
+class ApplicationsService {}
+class CredentialsService {}
+class DevelopersService {}
+const DRIZZLE = Symbol('DRIZZLE');
+const HYDRA_PUBLIC_SERVICE = Symbol('HYDRA_PUBLIC_SERVICE');
+
+const name = (table: any) => getTableName(table);
+
