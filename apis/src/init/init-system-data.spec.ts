@@ -20,5 +20,3 @@ import { developers } from '../users/developers/developers.schema';
  * (The file is evaluated outside Jest's instrumentation: it will not show up in coverage reports.)
  */
 const SCRIPT = join(__dirname, 'init-system-data.ts');
-
-
