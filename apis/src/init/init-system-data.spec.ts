@@ -74,6 +74,23 @@ describe('init-system-data script', () => {
   const ADMIN_APP = { clientId: 'admin-client', clientSecret: 'admin-secret' };
   const PUBLIC_APP = { clientId: 'public-client', clientSecret: 'public-secret' };
 
+  /** Runs the script against fakes and reports what it did. */
+  async function run(options: { rows?: Record<string, any[]>; env?: Record<string, string | undefined>; appCreate?: (dto: any) => Promise<any> } = {}) {
+    for (const key of ENV_KEYS) {
+      const value = key in (options.env ?? {}) ? options.env![key] : DEFAULT_ENV[key];
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+
+    const events: string[] = [];
+    const rows: Record<string, any[]> = {
+      [name(environment)]: [ENV_ROW],
+      [name(applicationTypes)]: [TYPE_ROW],
+      [name(tenants)]: [TENANT_ROW],
+      [name(developersTenant)]: [LINK_ROW],
+      [name(developers)]: [],
+      ...options.rows,
+    };
 
 
 
