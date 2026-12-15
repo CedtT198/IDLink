@@ -22,16 +22,3 @@ import { developers } from '../users/developers/developers.schema';
 const SCRIPT = join(__dirname, 'init-system-data.ts');
 
 
-function loadBootstrap(): () => Promise<void> {
-  const source = readFileSync(SCRIPT, 'utf8');
-  const exported = source.replace(/^bootstrap\(\)[^\n]*$/m, 'exports.__bootstrap = bootstrap;');
-  if (exported === source) throw new Error('init-system-data.ts no longer ends with a bootstrap() call: adapt loadBootstrap()');
-  const { outputText } = ts.transpileModule(exported, {
-    fileName: SCRIPT,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const moduleExports: any = {};
-  // `require` is Jest's: the relative imports of the script resolve from this folder, like the script's own.
-  new Function('exports', 'require', outputText)(moduleExports, require);
-  return moduleExports.__bootstrap;
-}
