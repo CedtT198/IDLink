@@ -411,6 +411,31 @@ describe('init-system-data script', () => {
   });
 
 
+  describe('when a step fails', () => {
+    it('stops with the original error and does not create the public application', async () => {
+      const failure = new Error('hydra unreachable');
+      const ctx = await run({ appCreate: async () => Promise.reject(failure) });
+
+      expect(ctx.failure).toBe(failure);
+      expect(ctx.appService.create).toHaveBeenCalledTimes(1);
+    });
+
+    // There is no try/finally: after any failure the application context is never closed.
+    it.todo('closes the application context even when a step fails');
+
+    // `tenants` insert uses onConflictDoNothing().returning(): when "admin-tenant" already exists (for
+    // instance a re-run with another ADMIN_EMAIL) it returns [], and `tenant.idTenant` throws a TypeError.
+    it.todo('reuses the existing admin tenant instead of crashing');
+
+    // DASHBOARD_FRONT_URL, PUBLIC_AUTH_FRONT_URL and HYDRA_PUBLIC_REDIRECT_URI are read with `!` and not
+    // checked: when unset the applications are created with "undefined/login-callback" redirect URIs.
+    it.todo('refuses to start when DASHBOARD_FRONT_URL, PUBLIC_AUTH_FRONT_URL or HYDRA_PUBLIC_REDIRECT_URI is missing');
+
+    // ADMIN_EMAIL falls back to a hard-coded real-world address (admin@gmail.com): a deployment that
+    // forgets it gets an admin whose password-reset and verification e-mails go to a stranger's mailbox.
+    it.todo('requires ADMIN_EMAIL instead of defaulting to admin@gmail.com');
+  });
+});
 
 
 
