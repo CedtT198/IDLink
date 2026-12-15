@@ -232,6 +232,40 @@ describe('SessionsService', () => {
     });
   });
 
+  describe('delete', () => {
+    it('deletes from the sessions table', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await service.delete('session-1');
+
+      expect(db.delete).toHaveBeenCalledWith(sessions);
+    });
+
+    it('targets exactly one session by its id (never the whole table)', async () => {
+      const removal = resolving(undefined);
+      db.delete.mockReturnValueOnce(removal);
+
+      await service.delete('session-1');
+
+      const { sql, params } = render(removal.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_session" = $1');
+      expect(params).toEqual(['session-1']);
+    });
+
+    it('resolves with no value', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await expect(service.delete('session-1')).resolves.toBeUndefined();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('session-1')).rejects.toBe(failure);
+    });
+  });
+
 
 
 
