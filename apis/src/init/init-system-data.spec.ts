@@ -11,3 +11,14 @@ import { developersTenant } from '../tenant-developers/developers-tenant.schema'
 import { environment } from '../tenants/env/environment.schema';
 import { tenants } from '../tenants/tenants.schema';
 import { developers } from '../users/developers/developers.schema';
+
+/**
+ * init-system-data.ts is a one-shot CLI script (`npm run init:system-data`): it exports nothing and
+ * calls `bootstrap()` as soon as it is imported, and that call has no `.catch`, so a failure becomes an
+ * unhandled rejection a test cannot observe. To drive it, this spec loads the real source with its
+ * final auto-run line turned into an export; everything else in the file runs as written.
+ * (The file is evaluated outside Jest's instrumentation: it will not show up in coverage reports.)
+ */
+const SCRIPT = join(__dirname, 'init-system-data.ts');
+
+
