@@ -21,6 +21,23 @@ const resolving = (result: unknown) => query(() => Promise.resolve(result));
 const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
 
+describe('SessionsService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const session = (n: number) => ({
+    idSession: `session-${n}`,
+    idUser: 'user-1',
+    ipAddress: '203.0.113.7',
+    userAgent: 'jest',
+    creationDate: new Date(0),
+    lastActivityAt: new Date(0),
+    expiresAt: new Date(3_600_000),
+  });
+
+  let db: any;
+  let service: SessionsService;
+
 
 
 
