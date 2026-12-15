@@ -227,6 +227,20 @@ describe('init-system-data script', () => {
       expect(ctx.into(externalProviders).map((insert) => insert.values.name)).toEqual(['Google', 'Facebook']);
     });
 
+    it('seeds the three MFA methods', async () => {
+      const ctx = await run();
+
+      expect(ctx.into(mfa).map((insert) => insert.values.name)).toEqual(['Google Authenticator', 'Mail', 'Phone message']);
+    });
+
+    it('gives every seeded row a description', async () => {
+      const ctx = await run();
+
+      const seeded = [applicationTypes, externalProviders, mfa].flatMap((table) => ctx.into(table));
+      expect(seeded.length).toBe(8);
+      for (const insert of seeded) expect(insert.values.description).toEqual(expect.any(String));
+    });
+
 
 
 
