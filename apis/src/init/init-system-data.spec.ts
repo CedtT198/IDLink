@@ -258,6 +258,26 @@ describe('init-system-data script', () => {
     });
   });
 
+  describe('when the admin developer already exists', () => {
+    const existingAdmin = { [name(developers)]: [{ idDeveloper: 'dev-existing' }] };
+
+    it('looks the admin up by the e-mail of ADMIN_EMAIL', async () => {
+      const ctx = await run({ rows: existingAdmin });
+
+      const lookup = ctx.selects.find((select) => select.table === name(developers));
+      expect(dialect.sqlToQuery(lookup!.where).params).toEqual(['root@idlink.test']);
+    });
+
+    it('stops there, without error: nothing else is created', async () => {
+      const ctx = await run({ rows: existingAdmin });
+
+      expect(ctx.failure).toBeUndefined();
+      expect(ctx.devService.create).not.toHaveBeenCalled();
+      expect(ctx.credService.setDevPassword).not.toHaveBeenCalled();
+      expect(ctx.appService.create).not.toHaveBeenCalled();
+      expect(ctx.into(tenants)).toHaveLength(0);
+      expect(ctx.into(developersTenant)).toHaveLength(0);
+    });
 
 
 
