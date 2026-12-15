@@ -343,6 +343,24 @@ describe('init-system-data script', () => {
       );
     });
 
+    it('creates the default public application with the public Hydra service and its redirect URI', async () => {
+      const ctx = await run();
+
+      expect(ctx.appService.create).toHaveBeenNthCalledWith(
+        2,
+        {
+          name: 'default-public-app',
+          redirectUris: ['https://auth.idlink.test/login-callback'],
+          domain: 'default.public.app.idlink.com',
+          idTenant: 'tenant-1',
+          idApplicationType: 'type-1',
+        },
+        { type: 'developer', id: 'dev-1', roles: [] },
+        ctx.hydraPublic,
+        ['https://hydra.idlink.test/callback'],
+      );
+    });
+
 
 
 
