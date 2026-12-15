@@ -63,6 +63,17 @@ interface InsertCall {
   returning: boolean;
 }
 
+describe('init-system-data script', () => {
+  const dialect = new PgDialect();
+  const savedEnv: Record<string, string | undefined> = {};
+
+  const ENV_ROW = { idEnvironment: 'env-1' };
+  const TENANT_ROW = { idTenant: 'tenant-1' };
+  const TYPE_ROW = { idApplicationType: 'type-1' };
+  const LINK_ROW = { idDeveloper: 'dev-1', idTenant: 'tenant-1', role: 'owner' };
+  const ADMIN_APP = { clientId: 'admin-client', clientSecret: 'admin-secret' };
+  const PUBLIC_APP = { clientId: 'public-client', clientSecret: 'public-secret' };
+
 
 
 
