@@ -279,6 +279,23 @@ describe('init-system-data script', () => {
       expect(ctx.into(developersTenant)).toHaveLength(0);
     });
 
+    it('still seeds the reference data', async () => {
+      const ctx = await run({ rows: existingAdmin });
+
+      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledTimes(1);
+      expect(ctx.into(environment)).toHaveLength(3);
+      expect(ctx.into(mfa)).toHaveLength(3);
+    });
+
+    // The early `return` skips `await app.close()`: the Nest context keeps its database pool (and any
+    // other connection) open, so the process hangs instead of exiting.
+    it.failing('closes the application context before stopping', async () => {
+      const ctx = await run({ rows: existingAdmin });
+
+      expect(ctx.app.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
 
 
 
