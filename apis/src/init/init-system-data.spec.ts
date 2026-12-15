@@ -165,6 +165,23 @@ describe('init-system-data script', () => {
       failure = error;
     }
 
+    return {
+      failure,
+      events,
+      inserts,
+      selects,
+      db,
+      app,
+      createApplicationContext,
+      seedSubscriptionCatalog,
+      devService,
+      credService,
+      appService,
+      hydraPublic,
+      into: (table: any) => inserts.filter((insert) => insert.table === name(table)),
+    };
+  }
+
 
 
 
