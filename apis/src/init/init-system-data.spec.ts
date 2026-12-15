@@ -148,6 +148,23 @@ describe('init-system-data script', () => {
     const createApplicationContext = jest.fn(async () => (events.push('context-created'), app));
     const seedSubscriptionCatalog = jest.fn(async (..._args: any[]) => void events.push('seed:subscription'));
 
+    jest.resetModules();
+    jest.doMock('@nestjs/core', () => ({ NestFactory: { createApplicationContext } }));
+    jest.doMock('../app.module', () => ({ AppModule: class AppModule {} }));
+    jest.doMock('../applications/applications.service', () => ({ ApplicationsService }));
+    jest.doMock('../credentials/credentials.service', () => ({ CredentialsService }));
+    jest.doMock('../users/developers/developers.service', () => ({ DevelopersService }));
+    jest.doMock('../database/database.module', () => ({ DRIZZLE }));
+    jest.doMock('../hydra/hydra.module', () => ({ HYDRA_PUBLIC_SERVICE }));
+    jest.doMock('../subscription/subscription.seed', () => ({ seedSubscriptionCatalog }));
+
+    let failure: any;
+    try {
+      await loadBootstrap()();
+    } catch (error) {
+      failure = error;
+    }
+
 
 
 
