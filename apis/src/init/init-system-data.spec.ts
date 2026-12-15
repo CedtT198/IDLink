@@ -92,6 +92,34 @@ describe('init-system-data script', () => {
       ...options.rows,
     };
 
+    const inserts: InsertCall[] = [];
+    const selects: { table: string; where?: any }[] = [];
+    const db: any = {
+      insert: jest.fn((table: any) => {
+        const call: InsertCall = { table: name(table), values: undefined, conflictIgnored: false, returning: false };
+        inserts.push(call);
+        events.push(`insert:${call.table}`);
+        const q: any = {
+          values: jest.fn((values: any) => ((call.values = values), q)),
+          onConflictDoNothing: jest.fn(() => ((call.conflictIgnored = true), q)),
+          returning: jest.fn(() => ((call.returning = true), q)),
+          then: (onOk: any, onErr: any) => Promise.resolve(call.returning ? rows[call.table] ?? [] : undefined).then(onOk, onErr),
+        };
+        return q;
+      }),
+      select: jest.fn(() => ({
+        from: jest.fn((table: any) => {
+          const call: { table: string; where?: any } = { table: name(table) };
+          selects.push(call);
+          events.push(`select:${call.table}`);
+          const q: any = {
+            where: jest.fn((condition: any) => ((call.where = condition), q)),
+            then: (onOk: any, onErr: any) => Promise.resolve(rows[call.table] ?? []).then(onOk, onErr),
+          };
+          return q;
+        }),
+      })),
+    };
 
 
 
