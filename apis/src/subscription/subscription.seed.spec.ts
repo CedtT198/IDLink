@@ -111,6 +111,23 @@ describe('SessionsService', () => {
       expect(itemsQuery.offset).toHaveBeenCalledWith(30);
     });
 
+    it('never returns more than 100 rows per page, and says so in the meta', async () => {
+      const { itemsQuery } = givenPage([], 1000);
+
+      const result = await service.findAll(1, 500);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(100);
+      expect(result.meta.limit).toBe(100);
+    });
+
+    it('computes the offset from the capped limit, not from the requested one', async () => {
+      const { itemsQuery } = givenPage([], 1000);
+
+      await service.findAll(3, 500);
+
+      expect(itemsQuery.offset).toHaveBeenCalledWith(200);
+    });
+
 
 
 
