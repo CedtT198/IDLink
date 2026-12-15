@@ -387,6 +387,29 @@ describe('init-system-data script', () => {
     });
   });
 
+  describe('when ADMIN_PASSWORD is missing', () => {
+    it.each([
+      ['unset', undefined],
+      ['empty', ''],
+    ])('fails with an explicit error when it is %s, and creates no tenant or application', async (_label, value) => {
+      const ctx = await run({ env: { ADMIN_PASSWORD: value } });
+
+      expect(ctx.failure).toEqual(new Error('ADMIN_PASSWORD manquant'));
+      expect(ctx.credService.setDevPassword).not.toHaveBeenCalled();
+      expect(ctx.into(tenants)).toHaveLength(0);
+      expect(ctx.appService.create).not.toHaveBeenCalled();
+    });
+
+    // The check runs AFTER `devService.create`: the admin row already exists when the script stops, so
+    // the next run sees it, prints "Admin already exists, stopping seed." and never creates the
+    // password, the tenant or the two applications.
+    it.failing('is detected before the admin developer is created', async () => {
+      const ctx = await run({ env: { ADMIN_PASSWORD: undefined } });
+
+      expect(ctx.devService.create).not.toHaveBeenCalled();
+    });
+  });
+
 
 
 
