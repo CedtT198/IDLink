@@ -38,6 +38,15 @@ describe('SessionsService', () => {
   let db: any;
   let service: SessionsService;
 
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), delete: jest.fn() };
+    service = new SessionsService(db);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
 
 
 
