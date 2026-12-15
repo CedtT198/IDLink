@@ -56,6 +56,12 @@ const DEFAULT_ENV: Record<string, string | undefined> = {
 };
 
 
+interface InsertCall {
+  table: string;
+  values: any;
+  conflictIgnored: boolean;
+  returning: boolean;
+}
 
 
 
