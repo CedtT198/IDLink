@@ -327,6 +327,22 @@ describe('init-system-data script', () => {
       expect(insert.values).toEqual({ idDeveloper: 'dev-1', idTenant: 'tenant-1', role: 'owner' });
     });
 
+    it('creates the default admin application for the dashboard, on behalf of the admin', async () => {
+      const ctx = await run();
+
+      expect(ctx.appService.create).toHaveBeenNthCalledWith(
+        1,
+        {
+          name: 'default-admin-app',
+          redirectUris: ['https://dashboard.idlink.test/login-callback'],
+          domain: 'default.admin.app.idlink.com',
+          idTenant: 'tenant-1',
+          idApplicationType: 'type-1',
+        },
+        { type: 'developer', id: 'dev-1', roles: [] },
+      );
+    });
+
 
 
 
