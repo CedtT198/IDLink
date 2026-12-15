@@ -121,6 +121,33 @@ describe('init-system-data script', () => {
       })),
     };
 
+    const devService = {
+      create: jest.fn(async (dto: any) => (events.push('developer-created'), { idDeveloper: 'dev-1', ...dto })),
+    };
+    const credService = { setDevPassword: jest.fn(async (..._args: any[]) => void events.push('password-set')) };
+    const appResults: Record<string, any> = { 'default-admin-app': ADMIN_APP, 'default-public-app': PUBLIC_APP };
+    const appService = {
+      create: jest.fn(
+        (options.appCreate ?? (async (dto: any) => (events.push(`app-created:${dto.name}`), appResults[dto.name]))) as (
+          ...args: any[]
+        ) => Promise<any>,
+      ),
+    };
+    const hydraPublic = { label: 'hydra-public' };
+    const services = new Map<unknown, unknown>([
+      [DRIZZLE, db],
+      [DevelopersService, devService],
+      [CredentialsService, credService],
+      [ApplicationsService, appService],
+      [HYDRA_PUBLIC_SERVICE, hydraPublic],
+    ]);
+    const app = {
+      get: jest.fn((token: unknown) => services.get(token)),
+      close: jest.fn(async () => void events.push('close')),
+    };
+    const createApplicationContext = jest.fn(async () => (events.push('context-created'), app));
+    const seedSubscriptionCatalog = jest.fn(async (..._args: any[]) => void events.push('seed:subscription'));
+
 
 
 
