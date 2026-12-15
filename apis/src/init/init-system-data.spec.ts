@@ -211,6 +211,22 @@ describe('init-system-data script', () => {
       expect(ctx.into(environment).map((insert) => insert.values.name)).toEqual(['Development', 'Staging', 'Production']);
     });
 
+    it('seeds the three application types', async () => {
+      const ctx = await run();
+
+      expect(ctx.into(applicationTypes).map((insert) => insert.values.name)).toEqual([
+        'Regular web application',
+        'Single page application',
+        'Machine to machine',
+      ]);
+    });
+
+    it('seeds the Google and Facebook external providers', async () => {
+      const ctx = await run();
+
+      expect(ctx.into(externalProviders).map((insert) => insert.values.name)).toEqual(['Google', 'Facebook']);
+    });
+
 
 
 
