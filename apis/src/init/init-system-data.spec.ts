@@ -45,3 +45,44 @@ const HYDRA_PUBLIC_SERVICE = Symbol('HYDRA_PUBLIC_SERVICE');
 
 const name = (table: any) => getTableName(table);
 
+
+const ENV_KEYS = ['ADMIN_EMAIL', 'ADMIN_PASSWORD', 'DASHBOARD_FRONT_URL', 'PUBLIC_AUTH_FRONT_URL', 'HYDRA_PUBLIC_REDIRECT_URI'];
+const DEFAULT_ENV: Record<string, string | undefined> = {
+  ADMIN_EMAIL: 'root@idlink.test',
+  ADMIN_PASSWORD: 'S3cret!pass',
+  DASHBOARD_FRONT_URL: 'https://dashboard.idlink.test',
+  PUBLIC_AUTH_FRONT_URL: 'https://auth.idlink.test',
+  HYDRA_PUBLIC_REDIRECT_URI: 'https://hydra.idlink.test/callback',
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
