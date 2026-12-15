@@ -178,6 +178,26 @@ describe('SessionsService', () => {
       await expect(service.findAll()).rejects.toBe(failure);
     });
 
+    it('fails when the count query fails', async () => {
+      const failure = new Error('count failed');
+      db.select.mockReturnValueOnce(resolving([session(1)])).mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
+    // The `search` parameter of the controller-facing signature is accepted but never used
+    // (`ilike` is imported and not called): every search returns the unfiltered list.
+    it.todo('filters the sessions (and the total) with the search term');
+
+    // `limit` is only capped from above: 0 gives totalPages = Infinity (or NaN when empty), and a
+    // negative limit or a page < 1 produces a negative OFFSET that PostgreSQL rejects.
+    it.todo('rejects or clamps a page or a limit below 1');
+
+    // The page query has no ORDER BY: with LIMIT/OFFSET, PostgreSQL does not guarantee a stable order,
+    // so consecutive pages can repeat or skip sessions.
+    it.todo('orders the pages deterministically');
+  });
+
 
 
 
