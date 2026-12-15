@@ -361,6 +361,32 @@ describe('init-system-data script', () => {
       );
     });
 
+    it('prints both applications, so the operator can copy their client id and secret', async () => {
+      await run();
+
+      expect(console.log).toHaveBeenCalledWith(ADMIN_APP);
+      expect(console.log).toHaveBeenCalledWith(PUBLIC_APP);
+    });
+
+    it('creates everything in dependency order, then closes the application context last', async () => {
+      const ctx = await run();
+
+      const milestones = [
+        'developer-created',
+        'password-set',
+        `insert:${name(tenants)}`,
+        `insert:${name(developersTenant)}`,
+        'app-created:default-admin-app',
+        'app-created:default-public-app',
+        'close',
+      ];
+      expect(ctx.events.filter((event) => milestones.includes(event))).toEqual(milestones);
+      expect(ctx.events[ctx.events.length - 1]).toBe('close');
+      expect(ctx.app.close).toHaveBeenCalledTimes(1);
+      expect(ctx.failure).toBeUndefined();
+    });
+  });
+
 
 
 
