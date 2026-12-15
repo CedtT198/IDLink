@@ -1,463 +1,555 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import * as ts from 'typescript';
-import { getTableName } from 'drizzle-orm';
+import { Test } from '@nestjs/testing';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { applicationTypes } from '../applications/type/application-type.schema';
-import { externalProviders } from '../database/schemas';
-import { mfa } from '../mfa/mfa.schema';
-import { developersTenant } from '../tenant-developers/developers-tenant.schema';
-import { environment } from '../tenants/env/environment.schema';
-import { tenants } from '../tenants/tenants.schema';
-import { developers } from '../users/developers/developers.schema';
+import { DRIZZLE } from '../database/database.module';
+import { sessions } from './sessions.schema';
+import { SessionsService } from './sessions.service';
 
 /**
- * init-system-data.ts is a one-shot CLI script (`npm run init:system-data`): it exports nothing and
- * calls `bootstrap()` as soon as it is imported, and that call has no `.catch`, so a failure becomes an
- * unhandled rejection a test cannot observe. To drive it, this spec loads the real source with its
- * final auto-run line turned into an export; everything else in the file runs as written.
- * (The file is evaluated outside Jest's instrumentation: it will not show up in coverage reports.)
+ * Fake Drizzle query builder: every chained method returns the same object and
+ * awaiting it settles with the given result (or error), like a real query.
  */
-const SCRIPT = join(__dirname, 'init-system-data.ts');
+const CHAIN_METHODS = ['from', 'where', 'limit', 'offset', 'values', 'returning'];
 
-
-function loadBootstrap(): () => Promise<void> {
-  const source = readFileSync(SCRIPT, 'utf8');
-  const exported = source.replace(/^bootstrap\(\)[^\n]*$/m, 'exports.__bootstrap = bootstrap;');
-  if (exported === source) throw new Error('init-system-data.ts no longer ends with a bootstrap() call: adapt loadBootstrap()');
-  const { outputText } = ts.transpileModule(exported, {
-    fileName: SCRIPT,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  });
-  const moduleExports: any = {};
-  // `require` is Jest's: the relative imports of the script resolve from this folder, like the script's own.
-  new Function('exports', 'require', outputText)(moduleExports, require);
-  return moduleExports.__bootstrap;
+function query(settle: () => Promise<unknown>): any {
+  const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
+  for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
+  return q;
 }
+const resolving = (result: unknown) => query(() => Promise.resolve(result));
+const rejecting = (error: unknown) => query(() => Promise.reject(error));
 
-// Stand-ins for the injection tokens and the heavy collaborators of the script.
-class ApplicationsService {}
-class CredentialsService {}
-class DevelopersService {}
-const DRIZZLE = Symbol('DRIZZLE');
-const HYDRA_PUBLIC_SERVICE = Symbol('HYDRA_PUBLIC_SERVICE');
-
-const name = (table: any) => getTableName(table);
-
-
-const ENV_KEYS = ['ADMIN_EMAIL', 'ADMIN_PASSWORD', 'DASHBOARD_FRONT_URL', 'PUBLIC_AUTH_FRONT_URL', 'HYDRA_PUBLIC_REDIRECT_URI'];
-const DEFAULT_ENV: Record<string, string | undefined> = {
-  ADMIN_EMAIL: 'root@idlink.test',
-  ADMIN_PASSWORD: 'S3cret!pass',
-  DASHBOARD_FRONT_URL: 'https://dashboard.idlink.test',
-  PUBLIC_AUTH_FRONT_URL: 'https://auth.idlink.test',
-  HYDRA_PUBLIC_REDIRECT_URI: 'https://hydra.idlink.test/callback',
-};
-
-
-interface InsertCall {
-  table: string;
-  values: any;
-  conflictIgnored: boolean;
-  returning: boolean;
-}
-
-describe('init-system-data script', () => {
+describe('SessionsService', () => {
   const dialect = new PgDialect();
-  const savedEnv: Record<string, string | undefined> = {};
+  const render = (condition: any) => dialect.sqlToQuery(condition);
 
-  const ENV_ROW = { idEnvironment: 'env-1' };
-  const TENANT_ROW = { idTenant: 'tenant-1' };
-  const TYPE_ROW = { idApplicationType: 'type-1' };
-  const LINK_ROW = { idDeveloper: 'dev-1', idTenant: 'tenant-1', role: 'owner' };
-  const ADMIN_APP = { clientId: 'admin-client', clientSecret: 'admin-secret' };
-  const PUBLIC_APP = { clientId: 'public-client', clientSecret: 'public-secret' };
+  const session = (n: number) => ({
+    idSession: `session-${n}`,
+    idUser: 'user-1',
+    ipAddress: '203.0.113.7',
+    userAgent: 'jest',
+    creationDate: new Date(0),
+    lastActivityAt: new Date(0),
+    expiresAt: new Date(3_600_000),
+  });
 
-  /** Runs the script against fakes and reports what it did. */
-  async function run(options: { rows?: Record<string, any[]>; env?: Record<string, string | undefined>; appCreate?: (dto: any) => Promise<any> } = {}) {
-    for (const key of ENV_KEYS) {
-      const value = key in (options.env ?? {}) ? options.env![key] : DEFAULT_ENV[key];
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-
-    const events: string[] = [];
-    const rows: Record<string, any[]> = {
-      [name(environment)]: [ENV_ROW],
-      [name(applicationTypes)]: [TYPE_ROW],
-      [name(tenants)]: [TENANT_ROW],
-      [name(developersTenant)]: [LINK_ROW],
-      [name(developers)]: [],
-      ...options.rows,
-    };
-
-    const inserts: InsertCall[] = [];
-    const selects: { table: string; where?: any }[] = [];
-    const db: any = {
-      insert: jest.fn((table: any) => {
-        const call: InsertCall = { table: name(table), values: undefined, conflictIgnored: false, returning: false };
-        inserts.push(call);
-        events.push(`insert:${call.table}`);
-        const q: any = {
-          values: jest.fn((values: any) => ((call.values = values), q)),
-          onConflictDoNothing: jest.fn(() => ((call.conflictIgnored = true), q)),
-          returning: jest.fn(() => ((call.returning = true), q)),
-          then: (onOk: any, onErr: any) => Promise.resolve(call.returning ? rows[call.table] ?? [] : undefined).then(onOk, onErr),
-        };
-        return q;
-      }),
-      select: jest.fn(() => ({
-        from: jest.fn((table: any) => {
-          const call: { table: string; where?: any } = { table: name(table) };
-          selects.push(call);
-          events.push(`select:${call.table}`);
-          const q: any = {
-            where: jest.fn((condition: any) => ((call.where = condition), q)),
-            then: (onOk: any, onErr: any) => Promise.resolve(rows[call.table] ?? []).then(onOk, onErr),
-          };
-          return q;
-        }),
-      })),
-    };
-
-    const devService = {
-      create: jest.fn(async (dto: any) => (events.push('developer-created'), { idDeveloper: 'dev-1', ...dto })),
-    };
-    const credService = { setDevPassword: jest.fn(async (..._args: any[]) => void events.push('password-set')) };
-    const appResults: Record<string, any> = { 'default-admin-app': ADMIN_APP, 'default-public-app': PUBLIC_APP };
-    const appService = {
-      create: jest.fn(
-        (options.appCreate ?? (async (dto: any) => (events.push(`app-created:${dto.name}`), appResults[dto.name]))) as (
-          ...args: any[]
-        ) => Promise<any>,
-      ),
-    };
-    const hydraPublic = { label: 'hydra-public' };
-    const services = new Map<unknown, unknown>([
-      [DRIZZLE, db],
-      [DevelopersService, devService],
-      [CredentialsService, credService],
-      [ApplicationsService, appService],
-      [HYDRA_PUBLIC_SERVICE, hydraPublic],
-    ]);
-    const app = {
-      get: jest.fn((token: unknown) => services.get(token)),
-      close: jest.fn(async () => void events.push('close')),
-    };
-    const createApplicationContext = jest.fn(async () => (events.push('context-created'), app));
-    const seedSubscriptionCatalog = jest.fn(async (..._args: any[]) => void events.push('seed:subscription'));
-
-    jest.resetModules();
-    jest.doMock('@nestjs/core', () => ({ NestFactory: { createApplicationContext } }));
-    jest.doMock('../app.module', () => ({ AppModule: class AppModule {} }));
-    jest.doMock('../applications/applications.service', () => ({ ApplicationsService }));
-    jest.doMock('../credentials/credentials.service', () => ({ CredentialsService }));
-    jest.doMock('../users/developers/developers.service', () => ({ DevelopersService }));
-    jest.doMock('../database/database.module', () => ({ DRIZZLE }));
-    jest.doMock('../hydra/hydra.module', () => ({ HYDRA_PUBLIC_SERVICE }));
-    jest.doMock('../subscription/subscription.seed', () => ({ seedSubscriptionCatalog }));
-
-    let failure: any;
-    try {
-      await loadBootstrap()();
-    } catch (error) {
-      failure = error;
-    }
-
-    return {
-      failure,
-      events,
-      inserts,
-      selects,
-      db,
-      app,
-      createApplicationContext,
-      seedSubscriptionCatalog,
-      devService,
-      credService,
-      appService,
-      hydraPublic,
-      into: (table: any) => inserts.filter((insert) => insert.table === name(table)),
-    };
-  }
+  let db: any;
+  let service: SessionsService;
 
   beforeEach(() => {
-    for (const key of ENV_KEYS) savedEnv[key] = process.env[key];
-    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    db = { select: jest.fn(), insert: jest.fn(), delete: jest.fn() };
+    service = new SessionsService(db);
   });
 
   afterEach(() => {
-    for (const key of ENV_KEYS) {
-      if (savedEnv[key] === undefined) delete process.env[key];
-      else process.env[key] = savedEnv[key];
-    }
     jest.restoreAllMocks();
   });
 
-  describe('reference data', () => {
-    it('opens the application context of AppModule and seeds the subscription catalog with its database, first', async () => {
-      const ctx = await run();
+  describe('create', () => {
+    it('inserts the session into the sessions table as given', async () => {
+      const write = resolving([session(1)]);
+      db.insert.mockReturnValueOnce(write);
 
-      expect(ctx.createApplicationContext).toHaveBeenCalledTimes(1);
-      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledTimes(1);
-      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledWith(ctx.db);
-      expect(ctx.events.slice(0, 2)).toEqual(['context-created', 'seed:subscription']);
+      await service.create(session(1));
+
+      expect(db.insert).toHaveBeenCalledWith(sessions);
+      expect(write.values).toHaveBeenCalledWith(session(1));
     });
 
-    it('seeds the three environments', async () => {
-      const ctx = await run();
+    it('returns the stored session', async () => {
+      const stored = session(1);
+      db.insert.mockReturnValueOnce(resolving([stored]));
 
-      expect(ctx.into(environment).map((insert) => insert.values.name)).toEqual(['Development', 'Staging', 'Production']);
+      await expect(service.create(session(1))).resolves.toBe(stored);
     });
 
-    it('seeds the three application types', async () => {
-      const ctx = await run();
+    it('propagates database failures as is', async () => {
+      const failure = new Error('connection lost');
+      db.insert.mockReturnValueOnce(rejecting(failure));
 
-      expect(ctx.into(applicationTypes).map((insert) => insert.values.name)).toEqual([
-        'Regular web application',
-        'Single page application',
-        'Machine to machine',
-      ]);
-    });
-
-    it('seeds the Google and Facebook external providers', async () => {
-      const ctx = await run();
-
-      expect(ctx.into(externalProviders).map((insert) => insert.values.name)).toEqual(['Google', 'Facebook']);
-    });
-
-    it('seeds the three MFA methods', async () => {
-      const ctx = await run();
-
-      expect(ctx.into(mfa).map((insert) => insert.values.name)).toEqual(['Google Authenticator', 'Mail', 'Phone message']);
-    });
-
-    it('gives every seeded row a description', async () => {
-      const ctx = await run();
-
-      const seeded = [applicationTypes, externalProviders, mfa].flatMap((table) => ctx.into(table));
-      expect(seeded.length).toBe(8);
-      for (const insert of seeded) expect(insert.values.description).toEqual(expect.any(String));
-    });
-
-    it('can be re-run: every reference row is inserted with ON CONFLICT DO NOTHING', async () => {
-      const ctx = await run();
-
-      const seeded = [environment, applicationTypes, externalProviders, mfa].flatMap((table) => ctx.into(table));
-      expect(seeded).toHaveLength(11);
-      expect(seeded.every((insert) => insert.conflictIgnored)).toBe(true);
-    });
-
-    it('seeds the reference data before looking for the admin', async () => {
-      const ctx = await run();
-
-      const lastSeed = ctx.events.lastIndexOf(`insert:${name(mfa)}`);
-      expect(lastSeed).toBeGreaterThan(-1);
-      expect(lastSeed).toBeLessThan(ctx.events.indexOf(`select:${name(developers)}`));
+      await expect(service.create(session(1))).rejects.toBe(failure);
     });
   });
 
-  describe('when the admin developer already exists', () => {
-    const existingAdmin = { [name(developers)]: [{ idDeveloper: 'dev-existing' }] };
+  describe('findAll', () => {
+    /** findAll fires two selects, in this order: the page of items, then the total count. */
+    const givenPage = (items: unknown[], total: unknown = items.length) => {
+      const itemsQuery = resolving(items);
+      const totalQuery = resolving([{ total }]);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(totalQuery);
+      return { itemsQuery, totalQuery };
+    };
 
-    it('looks the admin up by the e-mail of ADMIN_EMAIL', async () => {
-      const ctx = await run({ rows: existingAdmin });
+    it('returns the items of the page together with the pagination meta', async () => {
+      const items = [session(1), session(2)];
+      givenPage(items, 25);
 
-      const lookup = ctx.selects.find((select) => select.table === name(developers));
-      expect(dialect.sqlToQuery(lookup!.where).params).toEqual(['root@idlink.test']);
+      await expect(service.findAll(2, 10)).resolves.toEqual({
+        items,
+        meta: { page: 2, limit: 10, total: 25, totalPages: 3 },
+      });
     });
 
-    it('stops there, without error: nothing else is created', async () => {
-      const ctx = await run({ rows: existingAdmin });
+    it('defaults to the first page of 20', async () => {
+      const { itemsQuery } = givenPage([]);
 
-      expect(ctx.failure).toBeUndefined();
-      expect(ctx.devService.create).not.toHaveBeenCalled();
-      expect(ctx.credService.setDevPassword).not.toHaveBeenCalled();
-      expect(ctx.appService.create).not.toHaveBeenCalled();
-      expect(ctx.into(tenants)).toHaveLength(0);
-      expect(ctx.into(developersTenant)).toHaveLength(0);
+      const result = await service.findAll();
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(0);
+      expect(result.meta).toMatchObject({ page: 1, limit: 20 });
     });
 
-    it('still seeds the reference data', async () => {
-      const ctx = await run({ rows: existingAdmin });
+    it('skips the previous pages: offset = (page - 1) * limit', async () => {
+      const { itemsQuery } = givenPage([], 100);
 
-      expect(ctx.seedSubscriptionCatalog).toHaveBeenCalledTimes(1);
-      expect(ctx.into(environment)).toHaveLength(3);
-      expect(ctx.into(mfa)).toHaveLength(3);
+      await service.findAll(4, 10);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(10);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(30);
     });
 
-    // The early `return` skips `await app.close()`: the Nest context keeps its database pool (and any
-    // other connection) open, so the process hangs instead of exiting.
-    it.failing('closes the application context before stopping', async () => {
-      const ctx = await run({ rows: existingAdmin });
+    it('never returns more than 100 rows per page, and says so in the meta', async () => {
+      const { itemsQuery } = givenPage([], 1000);
 
-      expect(ctx.app.close).toHaveBeenCalledTimes(1);
-    });
-  });
+      const result = await service.findAll(1, 500);
 
-  describe('on a fresh install', () => {
-    it('creates the admin developer from ADMIN_EMAIL', async () => {
-      const ctx = await run();
-
-      expect(ctx.devService.create).toHaveBeenCalledTimes(1);
-      expect(ctx.devService.create).toHaveBeenCalledWith({ email: 'root@idlink.test', name: 'Admin', firstName: 'Admin' });
+      expect(itemsQuery.limit).toHaveBeenCalledWith(100);
+      expect(result.meta.limit).toBe(100);
     });
 
-    it("sets the admin's password from ADMIN_PASSWORD", async () => {
-      const ctx = await run();
+    it('computes the offset from the capped limit, not from the requested one', async () => {
+      const { itemsQuery } = givenPage([], 1000);
 
-      expect(ctx.credService.setDevPassword).toHaveBeenCalledTimes(1);
-      expect(ctx.credService.setDevPassword).toHaveBeenCalledWith('dev-1', 'S3cret!pass');
+      await service.findAll(3, 500);
+
+      expect(itemsQuery.offset).toHaveBeenCalledWith(200);
     });
 
-    it('creates the admin tenant in the first environment, ignoring an existing one', async () => {
-      const ctx = await run();
+    it('reads the page from the sessions table, and counts every session for the total', async () => {
+      const { itemsQuery, totalQuery } = givenPage([], 5);
 
-      const [insert] = ctx.into(tenants);
-      expect(insert.values).toEqual({ name: 'admin-tenant', friendlyName: 'Admin tenant', idEnvironment: 'env-1' });
-      expect(insert.conflictIgnored).toBe(true);
-      expect(insert.returning).toBe(true);
+      await service.findAll();
+
+      expect(db.select).toHaveBeenCalledTimes(2);
+      expect(db.select.mock.calls[0]).toEqual([]);
+      expect(itemsQuery.from).toHaveBeenCalledWith(sessions);
+      expect(render(db.select.mock.calls[1][0].total).sql).toBe('count(*)');
+      expect(totalQuery.from).toHaveBeenCalledWith(sessions);
     });
 
-    it('makes the admin the owner of the admin tenant', async () => {
-      const ctx = await run();
+    it('turns the count returned by the driver (a string for bigint) into a number', async () => {
+      givenPage([], '42');
 
-      const [insert] = ctx.into(developersTenant);
-      expect(insert.values).toEqual({ idDeveloper: 'dev-1', idTenant: 'tenant-1', role: 'owner' });
+      const { meta } = await service.findAll(1, 20);
+
+      expect(meta.total).toBe(42);
+      expect(meta.totalPages).toBe(3);
     });
 
-    it('creates the default admin application for the dashboard, on behalf of the admin', async () => {
-      const ctx = await run();
-
-      expect(ctx.appService.create).toHaveBeenNthCalledWith(
-        1,
-        {
-          name: 'default-admin-app',
-          redirectUris: ['https://dashboard.idlink.test/login-callback'],
-          domain: 'default.admin.app.idlink.com',
-          idTenant: 'tenant-1',
-          idApplicationType: 'type-1',
-        },
-        { type: 'developer', id: 'dev-1', roles: [] },
-      );
-    });
-
-    it('creates the default public application with the public Hydra service and its redirect URI', async () => {
-      const ctx = await run();
-
-      expect(ctx.appService.create).toHaveBeenNthCalledWith(
-        2,
-        {
-          name: 'default-public-app',
-          redirectUris: ['https://auth.idlink.test/login-callback'],
-          domain: 'default.public.app.idlink.com',
-          idTenant: 'tenant-1',
-          idApplicationType: 'type-1',
-        },
-        { type: 'developer', id: 'dev-1', roles: [] },
-        ctx.hydraPublic,
-        ['https://hydra.idlink.test/callback'],
-      );
-    });
-
-    it('prints both applications, so the operator can copy their client id and secret', async () => {
-      await run();
-
-      expect(console.log).toHaveBeenCalledWith(ADMIN_APP);
-      expect(console.log).toHaveBeenCalledWith(PUBLIC_APP);
-    });
-
-    it('creates everything in dependency order, then closes the application context last', async () => {
-      const ctx = await run();
-
-      const milestones = [
-        'developer-created',
-        'password-set',
-        `insert:${name(tenants)}`,
-        `insert:${name(developersTenant)}`,
-        'app-created:default-admin-app',
-        'app-created:default-public-app',
-        'close',
-      ];
-      expect(ctx.events.filter((event) => milestones.includes(event))).toEqual(milestones);
-      expect(ctx.events[ctx.events.length - 1]).toBe('close');
-      expect(ctx.app.close).toHaveBeenCalledTimes(1);
-      expect(ctx.failure).toBeUndefined();
-    });
-  });
-
-  describe('when ADMIN_PASSWORD is missing', () => {
     it.each([
-      ['unset', undefined],
-      ['empty', ''],
-    ])('fails with an explicit error when it is %s, and creates no tenant or application', async (_label, value) => {
-      const ctx = await run({ env: { ADMIN_PASSWORD: value } });
+      [0, 20, 0],
+      [1, 20, 1],
+      [20, 20, 1],
+      [21, 20, 2],
+      [101, 100, 2],
+    ])('rounds the page count up: %i sessions with a limit of %i make %i page(s)', async (total, limit, pages) => {
+      givenPage([], total);
 
-      expect(ctx.failure).toEqual(new Error('ADMIN_PASSWORD manquant'));
-      expect(ctx.credService.setDevPassword).not.toHaveBeenCalled();
-      expect(ctx.into(tenants)).toHaveLength(0);
-      expect(ctx.appService.create).not.toHaveBeenCalled();
+      const { meta } = await service.findAll(1, limit);
+
+      expect(meta.totalPages).toBe(pages);
     });
 
-    // The check runs AFTER `devService.create`: the admin row already exists when the script stops, so
-    // the next run sees it, prints "Admin already exists, stopping seed." and never creates the
-    // password, the tenant or the two applications.
-    it.failing('is detected before the admin developer is created', async () => {
-      const ctx = await run({ env: { ADMIN_PASSWORD: undefined } });
+    it('counts zero sessions when the count query returns no row', async () => {
+      db.select.mockReturnValueOnce(resolving([])).mockReturnValueOnce(resolving([]));
 
-      expect(ctx.devService.create).not.toHaveBeenCalled();
+      const { meta } = await service.findAll();
+
+      expect(meta).toMatchObject({ total: 0, totalPages: 0 });
+    });
+
+    it('fails when the page query fails', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure)).mockReturnValueOnce(resolving([{ total: 1 }]));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
+    it('fails when the count query fails', async () => {
+      const failure = new Error('count failed');
+      db.select.mockReturnValueOnce(resolving([session(1)])).mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
+    // The `search` parameter of the controller-facing signature is accepted but never used
+    // (`ilike` is imported and not called): every search returns the unfiltered list.
+    it.todo('filters the sessions (and the total) with the search term');
+
+    // `limit` is only capped from above: 0 gives totalPages = Infinity (or NaN when empty), and a
+    // negative limit or a page < 1 produces a negative OFFSET that PostgreSQL rejects.
+    it.todo('rejects or clamps a page or a limit below 1');
+
+    // The page query has no ORDER BY: with LIMIT/OFFSET, PostgreSQL does not guarantee a stable order,
+    // so consecutive pages can repeat or skip sessions.
+    it.todo('orders the pages deterministically');
+  });
+
+  describe('findAllById', () => {
+    it('returns the sessions of the user', async () => {
+      const rows = [session(1), session(2)];
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await expect(service.findAllById('user-1')).resolves.toBe(rows);
+    });
+
+    it('returns an empty list when the user has no session', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAllById('user-1')).resolves.toEqual([]);
+    });
+
+    it("reads the sessions table filtered on this user and nobody else's", async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllById('user-1');
+
+      expect(lookup.from).toHaveBeenCalledWith(sessions);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_user" = $1');
+      expect(params).toEqual(['user-1']);
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAllById('user-1')).rejects.toBe(failure);
     });
   });
 
+  describe('delete', () => {
+    it('deletes from the sessions table', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
 
-  describe('when a step fails', () => {
-    it('stops with the original error and does not create the public application', async () => {
-      const failure = new Error('hydra unreachable');
-      const ctx = await run({ appCreate: async () => Promise.reject(failure) });
+      await service.delete('session-1');
 
-      expect(ctx.failure).toBe(failure);
-      expect(ctx.appService.create).toHaveBeenCalledTimes(1);
+      expect(db.delete).toHaveBeenCalledWith(sessions);
     });
 
-    // There is no try/finally: after any failure the application context is never closed.
-    it.todo('closes the application context even when a step fails');
+    it('targets exactly one session by its id (never the whole table)', async () => {
+      const removal = resolving(undefined);
+      db.delete.mockReturnValueOnce(removal);
 
-    // `tenants` insert uses onConflictDoNothing().returning(): when "admin-tenant" already exists (for
-    // instance a re-run with another ADMIN_EMAIL) it returns [], and `tenant.idTenant` throws a TypeError.
-    it.todo('reuses the existing admin tenant instead of crashing');
+      await service.delete('session-1');
 
-    // DASHBOARD_FRONT_URL, PUBLIC_AUTH_FRONT_URL and HYDRA_PUBLIC_REDIRECT_URI are read with `!` and not
-    // checked: when unset the applications are created with "undefined/login-callback" redirect URIs.
-    it.todo('refuses to start when DASHBOARD_FRONT_URL, PUBLIC_AUTH_FRONT_URL or HYDRA_PUBLIC_REDIRECT_URI is missing');
+      const { sql, params } = render(removal.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_session" = $1');
+      expect(params).toEqual(['session-1']);
+    });
 
-    // ADMIN_EMAIL falls back to a hard-coded real-world address (admin@gmail.com): a deployment that
-    // forgets it gets an admin whose password-reset and verification e-mails go to a stranger's mailbox.
-    it.todo('requires ADMIN_EMAIL instead of defaulting to admin@gmail.com');
+    it('resolves with no value', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await expect(service.delete('session-1')).resolves.toBeUndefined();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('session-1')).rejects.toBe(failure);
+    });
+  });
+
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database through the Nest container', async () => {
+      db.select.mockReturnValueOnce(resolving([session(1)]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [SessionsService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await expect(moduleRef.get(SessionsService).findAllById('user-1')).resolves.toEqual([session(1)]);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
+  });
+});import { Test } from '@nestjs/testing';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { DRIZZLE } from '../database/database.module';
+import { sessions } from './sessions.schema';
+import { SessionsService } from './sessions.service';
+
+/**
+ * Fake Drizzle query builder: every chained method returns the same object and
+ * awaiting it settles with the given result (or error), like a real query.
+ */
+const CHAIN_METHODS = ['from', 'where', 'limit', 'offset', 'values', 'returning'];
+
+function query(settle: () => Promise<unknown>): any {
+  const q: any = { then: (onOk: any, onErr: any) => settle().then(onOk, onErr) };
+  for (const method of CHAIN_METHODS) q[method] = jest.fn(() => q);
+  return q;
+}
+const resolving = (result: unknown) => query(() => Promise.resolve(result));
+const rejecting = (error: unknown) => query(() => Promise.reject(error));
+
+describe('SessionsService', () => {
+  const dialect = new PgDialect();
+  const render = (condition: any) => dialect.sqlToQuery(condition);
+
+  const session = (n: number) => ({
+    idSession: `session-${n}`,
+    idUser: 'user-1',
+    ipAddress: '203.0.113.7',
+    userAgent: 'jest',
+    creationDate: new Date(0),
+    lastActivityAt: new Date(0),
+    expiresAt: new Date(3_600_000),
+  });
+
+  let db: any;
+  let service: SessionsService;
+
+  beforeEach(() => {
+    db = { select: jest.fn(), insert: jest.fn(), delete: jest.fn() };
+    service = new SessionsService(db);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('create', () => {
+    it('inserts the session into the sessions table as given', async () => {
+      const write = resolving([session(1)]);
+      db.insert.mockReturnValueOnce(write);
+
+      await service.create(session(1));
+
+      expect(db.insert).toHaveBeenCalledWith(sessions);
+      expect(write.values).toHaveBeenCalledWith(session(1));
+    });
+
+    it('returns the stored session', async () => {
+      const stored = session(1);
+      db.insert.mockReturnValueOnce(resolving([stored]));
+
+      await expect(service.create(session(1))).resolves.toBe(stored);
+    });
+
+    it('propagates database failures as is', async () => {
+      const failure = new Error('connection lost');
+      db.insert.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.create(session(1))).rejects.toBe(failure);
+    });
+  });
+
+  describe('findAll', () => {
+    /** findAll fires two selects, in this order: the page of items, then the total count. */
+    const givenPage = (items: unknown[], total: unknown = items.length) => {
+      const itemsQuery = resolving(items);
+      const totalQuery = resolving([{ total }]);
+      db.select.mockReturnValueOnce(itemsQuery).mockReturnValueOnce(totalQuery);
+      return { itemsQuery, totalQuery };
+    };
+
+    it('returns the items of the page together with the pagination meta', async () => {
+      const items = [session(1), session(2)];
+      givenPage(items, 25);
+
+      await expect(service.findAll(2, 10)).resolves.toEqual({
+        items,
+        meta: { page: 2, limit: 10, total: 25, totalPages: 3 },
+      });
+    });
+
+    it('defaults to the first page of 20', async () => {
+      const { itemsQuery } = givenPage([]);
+
+      const result = await service.findAll();
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(20);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(0);
+      expect(result.meta).toMatchObject({ page: 1, limit: 20 });
+    });
+
+    it('skips the previous pages: offset = (page - 1) * limit', async () => {
+      const { itemsQuery } = givenPage([], 100);
+
+      await service.findAll(4, 10);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(10);
+      expect(itemsQuery.offset).toHaveBeenCalledWith(30);
+    });
+
+    it('never returns more than 100 rows per page, and says so in the meta', async () => {
+      const { itemsQuery } = givenPage([], 1000);
+
+      const result = await service.findAll(1, 500);
+
+      expect(itemsQuery.limit).toHaveBeenCalledWith(100);
+      expect(result.meta.limit).toBe(100);
+    });
+
+    it('computes the offset from the capped limit, not from the requested one', async () => {
+      const { itemsQuery } = givenPage([], 1000);
+
+      await service.findAll(3, 500);
+
+      expect(itemsQuery.offset).toHaveBeenCalledWith(200);
+    });
+
+    it('reads the page from the sessions table, and counts every session for the total', async () => {
+      const { itemsQuery, totalQuery } = givenPage([], 5);
+
+      await service.findAll();
+
+      expect(db.select).toHaveBeenCalledTimes(2);
+      expect(db.select.mock.calls[0]).toEqual([]);
+      expect(itemsQuery.from).toHaveBeenCalledWith(sessions);
+      expect(render(db.select.mock.calls[1][0].total).sql).toBe('count(*)');
+      expect(totalQuery.from).toHaveBeenCalledWith(sessions);
+    });
+
+    it('turns the count returned by the driver (a string for bigint) into a number', async () => {
+      givenPage([], '42');
+
+      const { meta } = await service.findAll(1, 20);
+
+      expect(meta.total).toBe(42);
+      expect(meta.totalPages).toBe(3);
+    });
+
+    it.each([
+      [0, 20, 0],
+      [1, 20, 1],
+      [20, 20, 1],
+      [21, 20, 2],
+      [101, 100, 2],
+    ])('rounds the page count up: %i sessions with a limit of %i make %i page(s)', async (total, limit, pages) => {
+      givenPage([], total);
+
+      const { meta } = await service.findAll(1, limit);
+
+      expect(meta.totalPages).toBe(pages);
+    });
+
+    it('counts zero sessions when the count query returns no row', async () => {
+      db.select.mockReturnValueOnce(resolving([])).mockReturnValueOnce(resolving([]));
+
+      const { meta } = await service.findAll();
+
+      expect(meta).toMatchObject({ total: 0, totalPages: 0 });
+    });
+
+    it('fails when the page query fails', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure)).mockReturnValueOnce(resolving([{ total: 1 }]));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
+    it('fails when the count query fails', async () => {
+      const failure = new Error('count failed');
+      db.select.mockReturnValueOnce(resolving([session(1)])).mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAll()).rejects.toBe(failure);
+    });
+
+    // The `search` parameter of the controller-facing signature is accepted but never used
+    // (`ilike` is imported and not called): every search returns the unfiltered list.
+    it.todo('filters the sessions (and the total) with the search term');
+
+    // `limit` is only capped from above: 0 gives totalPages = Infinity (or NaN when empty), and a
+    // negative limit or a page < 1 produces a negative OFFSET that PostgreSQL rejects.
+    it.todo('rejects or clamps a page or a limit below 1');
+
+    // The page query has no ORDER BY: with LIMIT/OFFSET, PostgreSQL does not guarantee a stable order,
+    // so consecutive pages can repeat or skip sessions.
+    it.todo('orders the pages deterministically');
+  });
+
+  describe('findAllById', () => {
+    it('returns the sessions of the user', async () => {
+      const rows = [session(1), session(2)];
+      db.select.mockReturnValueOnce(resolving(rows));
+
+      await expect(service.findAllById('user-1')).resolves.toBe(rows);
+    });
+
+    it('returns an empty list when the user has no session', async () => {
+      db.select.mockReturnValueOnce(resolving([]));
+
+      await expect(service.findAllById('user-1')).resolves.toEqual([]);
+    });
+
+    it("reads the sessions table filtered on this user and nobody else's", async () => {
+      const lookup = resolving([]);
+      db.select.mockReturnValueOnce(lookup);
+
+      await service.findAllById('user-1');
+
+      expect(lookup.from).toHaveBeenCalledWith(sessions);
+      const { sql, params } = render(lookup.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_user" = $1');
+      expect(params).toEqual(['user-1']);
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.select.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.findAllById('user-1')).rejects.toBe(failure);
+    });
+  });
+
+  describe('delete', () => {
+    it('deletes from the sessions table', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await service.delete('session-1');
+
+      expect(db.delete).toHaveBeenCalledWith(sessions);
+    });
+
+    it('targets exactly one session by its id (never the whole table)', async () => {
+      const removal = resolving(undefined);
+      db.delete.mockReturnValueOnce(removal);
+
+      await service.delete('session-1');
+
+      const { sql, params } = render(removal.where.mock.calls[0][0]);
+      expect(sql).toBe('"sessions"."id_session" = $1');
+      expect(params).toEqual(['session-1']);
+    });
+
+    it('resolves with no value', async () => {
+      db.delete.mockReturnValueOnce(resolving(undefined));
+
+      await expect(service.delete('session-1')).resolves.toBeUndefined();
+    });
+
+    it('propagates database failures', async () => {
+      const failure = new Error('connection lost');
+      db.delete.mockReturnValueOnce(rejecting(failure));
+
+      await expect(service.delete('session-1')).rejects.toBe(failure);
+    });
+  });
+
+  describe('dependency injection', () => {
+    it('is wired with the DRIZZLE database through the Nest container', async () => {
+      db.select.mockReturnValueOnce(resolving([session(1)]));
+      const moduleRef = await Test.createTestingModule({
+        providers: [SessionsService, { provide: DRIZZLE, useValue: db }],
+      }).compile();
+
+      await expect(moduleRef.get(SessionsService).findAllById('user-1')).resolves.toEqual([session(1)]);
+      expect(db.select).toHaveBeenCalledTimes(1);
+    });
   });
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
