@@ -15,4 +15,21 @@ const buildProfile = (overrides: Partial<Profile> = {}): Profile =>
     }) as Profile;
  
 
+describe('GoogleStrategy', () => {
+    const originalEnv = process.env;
+ 
+    beforeEach(() => {
+        process.env = {
+            ...originalEnv,
+            GOOGLE_CLIENT_ID: 'client-id',
+            GOOGLE_CLIENT_SECRET: 'client-secret',
+            GOOGLE_CALLBACK_URL: 'http://localhost:3000/auth/google/callback',
+        };
+    });
+ 
+    afterEach(() => {
+        process.env = originalEnv;
+        jest.restoreAllMocks();
+    });
+ 
     
