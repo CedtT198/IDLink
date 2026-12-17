@@ -76,5 +76,24 @@ describe('HybridValidationPipe', () => {
         });
     });
  
+    describe('avec un DTO Zod', () => {
+        it('retourne la valeur validée', () => {
+            const value = { name: 'Alice', age: 30 };
+ 
+            expect(pipe.transform(value, body(UserZodDto))).toEqual(value);
+        });
+ 
+        it('supprime les propriétés inconnues', () => {
+            const value = { name: 'Alice', age: 30, role: 'admin' };
+ 
+            expect(pipe.transform(value, body(UserZodDto))).toEqual({ name: 'Alice', age: 30 });
+        });
+ 
+        it('lève une BadRequestException si la valeur est invalide', () => {
+            const value = { name: 'Alice', age: 'trente' };
+ 
+            expect(() => pipe.transform(value, body(UserZodDto))).toThrow(BadRequestException);
+        });
+    });
+ 
 
-    
