@@ -97,4 +97,29 @@ describe('JwtStrategy', () => {
         });
     });
  
-    
+        describe('validate', () => {
+        it('donne la priorité à ext.roles', async () => {
+            const payload = { sub: 'u', ext: { roles: ['admin'] }, roles: ['user'] };
+ 
+            await expect(strategy.validate(payload)).resolves.toEqual({ sub: 'u', roles: ['admin'] });
+        });
+ 
+        it('utilise roles sans ext', async () => {
+            await expect(strategy.validate({ sub: 'u', roles: ['user'] })).resolves.toEqual({
+                sub: 'u',
+                roles: ['user'],
+            });
+        });
+ 
+        it('utilise roles si ext ne contient pas de rôles', async () => {
+            const payload = { sub: 'u', ext: {}, roles: ['user'] };
+ 
+            await expect(strategy.validate(payload)).resolves.toEqual({ sub: 'u', roles: ['user'] });
+        });
+ 
+        it('retourne un tableau vide sans aucun rôle', async () => {
+            await expect(strategy.validate({ sub: 'u' })).resolves.toEqual({ sub: 'u', roles: [] });
+        });
+    });
+});
+ 
