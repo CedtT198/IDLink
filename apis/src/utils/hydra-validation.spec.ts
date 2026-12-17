@@ -96,4 +96,26 @@ describe('HybridValidationPipe', () => {
         });
     });
  
+    describe('avec un DTO class-validator', () => {
+        it('transforme la valeur en instance du DTO (transform: true)', async () => {
+            const result = await pipe.transform({ name: 'Alice', age: 30 }, body(UserClassDto));
+ 
+            expect(result).toBeInstanceOf(UserClassDto);
+            expect(result).toEqual({ name: 'Alice', age: 30 });
+        });
+ 
+        it('rejette une valeur invalide', async () => {
+            const value = { name: 'Alice', age: 'trente' };
+ 
+            await expect(pipe.transform(value, body(UserClassDto))).rejects.toThrow(BadRequestException);
+        });
+ 
+        it('rejette les propriétés inconnues (forbidNonWhitelisted)', async () => {
+            const value = { name: 'Alice', age: 30, role: 'admin' };
+ 
+            await expect(pipe.transform(value, body(UserClassDto))).rejects.toMatchObject({
+                response: { message: ['property role should not exist'] },
+            });
+        });
+    });
 
