@@ -62,3 +62,39 @@ describe('JwtStrategy', () => {
         });
     });
  
+    
+    describe('authentification', () => {
+        it('accepte un jeton RS256 valide', async () => {
+            await expect(authenticate(`Bearer ${signToken()}`)).resolves.toEqual({
+                user: { sub: 'user-1', roles: ['admin'] },
+            });
+        });
+ 
+        it('rejette une requête sans jeton', async () => {
+            await expect(authenticate()).resolves.toEqual({ failure: 'No auth token' });
+        });
+ 
+        it('rejette un jeton expiré', async () => {
+            await expect(authenticate(`Bearer ${signToken({ expiresIn: -10 })}`)).resolves.toEqual({
+                failure: 'jwt expired',
+            });
+        });
+ 
+        it('rejette un mauvais émetteur', async () => {
+            const token = signToken({ issuer: 'http://pirate.test/' });
+ 
+            const { failure } = await authenticate(`Bearer ${token}`);
+ 
+            expect(failure).toContain('jwt issuer invalid');
+        });
+ 
+        it('rejette un autre algorithme que RS256', async () => {
+            const token = signToken({ algorithm: 'RS512' });
+ 
+            await expect(authenticate(`Bearer ${token}`)).resolves.toEqual({
+                failure: 'invalid algorithm',
+            });
+        });
+    });
+ 
+    
