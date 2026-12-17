@@ -55,3 +55,13 @@ describe('HybridValidationPipe', () => {
             expect(classSpy).not.toHaveBeenCalled();
         });
  
+        it('délègue un DTO class-validator au ValidationPipe uniquement', async () => {
+            const value = { name: 'Alice', age: 30 };
+            const metadata = body(UserClassDto);
+ 
+            await pipe.transform(value, metadata);
+ 
+            expect(classSpy).toHaveBeenCalledTimes(1);
+            expect(classSpy).toHaveBeenCalledWith(value, metadata);
+            expect(zodSpy).not.toHaveBeenCalled();
+        });
