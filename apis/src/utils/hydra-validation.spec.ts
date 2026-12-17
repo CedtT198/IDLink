@@ -33,8 +33,8 @@ describe('HybridValidationPipe', () => {
     });
 
     describe('aiguillage', () => {
-        let zodSpy: jest.SpyInstance;
-        let classSpy: jest.SpyInstance;
+        let zodSpy: ReturnType<typeof jest.spyOn>;
+        let classSpy: ReturnType<typeof jest.spyOn>;
 
         beforeEach(() => {
             zodSpy = jest.spyOn(ZodValidationPipe.prototype, 'transform');
