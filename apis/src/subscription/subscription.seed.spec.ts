@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { DRIZZLE } from '../database/database.module';
-import { sessions } from './sessions.schema';
+import { sessions } from '../sessions/sessions.schema';
 import { SessionsService } from './sessions.service';
 
 /**
