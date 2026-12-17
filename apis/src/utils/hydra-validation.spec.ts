@@ -119,3 +119,9 @@ describe('HybridValidationPipe', () => {
         });
     });
 
+
+    it('laisse passer un type primitif sans validation objet', async () => {
+        await expect(pipe.transform('abc', body(String))).resolves.toBe('abc');
+    });
+});
+ 
