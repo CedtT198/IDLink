@@ -65,3 +65,16 @@ describe('HybridValidationPipe', () => {
             expect(classSpy).toHaveBeenCalledWith(value, metadata);
             expect(zodSpy).not.toHaveBeenCalled();
         });
+        
+        it('délègue au ValidationPipe quand metatype est absent', async () => {
+            const metadata = body(undefined);
+ 
+            await pipe.transform('brut', metadata);
+ 
+            expect(classSpy).toHaveBeenCalledWith('brut', metadata);
+            expect(zodSpy).not.toHaveBeenCalled();
+        });
+    });
+ 
+
+    
