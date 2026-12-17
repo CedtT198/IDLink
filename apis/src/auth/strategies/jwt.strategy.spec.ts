@@ -36,3 +36,29 @@ describe('JwtStrategy', () => {
         process.env = originalEnv;
     });
  
+    const signToken = (options: SignOptions = {}) =>
+        sign({ sub: 'user-1', roles: ['admin'] }, privateKey, {
+            algorithm: 'RS256',
+            issuer: ISSUER,
+            expiresIn: '5m',
+            ...options,
+        });
+ 
+    const authenticate = (authorization?: string) =>
+        new Promise<{ user?: unknown; failure?: string }>((resolve, reject) => {
+            const runner = Object.create(strategy);
+            runner.success = (user: unknown) => resolve({ user });
+            runner.fail = (info: Error) => resolve({ failure: info.message });
+            runner.error = reject;
+            runner.authenticate({ headers: { authorization } });
+        });
+ 
+    it('configure la récupération des clés JWKS', () => {
+        expect(passportJwtSecret).toHaveBeenCalledWith({
+            cache: true,
+            rateLimit: true,
+            jwksRequestsPerMinute: 5,
+            jwksUri: 'http://hydra:4444/.well-known/jwks.json',
+        });
+    });
+ 
