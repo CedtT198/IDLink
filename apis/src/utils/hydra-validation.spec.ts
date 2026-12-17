@@ -18,3 +18,8 @@ class UserClassDto {
     age!: number;
 }
 
+const body = (metatype?: ArgumentMetadata['metatype']): ArgumentMetadata => ({
+    type: 'body',
+    metatype,
+});
+ 
