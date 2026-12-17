@@ -1,0 +1,11 @@
+Hybrid validation.pipe.spec
+ · TS
+import 'reflect-metadata';
+import { ArgumentMetadata, BadRequestException, ValidationPipe } from '@nestjs/common';
+import { IsInt, IsString } from 'class-validator';
+import { createZodDto, ZodValidationPipe } from 'nestjs-zod';
+import { z } from 'zod';
+import { HybridValidationPipe } from './hybrid-validation.pipe';
+ 
+class UserZodDto extends createZodDto(z.object({ name: z.string(), age: z.number().int() })) {}
+
