@@ -97,3 +97,21 @@ describe('GoogleStrategy', () => {
             expect(result.avatarUrl).toBeUndefined();
         });
  
+        
+        it('gère des tableaux emails et photos vides', async () => {
+            const result = await run(buildProfile({ emails: [], photos: [] }));
+ 
+            expect(result.email).toBeUndefined();
+            expect(result.emailVerified).toBe(false);
+            expect(result.avatarUrl).toBeUndefined();
+        });
+ 
+        it('n’expose pas les jetons OAuth', async () => {
+            const result = await run(buildProfile());
+ 
+            expect(JSON.stringify(result)).not.toMatch(/access|refresh/);
+        });
+    });
+});
+ 
+
