@@ -1,4 +1,5 @@
 import passport from 'passport';
+import { describe, expect, it, jest, beforeEach, afterEach } from '@jest/globals';
 import { Profile } from 'passport-facebook';
 import { FacebookStrategy } from './facebook.strategy';
 
