@@ -84,3 +84,16 @@ describe('GoogleStrategy', () => {
             expect(result.emailVerified).toBe(false);
         });
  
+
+        it('gère l’absence de emails, name et photos', async () => {
+            const result = await run(
+                buildProfile({ emails: undefined, name: undefined, photos: undefined }),
+            );
+ 
+            expect(result.email).toBeUndefined();
+            expect(result.emailVerified).toBe(false);
+            expect(result.firstName).toBeUndefined();
+            expect(result.lastName).toBeUndefined();
+            expect(result.avatarUrl).toBeUndefined();
+        });
+ 
