@@ -58,3 +58,29 @@ describe('GoogleStrategy', () => {
     });
  
 
+    describe('validate', () => {
+        const run = (profile: Profile) => new GoogleStrategy().validate('access', 'refresh', profile);
+ 
+        it('convertit un profil complet', async () => {
+            const profile = buildProfile();
+ 
+            await expect(run(profile)).resolves.toEqual({
+                provider: 'google',
+                providerId: 'g-123',
+                email: 'jean@example.com',
+                emailVerified: true,
+                firstName: 'Jean',
+                lastName: 'Dupont',
+                avatarUrl: 'https://example.com/avatar.jpg',
+                rawProfile: profile,
+            });
+        });
+ 
+        it('conserve emailVerified à false pour un e-mail non vérifié', async () => {
+            const result = await run(
+                buildProfile({ emails: [{ value: 'jean@example.com', verified: false }] }),
+            );
+ 
+            expect(result.emailVerified).toBe(false);
+        });
+ 
