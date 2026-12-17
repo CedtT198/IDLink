@@ -32,4 +32,29 @@ describe('GoogleStrategy', () => {
         jest.restoreAllMocks();
     });
  
-    
+    describe('constructor', () => {
+        it('configure la stratégie avec les variables d’environnement', () => {
+            const strategy = new GoogleStrategy() as any;
+ 
+            expect(strategy._oauth2._clientId).toBe('client-id');
+            expect(strategy._oauth2._clientSecret).toBe('client-secret');
+            expect(strategy._callbackURL).toBe('http://localhost:3000/auth/google/callback');
+            expect(strategy._scope).toEqual(['email', 'profile']);
+        });
+ 
+        it('s’enregistre dans passport sous le nom "google"', () => {
+            const useSpy = jest.spyOn(passport, 'use');
+ 
+            const strategy = new GoogleStrategy();
+ 
+            expect(useSpy).toHaveBeenCalledWith('google', strategy);
+        });
+ 
+        it('échoue si GOOGLE_CLIENT_ID est absent', () => {
+            delete process.env.GOOGLE_CLIENT_ID;
+ 
+            expect(() => new GoogleStrategy()).toThrow(TypeError);
+        });
+    });
+ 
+
