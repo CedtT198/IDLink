@@ -1,5 +1,4 @@
-Jwt.strategy.spec
- · TS
+import { describe, expect, it, jest, beforeEach, afterEach } from '@jest/globals';
 import { generateKeyPairSync } from 'node:crypto';
 import { sign, SignOptions } from 'jsonwebtoken';
 import * as jwksRsa from 'jwks-rsa';
