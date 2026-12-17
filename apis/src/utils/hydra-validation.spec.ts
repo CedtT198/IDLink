@@ -9,3 +9,12 @@ import { HybridValidationPipe } from './hybrid-validation.pipe';
  
 class UserZodDto extends createZodDto(z.object({ name: z.string(), age: z.number().int() })) {}
 
+
+class UserClassDto {
+    @IsString()
+    name!: string;
+ 
+    @IsInt()
+    age!: number;
+}
+
