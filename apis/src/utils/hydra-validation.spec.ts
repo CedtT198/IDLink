@@ -23,3 +23,14 @@ const body = (metatype?: ArgumentMetadata['metatype']): ArgumentMetadata => ({
     metatype,
 });
  
+describe('HybridValidationPipe', () => {
+    let pipe: HybridValidationPipe;
+ 
+    beforeEach(() => {
+        pipe = new HybridValidationPipe();
+    });
+ 
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+ 
