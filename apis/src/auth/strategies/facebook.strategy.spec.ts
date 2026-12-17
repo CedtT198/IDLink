@@ -56,5 +56,48 @@ describe('FacebookStrategy', () => {
     });
  
 
+    describe('validate', () => {
+        const run = (profile: Profile) => new FacebookStrategy().validate('access', 'refresh', profile);
+ 
+        it('convertit un profil complet', async () => {
+            const profile = buildProfile();
+ 
+            await expect(run(profile)).resolves.toEqual({
+                provider: 'facebook',
+                providerId: 'fb-123',
+                email: 'jean@example.com',
+                emailVerified: false,
+                firstName: 'Jean',
+                lastName: 'Dupont',
+                avatarUrl: 'https://example.com/avatar.jpg',
+                rawProfile: profile,
+            });
+        });
+ 
+        it('retourne undefined quand emails, name et photos sont absents', async () => {
+            const result = await run(
+                buildProfile({ emails: undefined, name: undefined, photos: undefined }),
+            );
+ 
+            expect(result.email).toBeUndefined();
+            expect(result.firstName).toBeUndefined();
+            expect(result.lastName).toBeUndefined();
+            expect(result.avatarUrl).toBeUndefined();
+        });
+ 
+        it('retourne undefined quand emails et photos sont vides', async () => {
+            const result = await run(buildProfile({ emails: [], photos: [] }));
+ 
+            expect(result.email).toBeUndefined();
+            expect(result.avatarUrl).toBeUndefined();
+        });
+ 
+        it('n’expose pas les jetons OAuth', async () => {
+            const result = await run(buildProfile());
+ 
+            expect(JSON.stringify(result)).not.toMatch(/access|refresh/);
+        });
+    });
+});
+ 
 
-    
