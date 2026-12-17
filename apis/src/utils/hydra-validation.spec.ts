@@ -34,3 +34,24 @@ describe('HybridValidationPipe', () => {
         jest.restoreAllMocks();
     });
  
+
+    describe('aiguillage', () => {
+        let zodSpy: jest.SpyInstance;
+        let classSpy: jest.SpyInstance;
+ 
+        beforeEach(() => {
+            zodSpy = jest.spyOn(ZodValidationPipe.prototype, 'transform');
+            classSpy = jest.spyOn(ValidationPipe.prototype, 'transform');
+        });
+ 
+        it('délègue un DTO Zod au ZodValidationPipe uniquement', () => {
+            const value = { name: 'Alice', age: 30 };
+            const metadata = body(UserZodDto);
+ 
+            pipe.transform(value, metadata);
+ 
+            expect(zodSpy).toHaveBeenCalledTimes(1);
+            expect(zodSpy).toHaveBeenCalledWith(value, metadata);
+            expect(classSpy).not.toHaveBeenCalled();
+        });
+ 
